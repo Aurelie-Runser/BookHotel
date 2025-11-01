@@ -5,14 +5,12 @@ services:
     container_name: book-hotel--back
     build: .
     ports:
-      - "5000:5000"
+      - "5000:8080"
     env_file:
       - .env
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=book-hotel--db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-    volumes:
-      - .:/app
+      - DEFAULT_CONNECTION=Host=book-hotel--db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
     depends_on:
       book-hotel--db:
         condition: service_healthy
