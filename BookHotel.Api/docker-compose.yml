@@ -1,26 +1,42 @@
 version: '3.8'
 
 services:
-  api:
+  book-hotel--back:
+    container_name: book-hotel--back
     build: .
     ports:
-      - "5000:80"
+      - "5000:5000"
+    env_file:
+      - .env
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__DefaultConnection=Host=db;Database=bookhotel;Username=postgres;Password=postgres
+      - ConnectionStrings__DefaultConnection=Host=book-hotel--db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+    volumes:
+      - .:/app
     depends_on:
-      - db
+      book-hotel--db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
-  db:
+  book-hotel--db:
+    container_name: book-hotel--db
     image: postgres:15
-    environment:
-      POSTGRES_DB: bookhotel
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+    env_file:
+      - .env
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
 volumes:
   pgdata:
+  

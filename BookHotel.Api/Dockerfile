@@ -1,18 +1,16 @@
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
-WORKDIR /app
-EXPOSE 80
+# Image SDK pour le développement
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS dev
 
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-WORKDIR /src
-COPY ["BookHotel.Api.csproj", "./"]
-RUN dotnet restore
+WORKDIR /app
+
+# Copier le projet
 COPY . .
-RUN dotnet build -c Release -o /app/build
 
-FROM build AS publish
-RUN dotnet publish -c Release -o /app/publish
+# Installer les dépendances NuGet
+RUN dotnet restore
 
-FROM base AS final
-WORKDIR /app
-COPY --from=publish /app/publish .
-ENTRYPOINT ["dotnet", "BookHotel.Api.dll"]
+# Exposer le port pour le front ou postman
+EXPOSE 5000
+
+# Hot reload en développement
+ENTRYPOINT ["dotnet", "watch", "run", "--urls", "http://0.0.0.0:5000"]
