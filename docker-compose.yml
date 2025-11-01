@@ -2,11 +2,13 @@ version: '3.8'
 
 services:
 
-  front:
-    container_name: bokkhotel-front
+  book-hotel--front:
+    container_name: book-hotel--front
     build: .
     ports:
       - "5173:5173"
+    env_file:
+      - .env
     environment:
       - CHOKIDAR_USEPOLLING=true
     volumes:

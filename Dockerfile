@@ -21,10 +21,4 @@ RUN npm ci
 # Copier le code source
 COPY . .
 
-# Port Vite
-EXPOSE 5173
-
-# Activer le polling pour WSL/Docker Desktop
-ENV CHOKIDAR_USEPOLLING=true
-
 CMD ["npm", "run", "dev", "--", "--host"]
