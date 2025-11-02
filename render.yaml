@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: book-hotel--front
+    env: static
+    staticPublishPath: dist
+    redirects:
+      - source: "/*"
+        destination: "/index.html"
+        status: 200
