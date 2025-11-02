@@ -1,6 +1,6 @@
 # Étape 1 : Image de base légère pour exécuter l’application
 # On utilise l’image runtime .NET (sans SDK) — plus légère, idéale pour la production
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+FROM mcr.microsoft.com/dotnet/aspnet:9.0 AS base
 
 # Définit le répertoire de travail à l’intérieur du conteneur
 WORKDIR /app
@@ -11,7 +11,7 @@ EXPOSE 80
 
 # Étape 2 : Image de build (avec le SDK complet)
 # On utilise ici le SDK .NET pour compiler et publier le projet
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 
 # Définit le répertoire de travail pour la compilation
 WORKDIR /src
