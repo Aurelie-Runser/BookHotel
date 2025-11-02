@@ -13,10 +13,21 @@ namespace RoomBookingApi
                 var builder = WebApplication.CreateBuilder(args);
 
                 var connectionString = Environment.GetEnvironmentVariable("DEFAULT_CONNECTION");
+                var scalingoPostgresqlUrl = Environment.GetEnvironmentVariable("SCALINGO_POSTGRESQL_URL");
 
-                if (string.IsNullOrEmpty(connectionString))
+                if (!string.IsNullOrWhiteSpace(scalingoPostgresqlUrl))
                 {
-                    Console.Error.WriteLine("La variable d'environnement DEFAULT_CONNECTION n'est pas définie.");
+                    var scalingoPostgresqlUri = new Uri(scalingoPostgresqlUrl);
+                    var scalingoUserInfo = scalingoPostgresqlUri.UserInfo.Split(':');
+
+                    var connectionStringScalingo = $"Host={scalingoPostgresqlUri.Host};Port={scalingoPostgresqlUri.Port};Database={scalingoPostgresqlUri.AbsolutePath.TrimStart('/')};Username={scalingoUserInfo[0]};Password={scalingoUserInfo[1]};SslMode=Prefer";
+
+                    connectionString = connectionStringScalingo;
+                }
+
+                if (string.IsNullOrWhiteSpace(connectionString))
+                {
+                    Console.Error.WriteLine("La variable d'environnement DEFAULT_CONNECTION ou SCALINGO_POSTGRESQL_URL n'est pas définie.");
                     Environment.Exit(1);
                 }
 
