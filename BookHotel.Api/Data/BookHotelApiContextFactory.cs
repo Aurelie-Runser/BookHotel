@@ -8,7 +8,7 @@ namespace BookHotelApi.Data
         public BookHotelApiContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<BookHotelApiContext>();
-            var connectionString = Environment.GetEnvironmentVariable("DEFAULT_CONNECTION ");
+            var connectionString = Environment.GetEnvironmentVariable("DEFAULT_CONNECTION");
             
             optionsBuilder.UseNpgsql(connectionString);
 

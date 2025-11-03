@@ -1,4 +1,5 @@
 using BookHotelApi.Data;
+using BookHotelApi.Middlewares;
 using Microsoft.EntityFrameworkCore;
 
 namespace RoomBookingApi
@@ -65,10 +66,9 @@ namespace RoomBookingApi
                     app.UseSwaggerUI();
                 }
 
+                app.UseMiddleware<ExceptionMiddleware>();
                 app.UseCors("AllowFrontend");
                 app.UseHttpsRedirection();
-
-                // Mapper tous les contrôleurs
                 app.MapControllers();
 
                 // Effectue les migrations s'il y en a
