@@ -13,14 +13,23 @@ namespace BookHotelApi.Repository
             _context = context;
         }
 
-        public List<User> GetUsers()
+        public List<User>? GetUsers()
         {
             return _context.Users.ToList();
         }
 
-        public User? GetUserById(int UserId)
+        // public User GetUserById(int UserId)
+        // {
+        //     var user = _context.Users.FirstOrDefault(u => u.UserId == UserId);
+
+        //     return user;
+        // }
+
+        public User? GetUserByEmail(string userEmail)
         {
-            return _context.Users.Find(UserId);
+            var user = _context.Users.FirstOrDefault(u => u.UserEmail == userEmail);
+
+            return user;
         }
 
         public void AddUser(User userAdd)

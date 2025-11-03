@@ -14,7 +14,7 @@ namespace BookHotelApi.Services
             _userRepo = userRepo;
         }
 
-        public List<UserAdminDto> GetUsersAdmin()
+        public List<UserAdminDto>? GetUsersAdmin()
         {
             var users = _userRepo.GetUsers();
             if (users == null) return null;
@@ -22,12 +22,20 @@ namespace BookHotelApi.Services
             return users.Select(UserMapper.ToUserAdminDto).ToList();
         }
 
-        public UserDto? GetUserById(int UserId)
+        // public UserDto? GetUserById(int UserId)
+        // {
+        //     var user = _userRepo.GetUserById(UserId);
+        //     if (user == null) return null;
+
+        //     return UserMapper.ToUserDto(user);
+        // }
+
+        public User? GetUserByEmail(string UserEmail)
         {
-            var user = _userRepo.GetUserById(UserId);
+            var user = _userRepo.GetUserByEmail(UserEmail);
             if (user == null) return null;
 
-            return UserMapper.ToUserDto(user);
+            return user;
         }
 
         public void AddUser(User userAdd)
