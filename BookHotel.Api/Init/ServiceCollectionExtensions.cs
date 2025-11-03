@@ -15,7 +15,10 @@ namespace BookHotelApi.Init
 
             // Dépendances métier (Repo & Services)
             services.AddScoped<RoleRepo>();
+            services.AddScoped<UserRepo>();
+
             services.AddScoped<RoleService>();
+            services.AddScoped<UserService>();
 
             // Contrôleurs
             services.AddControllers();

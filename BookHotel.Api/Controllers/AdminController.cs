@@ -8,18 +8,20 @@ namespace BookHotelApi.Controllers
     public class AdminController : ControllerBase
     {
         private readonly RoleService _roleService;
+        private readonly UserService _userService;
 
-        public AdminController(RoleService roleService)
+        public AdminController(RoleService roleService, UserService userService)
         {
             _roleService = roleService;
+            _userService = userService;
         }
 
         [HttpGet("users")]
-        public IActionResult GetUsers()
+        public ActionResult GetUsersAdmin()
         {
             var data = new
             {
-                user = "Get All User",
+                users = _userService.GetUsersAdmin(),
                 roles = _roleService.GetRoles()
             };
 
@@ -27,7 +29,7 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpPut("users")]
-        public IActionResult UpdateUsers()
+        public IActionResult UpdateUsersAdmin()
         {
             var sentence = "Update All User";
             return Ok(sentence);

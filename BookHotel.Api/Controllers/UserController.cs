@@ -1,4 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using BookHotelApi.Models;
+using BookHotelApi.DTOs;
+using BookHotelApi.Services;
 
 namespace BookHotelApi.Controllers
 {
@@ -6,46 +9,53 @@ namespace BookHotelApi.Controllers
     [Route("/user")]
     public class UserController : ControllerBase
     {
-        // private readonly IConfiguration _configuration;
+        private readonly UserService _userService;
 
-        public UserController(IConfiguration configuration)
+        public UserController(UserService userService)
         {
-            // _configuration = configuration;
+            _userService = userService;
         }
 
-        [HttpGet()]
-        public IActionResult GetUserById()
+        [HttpGet("{UserId}")]
+        public ActionResult<UserDto> GetUserById(int UserId)
         {
-            var sentence = "Get User By Id";
-            return Ok(sentence);
+            var user = _userService.GetUserById(UserId);
+
+            if (user == null)
+                return NotFound();
+            
+            return Ok(user);
         }
 
-        [HttpGet("login")]
-        public IActionResult GetUserLogin()
-        {
-            var sentence = "Get User Login";
-            return Ok(sentence);
-        }
+        // [HttpGet("login")]
+        // public IActionResult GetUserLogin()
+        // {
+        //     var sentence = "Get User Login";
+        //     return Ok(sentence);
+        // }
 
         [HttpPost]
-        public IActionResult AddUser()
+        public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
-            var sentence = "Add User";
+            var user = UserMapper.ToUserEntity(userAdd);
+            _userService.AddUser(user);
+
+            var sentence = $"Add User. Id : {user.UserId}";
             return Ok(sentence);
         }
 
-        [HttpPut]
-        public IActionResult UpdateUser()
-        {
-            var sentence = "Update User";
-            return Ok(sentence);
-        }
+        // [HttpPut]
+        // public IActionResult UpdateUser()
+        // {
+        //     var sentence = "Update User";
+        //     return Ok(sentence);
+        // }
 
-        [HttpDelete("user_id")]
-        public IActionResult DeleteUser(int user_id)
-        {
-            var sentence = $"Delete User : {user_id}";
-            return Ok(sentence);
-        }
+        // [HttpDelete("user_id")]
+        // public IActionResult DeleteUser(int user_id)
+        // {
+        //     var sentence = $"Delete User : {user_id}";
+        //     return Ok(sentence);
+        // }
     }
 }
