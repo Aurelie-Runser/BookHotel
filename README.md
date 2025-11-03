@@ -19,29 +19,31 @@ BookHotel.Api/
 ├── Data/
 ├── Services/
 ├── Middleware/
-└── appsettings.json
+├── appsettings.json
+└── Dockerfile
+docker-compose.yml
 ```
 
 ## Configuration
 
-Modifier `appsettings.json` avec vos paramètres de connexion PostgreSQL.
+Dupliquer le fichier `.env.exemple` et renommez le `.env`.
+Renseignez les valeurs demandées (sinon l'api ne démarrera pas).
 
 ## Lancement
 
 ```bash
-dotnet restore
-dotnet run
-```
-
-Ou avec Docker :
-
-```bash
-docker-compose up
+docker-compose up --build
 ```
 
 L'API sera accessible sur http://localhost:5000
 
 Documentation Swagger : http://localhost:5000/swagger
+
+## Public
+
+Lien publique : https://book-hotel.osc-fr1.scalingo.io/
+
+Lien du Frontend : https://front-we7m.onrender.com/
 
 ## Équipe
 
