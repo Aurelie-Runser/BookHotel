@@ -1,25 +1,17 @@
-version: '3.8'
-
 services:
-  frontend:
+
+  book-hotel--front:
+    container_name: book-hotel--front
     build: .
     ports:
-      - "3000:80"
-    depends_on:
-      - backend
-    networks:
-      - bookhotel-network
-
-  backend:
-    image: bookhotel-backend
-    ports:
-      - "5000:5000"
-    networks:
-      - bookhotel-network
-
-networks:
-  bookhotel-network:
-    driver: bridge
-
-
-
+      - "5173:5173"
+    env_file:
+      - .env
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      # Monte ton code local dans /app
+      - .:/app
+      # Garde node_modules du conteneur (pour éviter conflit local)
+      - /app/node_modules
+    command: ["npm", "run", "dev", "--", "--host"]
