@@ -32,6 +32,8 @@ namespace RoomBookingApi
                 app.UseMiddleware<ExceptionMiddleware>();
                 app.UseCors("AllowFrontend");
                 app.UseHttpsRedirection();
+                app.UseAuthentication();
+                app.UseAuthorization();
                 app.MapControllers();
 
                 // --- Effectue les migrations s'il y en a ---
