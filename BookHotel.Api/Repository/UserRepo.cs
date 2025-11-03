@@ -27,6 +27,7 @@ namespace BookHotelApi.Repository
         {
             try
             {
+                userAdd.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
                 _context.Users.Add(userAdd);
                 _context.SaveChanges();
             }
