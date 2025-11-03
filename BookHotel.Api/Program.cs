@@ -31,6 +31,13 @@ namespace RoomBookingApi
                     Environment.Exit(1);
                 }
 
+                var frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL");
+                if (string.IsNullOrWhiteSpace(frontendUrl))
+                {
+                    Console.Error.WriteLine("La variable frontendUrl n'est pas définie.");
+                    Environment.Exit(1);
+                }
+
                 // Ajouter les services nécessaires
                 builder.Services.AddControllers();
 
@@ -42,9 +49,9 @@ namespace RoomBookingApi
 
                 builder.Services.AddCors(options =>
                 {
-                    options.AddPolicy("AllowAll", policy =>
+                    options.AddPolicy("AllowFrontend", policy =>
                     {
-                        policy.AllowAnyOrigin()
+                        policy.WithOrigins(frontendUrl)
                               .AllowAnyMethod()
                               .AllowAnyHeader();
                     });
@@ -58,7 +65,7 @@ namespace RoomBookingApi
                     app.UseSwaggerUI();
                 }
 
-                app.UseCors("AllowAll");
+                app.UseCors("AllowFrontend");
                 app.UseHttpsRedirection();
 
                 // Mapper tous les contrôleurs
