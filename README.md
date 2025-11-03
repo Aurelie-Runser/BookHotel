@@ -5,8 +5,6 @@ Frontend pour le projet BookHotel développée avec Vue.js + TypeScript.
 ## Tech Stack
 
 - Vue.js
-- PostgreSQL
-- Entity Framework Core
 - Docker
 
 ## Structure
