@@ -1,55 +1,93 @@
-var builder = WebApplication.CreateBuilder(args);
+using BookHotelApi.Data;
+using Microsoft.EntityFrameworkCore;
 
-// Add services to the container.
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-
-builder.Services.AddCors(options =>
+namespace RoomBookingApi
 {
-    options.AddPolicy("AllowAll", policy =>
+    internal class Program
     {
-        policy.AllowAnyOrigin()
-              .AllowAnyMethod()
-              .AllowAnyHeader();
-    });
-});
+        private static void Main(string[] args)
+        {
 
-var app = builder.Build();
+            try
+            {
+                var builder = WebApplication.CreateBuilder(args);
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+                var connectionString = Environment.GetEnvironmentVariable("DEFAULT_CONNECTION");
+                var scalingoPostgresqlUrl = Environment.GetEnvironmentVariable("SCALINGO_POSTGRESQL_URL");
 
-app.UseCors("AllowAll");
+                if (!string.IsNullOrWhiteSpace(scalingoPostgresqlUrl))
+                {
+                    var scalingoPostgresqlUri = new Uri(scalingoPostgresqlUrl);
+                    var scalingoUserInfo = scalingoPostgresqlUri.UserInfo.Split(':');
 
-app.UseHttpsRedirection();
+                    var connectionStringScalingo = $"Host={scalingoPostgresqlUri.Host};Port={scalingoPostgresqlUri.Port};Database={scalingoPostgresqlUri.AbsolutePath.TrimStart('/')};Username={scalingoUserInfo[0]};Password={scalingoUserInfo[1]};SslMode=Prefer";
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
+                    connectionString = connectionStringScalingo;
+                }
 
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast")
-.WithOpenApi();
+                if (string.IsNullOrWhiteSpace(connectionString))
+                {
+                    Console.Error.WriteLine("La variable d'environnement DEFAULT_CONNECTION ou SCALINGO_POSTGRESQL_URL n'est pas définie.");
+                    Environment.Exit(1);
+                }
 
-app.Run();
+                var frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL");
+                if (string.IsNullOrWhiteSpace(frontendUrl))
+                {
+                    Console.Error.WriteLine("La variable frontendUrl n'est pas définie.");
+                    Environment.Exit(1);
+                }
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+                // Ajouter les services nécessaires
+                builder.Services.AddControllers();
+
+                builder.Services.AddDbContext<BookHotelApiContext>(options =>
+                    options.UseNpgsql(connectionString));
+
+                builder.Services.AddEndpointsApiExplorer();
+                builder.Services.AddSwaggerGen();
+
+                builder.Services.AddCors(options =>
+                {
+                    options.AddPolicy("AllowFrontend", policy =>
+                    {
+                        policy.WithOrigins(frontendUrl)
+                              .AllowAnyMethod()
+                              .AllowAnyHeader();
+                    });
+                });
+
+                var app = builder.Build();
+
+                if (app.Environment.IsDevelopment())
+                {
+                    app.UseSwagger();
+                    app.UseSwaggerUI();
+                }
+
+                app.UseCors("AllowFrontend");
+                app.UseHttpsRedirection();
+
+                // Mapper tous les contrôleurs
+                app.MapControllers();
+
+                // Effectue les migrations s'il y en a
+                using (var scope = app.Services.CreateScope())
+                {
+                    var dbContext = scope.ServiceProvider.GetRequiredService<BookHotelApiContext>();
+                    dbContext.Database.Migrate();
+                }
+
+                app.Run();
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("Application failed unexpectedly:");
+                Console.Error.WriteLine(ex);
+
+                Environment.Exit(1);
+            }
+
+        }
+    }
 }
