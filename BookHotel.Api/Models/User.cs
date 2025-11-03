@@ -23,7 +23,6 @@ namespace BookHotelApi.Models
         public string UserEmail { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(20, MinimumLength = 3)]
         public string UserPassword { get; set; } = string.Empty;
 
         [Required]

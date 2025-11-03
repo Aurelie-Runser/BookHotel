@@ -39,6 +39,17 @@ namespace BookHotelApi.DTOs
         public string UserPassword { get; set; } = string.Empty;
     }
 
+    public class UserLoginDto
+    {
+        [Required(ErrorMessage = "L'email est requis.")]
+        [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le mot de passe est requis.")]
+        [StringLength(20, MinimumLength = 3)]
+        public string Password { get; set; } = string.Empty;
+    }
+
     public static class UserMapper
     {
         public static UserDto ToUserDto(User user)
