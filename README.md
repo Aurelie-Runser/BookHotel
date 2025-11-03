@@ -41,9 +41,9 @@ Documentation Swagger : http://localhost:5000/swagger
 
 ## Public
 
-Lien publique : https://book-hotel.osc-fr1.scalingo.io/
+Lien de l'api en ligne : https://book-hotel.osc-fr1.scalingo.io/
 
-Lien du Frontend : https://front-we7m.onrender.com/
+Lien du frontend en ligne : https://front-we7m.onrender.com/
 
 ## Équipe
 
