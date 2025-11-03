@@ -168,8 +168,7 @@ namespace BookHotel.Api.Migrations
 
                     b.Property<string>("UserPassword")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                        .HasColumnType("text");
 
                     b.Property<int>("UserRoleId")
                         .HasColumnType("integer");
