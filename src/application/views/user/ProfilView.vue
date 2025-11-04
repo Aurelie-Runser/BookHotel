@@ -116,6 +116,10 @@ const submitForm = async () => {
         <div v-if="logError.length > 0">
           <MessageComp :message="logError" type="error" />
         </div>
+
+        <div v-else-if="logSuccess.length > 0">
+          <MessageComp :message="logSuccess" type="success" />
+        </div>
       </form>
     </div>
 
