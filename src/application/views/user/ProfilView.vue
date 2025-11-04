@@ -31,6 +31,9 @@ const submitForm = async () => {
   loading.value = true
 
   try {
+    if (user.value?.userPassword?.length == 0)
+      user.value.userPassword = undefined
+    
     await UpdateUser(user.value!)
     logSuccess.value = "compte bien mis à jour"
   } catch (err: any) {
