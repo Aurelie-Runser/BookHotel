@@ -53,7 +53,7 @@ namespace BookHotelApi.Repository
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de votre compte.", ex);
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification de votre compte.", ex);
             }
         }
     }

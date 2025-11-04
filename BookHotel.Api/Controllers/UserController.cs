@@ -80,8 +80,7 @@ namespace BookHotelApi.Controllers
             // --------------------------------
 
             _userService.UpdateUser(userId, userUpdate);
-            var sentence = "Update User";
-            return Ok(sentence);
+            return NoContent();
         }
 
         // [HttpDelete("user_id")]
