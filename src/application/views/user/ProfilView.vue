@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import type { UserDto, UserUpdateDto } from "@/domain/models/userModels";
+import { useRouter } from "vue-router";
+import type { UserUpdateDto } from "@/domain/models/userModels";
 import { GetProfil, UpdateUser } from "@/domain/services/userService";
 import MessageComp from "@/application/components/MessageComp.vue";
+import LogoutFunction from "@/application/composables/LogoutFunction.ts";
+
+const router = useRouter()
 
 const user = ref<UserUpdateDto>();
 const logSuccess = ref<string>("");
@@ -21,7 +25,11 @@ onMounted(async () => {
 
   } catch (error: any) {
     logError.value =
-      error?.message || "Échec de la récupération de votre profil.";
+      error?.message || "Échec de la récupération de votre profil. Vous allez être redirigé sur la page de connexion.";
+      setTimeout(function(){
+          LogoutFunction(router)
+        }, 5000
+      )
   }
 });
 
@@ -127,5 +135,9 @@ const submitForm = async () => {
     </div>
 
     <LoadIcon v-else-if="loading"/>
+
+    <button @click="LogoutFunction(router)">
+      Je me déconnecte
+    </button>
   </main>
 </template>
