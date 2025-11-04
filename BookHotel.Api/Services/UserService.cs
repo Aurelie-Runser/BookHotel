@@ -15,11 +15,13 @@ namespace BookHotelApi.Services
         }
 
         public List<UserAdminDto>? GetUsersAdmin()
+        // public List<User>? GetUsersAdmin()
         {
             var users = _userRepo.GetUsers();
             if (users == null) return null;
 
             return users.Select(UserMapper.ToUserAdminDto).ToList();
+            // return users.ToList();
         }
 
         public UserDto? GetUserById(int UserId)
@@ -48,7 +50,7 @@ namespace BookHotelApi.Services
 
             try
             {
-                userAdd.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
+                user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
                 return _userRepo.AddUser(user);
             }
             catch (Exception ex)
