@@ -1,10 +1,10 @@
 import apiClient from '@/infrastructure/utils/apiClient'
-import type { UserLoginDto } from '@/domain/models/userModels'
+import type { UserDto, UserLoginDto, UserUpdateDto } from '@/domain/models/userModels'
 
-export async function GetProfil() {
+export async function GetProfil(): Promise<UserDto> {
   try {
     const response = await apiClient.get('/user/profil/')
-    
+
     return response.data
   } catch (error) {
     console.error(
@@ -29,6 +29,18 @@ export async function GetUserLogin(user: UserLoginDto) {
     console.error('Erreur lors de la connexion :', error)
     throw (
       'Erreur lors de la connexion'
+    )
+  }
+}
+
+export async function UpdateUser(user: UserUpdateDto) {
+  try {
+    const response = await apiClient.put('/user', user)
+    return response.data.message
+  } catch (error) {
+    console.error('Erreur lors de la modification de votre compte :', error)
+    throw (
+      'Erreur lors de la modififcation de votre compte'
     )
   }
 }
