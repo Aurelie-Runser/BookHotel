@@ -1,0 +1,88 @@
+using BookHotelApi.Models;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
+
+namespace BookHotelApi.DTOs
+{
+    public class UserDto
+    {
+        public string UserLastname { get; set; } = string.Empty;
+        public string UserFirstname { get; set; } = string.Empty;
+        public string UserEmail { get; set; } = string.Empty;
+    }
+
+    public class UserAdminDto
+    {
+        public int UserId { get; set; }
+        public string UserLastname { get; set; } = string.Empty;
+        public string UserFirstname { get; set; } = string.Empty;
+        public int UserRoleId { get; set; }
+    }
+
+    public class UserCreateDto
+    {
+        [Required(ErrorMessage = "Le nom est requis.")]
+        [StringLength(20, MinimumLength = 2, ErrorMessage = "Le nom doit contenir entre 2 et 20 caractères.")]
+        public string UserLastname { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le prénom est requis.")]
+        [StringLength(20, MinimumLength = 2, ErrorMessage = "Le prénom doit contenir entre 2 et 20 caractères.")]
+        public string UserFirstname { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "L'email est requis.")]
+        [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
+        public string UserEmail { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le mot de passe est requis.")]
+        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le mot de passe doit contenir entre 3 et 20 caractères.")]
+        public string UserPassword { get; set; } = string.Empty;
+    }
+
+    public class UserLoginDto
+    {
+        [Required(ErrorMessage = "L'email est requis.")]
+        [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le mot de passe est requis.")]
+        [StringLength(20, MinimumLength = 3)]
+        public string Password { get; set; } = string.Empty;
+    }
+
+    public static class UserMapper
+    {
+        public static UserDto ToUserDto(User user)
+        {
+            return new UserDto
+            {
+                UserLastname = user.UserLastname,
+                UserFirstname = user.UserFirstname,
+                UserEmail = user.UserEmail
+            };
+        }
+
+        public static UserAdminDto ToUserAdminDto(User user)
+        {
+            return new UserAdminDto
+            {
+                UserId = user.UserId,
+                UserLastname = user.UserLastname,
+                UserFirstname = user.UserFirstname,
+                UserRoleId = user.UserRoleId
+            };
+        }
+
+        public static User ToUserEntity(UserCreateDto dto)
+        {
+            return new User
+            {
+                UserLastname = dto.UserLastname,
+                UserFirstname = dto.UserFirstname,
+                UserEmail = dto.UserEmail,
+                UserPassword = dto.UserPassword,
+            };
+        }
+
+    }
+}

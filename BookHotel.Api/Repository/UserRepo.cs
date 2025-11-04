@@ -1,0 +1,49 @@
+using System.ComponentModel.DataAnnotations;
+using BookHotelApi.Data;
+using BookHotelApi.Models;
+
+namespace BookHotelApi.Repository
+{
+    public class UserRepo
+    {
+        private readonly BookHotelApiContext _context;
+
+        public UserRepo(BookHotelApiContext context)
+        {
+            _context = context;
+        }
+
+        public List<User>? GetUsers()
+        {
+            return _context.Users.ToList();
+        }
+
+        public User? GetUserById(int UserId)
+        {
+            var user = _context.Users.FirstOrDefault(u => u.UserId == UserId);
+
+            return user;
+        }
+
+        public User? GetUserByEmail(string userEmail)
+        {
+            var user = _context.Users.FirstOrDefault(u => u.UserEmail == userEmail);
+
+            return user;
+        }
+
+        public void AddUser(User userAdd)
+        {
+            try
+            {
+                userAdd.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
+                _context.Users.Add(userAdd);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de votre compte.", ex);
+            }
+        }
+    }
+}

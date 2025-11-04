@@ -11,22 +11,22 @@ namespace BookHotelApi.Models
         public int UserId { get; set; }
 
         [Required]
-        [StringLength(20, MinimumLength = 2, ErrorMessage = "Le nom doit contenir entre 2 et 20 charactères.")]
+        [StringLength(20, MinimumLength = 2)]
         public string UserLastname { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(20, MinimumLength = 2, ErrorMessage = "Le prénom doit contenir entre 2 et 20 charactères.")]
+        [StringLength(20, MinimumLength = 2)]
         public string UserFirstname { get; set; } = string.Empty;
 
         [Required]
-        [EmailAddress(ErrorMessage = "L'email n'est pas au bon format")]
+        [EmailAddress]
         public string UserEmail { get; set; } = string.Empty;
 
         [Required]
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le mot de passe doit contenir entre 3 et 20 caractères.")]
         public string UserPassword { get; set; } = string.Empty;
 
         [Required]
-        public int UserRoleId { get; set; }
+        // Foreign Key
+        public int UserRoleId { get; set; } = 1;
     }
 }

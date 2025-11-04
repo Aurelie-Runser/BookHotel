@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using BookHotelApi.Services;
 
 namespace BookHotelApi.Controllers
 {
@@ -6,22 +7,29 @@ namespace BookHotelApi.Controllers
     [Route("/admin")]
     public class AdminController : ControllerBase
     {
-        // private readonly IConfiguration _configuration;
+        private readonly RoleService _roleService;
+        private readonly UserService _userService;
 
-        public AdminController(IConfiguration configuration)
+        public AdminController(RoleService roleService, UserService userService)
         {
-            // _configuration = configuration;
+            _roleService = roleService;
+            _userService = userService;
         }
 
         [HttpGet("users")]
-        public IActionResult GetUser()
+        public ActionResult GetUsersAdmin()
         {
-            var sentence = "Get All User";
-            return Ok(sentence);
+            var data = new
+            {
+                users = _userService.GetUsersAdmin(),
+                roles = _roleService.GetRoles()
+            };
+
+            return Ok(data);
         }
 
         [HttpPut("users")]
-        public IActionResult UpdateUsers()
+        public IActionResult UpdateUsersAdmin()
         {
             var sentence = "Update All User";
             return Ok(sentence);

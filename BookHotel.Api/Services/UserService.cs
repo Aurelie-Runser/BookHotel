@@ -1,0 +1,58 @@
+using System.ComponentModel.DataAnnotations;
+using BookHotelApi.Models;
+using BookHotelApi.Repository;
+using BookHotelApi.DTOs;
+
+namespace BookHotelApi.Services
+{
+    public class UserService
+    {
+        private readonly UserRepo _userRepo;
+
+        public UserService(UserRepo userRepo)
+        {
+            _userRepo = userRepo;
+        }
+
+        public List<UserAdminDto>? GetUsersAdmin()
+        {
+            var users = _userRepo.GetUsers();
+            if (users == null) return null;
+
+            return users.Select(UserMapper.ToUserAdminDto).ToList();
+        }
+
+        public UserDto? GetUserById(int UserId)
+        {
+            var user = _userRepo.GetUserById(UserId);
+            if (user == null) return null;
+
+            return UserMapper.ToUserDto(user);
+        }
+
+        public User? GetUserByEmail(string UserEmail)
+        {
+            var user = _userRepo.GetUserByEmail(UserEmail);
+            if (user == null) return null;
+
+            return user;
+        }
+
+        public void AddUser(User userAdd)
+        {
+            var users = _userRepo.GetUsers().Find(u => u.UserEmail == userAdd.UserEmail);
+
+            if (users != null)
+                throw new InvalidOperationException("Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail.");
+
+            try
+            {
+                _userRepo.AddUser(userAdd);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de votre compte.", ex);
+            }
+        }
+    }
+}

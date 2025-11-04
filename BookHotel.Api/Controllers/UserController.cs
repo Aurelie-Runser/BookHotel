@@ -1,4 +1,9 @@
+using Microsoft.AspNetCore.Authorization;
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Mvc;
+using BookHotelApi.Models;
+using BookHotelApi.DTOs;
+using BookHotelApi.Services;
 
 namespace BookHotelApi.Controllers
 {
@@ -6,46 +11,67 @@ namespace BookHotelApi.Controllers
     [Route("/user")]
     public class UserController : ControllerBase
     {
-        // private readonly IConfiguration _configuration;
+        private readonly JwtService _jwtService;
+        private readonly UserService _userService;
 
-        public UserController(IConfiguration configuration)
+        public UserController(JwtService jwtService, UserService userService)
         {
-            // _configuration = configuration;
+            _jwtService = jwtService;
+            _userService = userService;
         }
 
-        [HttpGet()]
-        public IActionResult GetUserById()
+        [Authorize]
+        [HttpGet("profil")]
+        public ActionResult<UserDto> GetProfile()
         {
-            var sentence = "Get User By Id";
-            return Ok(sentence);
+            var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
+            if (userIdClaim == null)
+                return Unauthorized(new { message = "Token invalide." });
+
+            if (!int.TryParse(userIdClaim.Value, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide dans le token." });
+
+            var user = _userService.GetUserById(userId);
+            if (user == null)
+                return NotFound();
+
+            return Ok(user);
         }
 
-        [HttpGet("login")]
-        public IActionResult GetUserLogin()
+        [HttpPost("login")]
+        public IActionResult GetUserLogin([FromBody] UserLoginDto loginDto)
         {
-            var sentence = "Get User Login";
-            return Ok(sentence);
+            var user = _userService.GetUserByEmail(loginDto.Email);
+            
+            if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.UserPassword))
+                return Unauthorized(new { message = "Email ou mot de passe incorrect" });
+
+            var token = _jwtService.GenerateToken(user);
+            return Ok(new { token });
         }
 
         [HttpPost]
-        public IActionResult AddUser()
+        public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
-            var sentence = "Add User";
+            var user = UserMapper.ToUserEntity(userAdd);
+            _userService.AddUser(user);
+
+            var sentence = $"Add User. Id : {user.UserId}";
             return Ok(sentence);
         }
 
-        [HttpPut]
-        public IActionResult UpdateUser()
-        {
-            var sentence = "Update User";
-            return Ok(sentence);
-        }
+        // [HttpPut]
+        // public IActionResult UpdateUser()
+        // {
+        //     var sentence = "Update User";
+        //     return Ok(sentence);
+        // }
 
-        [HttpDelete("user_id")]
-        public IActionResult DeleteUser(int user_id)
-        {
-            var sentence = $"Delete User : {user_id}";
-            return Ok(sentence);
-        }
+        // [HttpDelete("user_id")]
+        // public IActionResult DeleteUser(int user_id)
+        // {
+        //     var sentence = $"Delete User : {user_id}";
+        //     return Ok(sentence);
+        // }
     }
 }
