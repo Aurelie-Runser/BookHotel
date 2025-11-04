@@ -18,12 +18,12 @@ namespace BookHotelApi.Repository
             return _context.Users.ToList();
         }
 
-        // public User GetUserById(int UserId)
-        // {
-        //     var user = _context.Users.FirstOrDefault(u => u.UserId == UserId);
+        public User? GetUserById(int UserId)
+        {
+            var user = _context.Users.FirstOrDefault(u => u.UserId == UserId);
 
-        //     return user;
-        // }
+            return user;
+        }
 
         public User? GetUserByEmail(string userEmail)
         {

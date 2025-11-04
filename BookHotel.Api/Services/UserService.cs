@@ -22,13 +22,13 @@ namespace BookHotelApi.Services
             return users.Select(UserMapper.ToUserAdminDto).ToList();
         }
 
-        // public UserDto? GetUserById(int UserId)
-        // {
-        //     var user = _userRepo.GetUserById(UserId);
-        //     if (user == null) return null;
+        public UserDto? GetUserById(int UserId)
+        {
+            var user = _userRepo.GetUserById(UserId);
+            if (user == null) return null;
 
-        //     return UserMapper.ToUserDto(user);
-        // }
+            return UserMapper.ToUserDto(user);
+        }
 
         public User? GetUserByEmail(string UserEmail)
         {

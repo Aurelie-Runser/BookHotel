@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Mvc;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
@@ -18,21 +20,29 @@ namespace BookHotelApi.Controllers
             _userService = userService;
         }
 
-        // [HttpGet("{UserId}")]
-        // public ActionResult<UserDto> GetUserById(int UserId)
-        // {
-        //     var user = _userService.GetUserById(UserId);
+        [Authorize]
+        [HttpGet("profil")]
+        public ActionResult<UserDto> GetProfile()
+        {
+            var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
+            if (userIdClaim == null)
+                return Unauthorized(new { message = "Token invalide." });
 
-        //     if (user == null)
-        //         return NotFound();
-            
-        //     return Ok(user);
-        // }
+            if (!int.TryParse(userIdClaim.Value, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide dans le token." });
+
+            var user = _userService.GetUserById(userId);
+            if (user == null)
+                return NotFound();
+
+            return Ok(user);
+        }
 
         [HttpPost("login")]
         public IActionResult GetUserLogin([FromBody] UserLoginDto loginDto)
         {
             var user = _userService.GetUserByEmail(loginDto.Email);
+            
             if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.UserPassword))
                 return Unauthorized(new { message = "Email ou mot de passe incorrect" });
 
