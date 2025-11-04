@@ -1,0 +1,83 @@
+using BookHotelApi.Models;
+using BookHotelApi.Repository;
+using BookHotelApi.DTOs;
+
+namespace BookHotelApi.Services
+{
+    public class RoomService
+    {
+        private readonly RoomRepo _roomRepo;
+
+        public RoomService(RoomRepo roomRepo)
+        {
+            _roomRepo = roomRepo;
+        }
+
+        public List<RoomDto>? GetRooms()
+        {
+            var rooms = _roomRepo.GetRooms();
+            if (rooms == null) return null;
+
+            return rooms.Select(RoomMapper.ToRoomDto).ToList();
+        }
+
+        public RoomDto? GetRoomById(int roomId)
+        {
+            var room = _roomRepo.GetRoomById(roomId);
+            if (room == null) return null;
+
+            return RoomMapper.ToRoomDto(room);
+        }
+
+        public void AddRoom(Room roomAdd)
+        {
+            var rooms = _roomRepo.GetRooms()?.Find(r => r.RoomName == roomAdd.RoomName);
+
+            if (rooms != null)
+                throw new InvalidOperationException("Une chambre avec le même nom existe déjà.");
+
+            try
+            {
+                _roomRepo.AddRoom(roomAdd);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de la chambre.", ex);
+            }
+        }
+
+        public void UpdateRoom(int roomId, RoomUpdateDto roomUpdate)
+        {
+            var room = _roomRepo.GetRoomById(roomId);
+            if (room == null)
+                throw new InvalidOperationException("La chambre n'existe pas.");
+
+            RoomMapper.UpdateRoomEntity(room, roomUpdate);
+
+            try
+            {
+                _roomRepo.UpdateRoom(room);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour de la chambre.", ex);
+            }
+        }
+
+        public void DeleteRoom(int roomId)
+        {
+            var room = _roomRepo.GetRoomById(roomId);
+            if (room == null)
+                throw new InvalidOperationException("La chambre n'existe pas.");
+
+            try
+            {
+                _roomRepo.DeleteRoom(room);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de la chambre.", ex);
+            }
+        }
+    }
+}
