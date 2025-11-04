@@ -67,7 +67,7 @@ namespace BookHotelApi.Services
                 user.UserLastname = userUpdate.UserLastname;
                 user.UserEmail = userUpdate.UserEmail;
 
-                if (!string.IsNullOrEmpty(userUpdate.UserPassword))
+                if (!string.IsNullOrWhiteSpace(userUpdate.UserPassword))
                 {
                     user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userUpdate.UserPassword);
                 }
