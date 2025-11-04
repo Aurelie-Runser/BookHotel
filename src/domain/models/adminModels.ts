@@ -1,4 +1,15 @@
-import type { UserAdminDto } from "./userModels";
+
+export interface UserAdminDto {
+  userId: number;
+  userRoleId: number;
+}
+
+export interface UserAdminDtoExtand {
+  userId: number;
+  userLastname: string;
+  userFirstname: string;
+  userRoleId: number;
+}
 
 export interface Role {
   roleId: number;
@@ -6,6 +17,6 @@ export interface Role {
 }
 
 export interface AdminDto {
-  users: UserAdminDto[];
+  users: UserAdminDtoExtand[];
   roles: Role[];
 }

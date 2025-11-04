@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { GetUsersAdmin } from "@/domain/services/adminService";
+import { GetUsersAdmin, UpdateUsersAdmin } from "@/domain/services/adminService";
 import { onMounted, ref } from "vue";
-import type { UserAdminDto } from "@/domain/models/userModels";
-import type { Role } from "@/domain/models/adminModels";
+import type { UserAdminDtoExtand, UserAdminDto, Role } from "@/domain/models/adminModels";
 import LoadIcon from "@/application/components/icons/LoadIcon.vue";
-
+import MessageComp from "@/application/components/MessageComp.vue";
 
 const logSuccess = ref<string>("");
 const logError = ref<string>("");
 const loading = ref<boolean>(false);
 
-const users = ref<UserAdminDto[]>();
+const users = ref<UserAdminDtoExtand[]>([])
+const originalUsers = ref<UserAdminDtoExtand[]>([])
 const roles = ref<Role[]>();
 
 onMounted(async () => {
@@ -20,6 +20,7 @@ onMounted(async () => {
   try {
     const response = await GetUsersAdmin();
     users.value = response.users;
+    originalUsers.value = JSON.parse(JSON.stringify(users.value))
     roles.value = response.roles;
   } catch (error: any) {
     logError.value =
@@ -28,6 +29,36 @@ onMounted(async () => {
 
   loading.value = false
 });
+
+const updateForm = async () => {
+  loading.value = true;
+
+  try{
+
+    // n'envoie que les users modifiés au back
+    const changedUsers: UserAdminDto[] = users.value
+      .filter((user, i) => user.userRoleId !== originalUsers.value[i].userRoleId)
+      .map((u) => ({
+        userId: u.userId,
+        userRoleId: u.userRoleId,
+      }))
+
+    if (changedUsers.length === 0) {
+      logSuccess.value = "Aucun changement à sauvegarder."
+    } else {
+      await UpdateUsersAdmin(changedUsers)
+      logSuccess.value = "Mise à jour réussie"
+      originalUsers.value = JSON.parse(JSON.stringify(users.value))
+    }
+
+  } catch (err: any) {
+    logError.value = err?.message || 'Échec de la suppression.'
+  }
+
+  loading.value = false;
+}
+
+
 </script>
 
 <template>
@@ -35,6 +66,8 @@ onMounted(async () => {
     <h2>Liste des Utilisateurs</h2>
 
     <div v-if="users != undefined || roles != undefined">
+      <button @click="updateForm">Sauvegarder</button>
+      
       <table class="border-collapse border border-gray-300 w-full">
         <thead>
           <tr class="bg-gray-200">
@@ -65,10 +98,14 @@ onMounted(async () => {
       </table>
     </div>
 
-    <LoadIcon v-else-if="loading"/>
+    <LoadIcon v-if="loading"/>
 
     <div v-else-if="logError.length > 0">
       <MessageComp :message="logError" type="error" />
+    </div>
+
+    <div v-else-if="logSuccess.length > 0">
+      <MessageComp :message="logSuccess" type="success" />
     </div>
 
   </section>

@@ -4,13 +4,6 @@ export interface UserDto {
   userEmail: string;
 }
 
-export interface UserAdminDto {
-  userId: number;
-  userLastname: string;
-  userFirstname: string;
-  userRoleId: number;
-}
-
 export interface UserCreateDto {
   userLastname: string;
   userFirstname: string;
