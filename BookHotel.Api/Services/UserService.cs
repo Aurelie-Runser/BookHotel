@@ -57,7 +57,7 @@ namespace BookHotelApi.Services
             {
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de votre compte.", ex);
             }
-        }  
+        }
 
         public void UpdateUser(int userId, UserUpdateDto userUpdate)
         {
@@ -79,6 +79,23 @@ namespace BookHotelApi.Services
             catch (Exception ex)
             {
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification de votre compte.", ex);
+            }
+        }
+
+        public void DeleteUser(int userId)
+        {
+            var user = _userRepo.GetUserById(userId);
+
+            if (user == null)
+                throw new KeyNotFoundException("L'utilisateur que vous voulez supprimer n'a pas été trouvé.");
+
+            try
+            {
+                _userRepo.DeleteUser(user);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de votre compte.", ex);
             }
         }
 

@@ -57,5 +57,18 @@ namespace BookHotelApi.Repository
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification de votre compte.", ex);
             }
         }
+
+        public void DeleteUser(User user)
+        {
+            try
+            {
+                _context.Users.Remove(user);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de votre compte.", ex);
+            }
+        }
     }
 }

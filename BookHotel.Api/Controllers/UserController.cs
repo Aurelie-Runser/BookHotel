@@ -82,11 +82,21 @@ namespace BookHotelApi.Controllers
             return NoContent();
         }
 
-        // [HttpDelete("user_id")]
-        // public IActionResult DeleteUser(int user_id)
-        // {
-        //     var sentence = $"Delete User : {user_id}";
-        //     return Ok(sentence);
-        // }
+        [HttpDelete]
+        public IActionResult DeleteUser()
+        {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+
+            // --------------------------------
+
+            _userService.DeleteUser(userId);
+            return NoContent();
+        }
     }
 }
