@@ -3,7 +3,7 @@ services:
     container_name: book-hotel--back
     build: ./BookHotel.Api
     ports:
-      - "5000:8080"
+      - "5005:8080"
     env_file:
       - .env
     environment:
