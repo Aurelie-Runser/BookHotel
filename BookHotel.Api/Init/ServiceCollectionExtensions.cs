@@ -24,9 +24,11 @@ namespace BookHotelApi.Init
             // Dépendances métier (Repo & Services)
             services.AddScoped<RoleRepo>();
             services.AddScoped<UserRepo>();
+            services.AddScoped<ExtraRepo>();
 
             services.AddScoped<RoleService>();
             services.AddScoped<UserService>();
+            services.AddScoped<ExtraService>();
 
             // JWT
             services.AddSingleton<JwtService>();

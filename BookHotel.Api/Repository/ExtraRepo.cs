@@ -1,0 +1,66 @@
+using BookHotelApi.Data;
+using BookHotelApi.Models;
+
+namespace BookHotelApi.Repository
+{
+    public class ExtraRepo
+    {
+        private readonly BookHotelApiContext _context;
+
+        public ExtraRepo(BookHotelApiContext context)
+        {
+            _context = context;
+        }
+
+        public List<Extra>? GetExtras()
+        {
+            return _context.Extras.ToList();
+        }
+
+        public Extra? GetExtraById(int extraId)
+        {
+            var extra = _context.Extras.FirstOrDefault(e => e.ExtraId == extraId);
+            return extra;
+        }
+
+        public void AddExtra(Extra extraAdd)
+        {
+            try
+            {
+                _context.Extras.Add(extraAdd);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de l'extra.", ex);
+            }
+        }
+
+        public void UpdateExtra(Extra extra)
+        {
+            try
+            {
+                _context.Extras.Update(extra);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour de l'extra.", ex);
+            }
+        }
+
+        public void DeleteExtra(Extra extra)
+        {
+            try
+            {
+                _context.Extras.Remove(extra);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de l'extra.", ex);
+            }
+        }
+    }
+}
+
