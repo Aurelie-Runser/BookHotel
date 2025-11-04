@@ -1,7 +1,7 @@
 import apiClient from '@/infrastructure/utils/apiClient'
 import type { AdminDto, UserAdminDto } from '@/domain/models/adminModels'
 
-export async function GetUsersAdmin(): Promise<AdminDto[]> {
+export async function GetUsersAdmin(): Promise<AdminDto> {
   try {
     const response = await apiClient.get('/admin/users/')
 
@@ -18,7 +18,6 @@ export async function GetUsersAdmin(): Promise<AdminDto[]> {
 }
 
 export async function UpdateUsersAdmin(users: UserAdminDto[]) {
-  console.log(users)
   try {
     const response = await apiClient.put('/admin/users', users)
     return response.data.message

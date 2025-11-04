@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@layer components {
+    main {
+        @apply p-6 max-w-7xl mx-auto
+    }
+
+    button{
+        @apply cursor-pointer;
+    }
+
+    .title {
+        @apply text-3xl font-bold text-gray-900 mb-4;
+    }
+
+    .btn {
+        @apply block px-4 py-2 text-white rounded-lg text-center transition disabled:opacity-50 disabled:pointer-events-none;
+    }
+
+    .btn-neutral {
+        @apply bg-blue-600 hover:bg-blue-700;
+    }
+
+    .btn-green {
+        @apply bg-green-600 hover:bg-green-700;
+    }
+
+    .btn-orange {
+        @apply bg-orange-600 hover:bg-orange-700;
+    }
+
+    .btn-red {
+        @apply bg-red-600 hover:bg-red-700;
+    }
+
+    .btn-black {
+        @apply bg-black hover:bg-gray-800;
+    }
+
+    input {
+        @apply w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm
+    }
+
+    textarea {
+        @apply w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm resize-none
+    }
+
+    select {
+        @apply px-3 py-2 border border-blue-600 rounded-md bg-blue-700 text-gray-100
+         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+         shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    /* === TABLE STYLES === */
+    .table-container {
+        @apply bg-white rounded-lg shadow overflow-hidden;
+    }
+
+    .table-wrapper {
+        @apply overflow-x-auto;
+    }
+
+    .table-base {
+        @apply w-full text-sm text-left border-collapse;
+    }
+
+    .table-head {
+        @apply bg-gray-50 border-b border-gray-200;
+    }
+
+    .table-head th {
+        @apply px-4 py-3 text-left font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 transition;
+    }
+
+    .table-checkbox {
+        @apply rounded border-gray-300 text-blue-600 focus:ring-blue-500;
+    }
+
+    .table-body {
+        @apply divide-y divide-gray-200;
+    }
+
+    .table-row {
+        @apply hover:bg-gray-100 transition;
+    }
+
+    .table-row--new {
+        @apply bg-blue-100;
+    }
+
+    .table-row--editing {
+        @apply bg-orange-100;
+    }
+
+    .table-cell {
+        @apply px-4 py-3 align-top;
+    }
+
+    .table-text {
+        @apply text-sm text-gray-900;
+    }
+
+    .table-text-secondary {
+        @apply text-sm text-gray-600;
+    }
+
+    .table-button {
+        @apply px-3 py-1 text-sm rounded transition;
+    }
+
+    .table-button--edit {
+        @apply bg-blue-100 text-blue-700 hover:bg-blue-200;
+    }
+
+    .table-button--cancel {
+        @apply bg-gray-100 text-gray-700 hover:bg-gray-200;
+    }
+
+    .table-footer {
+        @apply px-4 py-3 bg-gray-50 border-t flex items-center justify-between;
+    }
+
+    .table-pagination-btn {
+        @apply px-3 py-1 bg-white border rounded hover:bg-gray-50 disabled:opacity-50 text-sm;
+    }
+
+    .table-error-text {
+        @apply text-xs text-red-600 mt-1;
+    }
+
+}
