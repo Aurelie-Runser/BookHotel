@@ -15,35 +15,46 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: HomeView,
+      component: HomeView
     },
 
     {
       path: '/room',
       name: 'rooms-list',
-      component: RoomList,
+      component: RoomList
     },
 
     {
       path: '/register',
       name: 'register',
-      component: RegisterView,
+      component: RegisterView
     },
 
     {
       path: '/login',
       name: 'login',
-      component: LoginView,
+      component: LoginView
     },
 
     {
       path: '/profil',
       name: 'profil',
       component: ProfilView,
+      meta: { requiresAuth: true }
     },
 
     { path: '/:pathMatch(.*)*', component: NotFound },
   ],
+})
+
+router.beforeEach((to, from, next) => {
+  const isAuthenticated = !!localStorage.getItem('token')
+
+  if (to.meta.requiresAuth && !isAuthenticated) {
+    next('/login')
+  } else {
+    next()
+  }
 })
 
 export default router
