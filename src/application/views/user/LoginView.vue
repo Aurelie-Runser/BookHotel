@@ -3,8 +3,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import type { UserLoginDto } from '@/domain/models/userModels'
 import { GetUserLogin } from '@/domain/services/userService'
-import LoadIcon from '@/application/components/icons/LoadIcon.vue'
-import MessageComp from '@/application/components/MessageComp.vue'
+import ToastComp from '@/application/components/ToastComp.vue'
 
 const router = useRouter()
 
@@ -14,30 +13,41 @@ const loginRequest = ref<UserLoginDto>({
 })
 
 const loading = ref<boolean>(false)
-const logError = ref<string>('')
 
 const submitForm = async () => {
-  logError.value = ''
   loading.value = true
 
   try {
     await GetUserLogin(loginRequest.value)
     router.push('/profil')
   } catch (err: any) {
-    logError.value = err?.message || 'Échec de la connexion. Vérifiez vos identifiants.'
+    showToastMessage('Échec de la connexion. Vérifiez vos identifiants.', 'error')
   }
 
   loading.value = false
 }
+
+const showToast = ref(false)
+const toastMessage = ref('')
+const toastType = ref<'success' | 'error'>('success')
+
+const showToastMessage = (message: string, type: 'success' | 'error') => {
+  toastMessage.value = message
+  toastType.value = type
+  showToast.value = true
+  setTimeout(() => {
+    showToast.value = false
+  }, 3000)
+}
 </script>
 
 <template>
-  <main class="flex flex-col items-center mt-10">
-    <h1 class="text-2xl font-semibold mb-6">Connexion</h1>
+  <main>
+    <h1 class="title">Connexion</h1>
 
     <form
       @submit.prevent="submitForm"
-      class="flex flex-col w-80 mx-auto gap-4"
+      class="flex flex-col w-80 gap-2"
     >
       <div class="flex flex-col">
         <label for="Email" class="mb-1 font-medium">Email</label>
@@ -46,7 +56,6 @@ const submitForm = async () => {
           id="Email"
           v-model="loginRequest.email"
           required
-          class="border rounded-md p-2"
         />
       </div>
 
@@ -59,27 +68,27 @@ const submitForm = async () => {
           minlength="3"
           maxlength="20"
           required
-          class="border rounded-md p-2"
         />
       </div>
 
       <button
-        v-if="!loading"
         type="submit"
-        class="p-3 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition"
+        class="btn btn-neutral py-4 mt-2"
+        :disabled="loading"
       >
-        Me connecter
+        {{ loading ? 'Connexion...' : 'Je me connecte' }}
       </button>
 
-      <LoadIcon v-else />
-
-      <RouterLink to="/register" class="text-sm text-blue-600 hover:underline">
+      <RouterLink to="/register" class="inline-block mt-2 text-sm text-blue-600 hover:underline">
         Je n'ai pas de compte
       </RouterLink>
 
-      <div v-if="logError.length > 0">
-        <MessageComp :message="logError" type="error" />
-      </div>
+      <ToastComp
+        :show="showToast"
+        :message="toastMessage"
+        :type="toastType"
+        @close="showToast = false"
+      />
     </form>
   </main>
 </template>

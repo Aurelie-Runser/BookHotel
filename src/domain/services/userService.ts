@@ -34,6 +34,7 @@ export async function AddUser(user: UserCreateDto) : Promise<boolean>{
 }
 
 export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
+  
   try {
     const response = await apiClient.post('/user/login', user)
 
@@ -50,6 +51,8 @@ export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
 }
 
 export async function UpdateUser(user: UserUpdateDto) {
+    console.log(user)
+
   try {
     const response = await apiClient.put('/user', user)
     return response.data.message
