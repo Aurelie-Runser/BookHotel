@@ -60,3 +60,15 @@ export async function UpdateUser(user: UserUpdateDto) {
     )
   }
 }
+
+export async function DeleteUser() {
+  try {
+    const response = await apiClient.delete('/user')
+    return response.data.message
+  } catch (error) {
+    console.error('Erreur lors de la suppression de votre compte :', error)
+    throw (
+      'Erreur lors de la suppression de votre compte'
+    )
+  }
+}

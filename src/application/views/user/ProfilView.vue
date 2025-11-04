@@ -2,7 +2,7 @@
 import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { UserUpdateDto } from "@/domain/models/userModels";
-import { GetProfil, UpdateUser } from "@/domain/services/userService";
+import { GetProfil, UpdateUser, DeleteUser } from "@/domain/services/userService";
 import MessageComp from "@/application/components/MessageComp.vue";
 import LogoutFunction from "@/application/composables/LogoutFunction.ts";
 
@@ -49,6 +49,15 @@ const submitForm = async () => {
   }
 
   loading.value = false
+}
+
+const deleteForm = async () => {
+  try{
+    await DeleteUser()
+    LogoutFunction(router)
+  } catch (err: any) {
+    logError.value = err?.message || 'Échec de la suppression.'
+  }
 }
 </script>
 
@@ -138,6 +147,10 @@ const submitForm = async () => {
 
     <button @click="LogoutFunction(router)">
       Je me déconnecte
+    </button>
+
+    <button @click="deleteForm">
+      Je supprime mon compte
     </button>
   </main>
 </template>
