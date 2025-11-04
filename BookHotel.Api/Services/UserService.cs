@@ -38,21 +38,47 @@ namespace BookHotelApi.Services
             return user;
         }
 
-        public void AddUser(User userAdd)
+        public void AddUser(UserCreateDto userAdd)
         {
-            var users = _userRepo.GetUsers().Find(u => u.UserEmail == userAdd.UserEmail);
+            var user = UserMapper.ToUserEntity(userAdd);
+            var users = _userRepo.GetUsers().Find(u => u.UserEmail == user.UserEmail);
 
             if (users != null)
                 throw new InvalidOperationException("Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail.");
 
             try
             {
-                _userRepo.AddUser(userAdd);
+                userAdd.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
+                _userRepo.AddUser(user);
             }
             catch (Exception ex)
             {
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de votre compte.", ex);
             }
+        }  
+
+        public void UpdateUser(int userId, UserUpdateDto userUpdate)
+        {
+            try
+            {
+                var user = _userRepo.GetUserById(userId);
+
+                user.UserFirstname = userUpdate.UserFirstname;
+                user.UserLastname = userUpdate.UserLastname;
+                user.UserEmail = userUpdate.UserEmail;
+
+                if (!string.IsNullOrEmpty(userUpdate.UserPassword))
+                {
+                    user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userUpdate.UserPassword);
+                }
+
+                _userRepo.UpdateUser(user);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification de votre compte.", ex);
+            }
         }
+
     }
 }

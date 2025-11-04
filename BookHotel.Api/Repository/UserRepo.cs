@@ -36,8 +36,19 @@ namespace BookHotelApi.Repository
         {
             try
             {
-                userAdd.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
                 _context.Users.Add(userAdd);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de votre compte.", ex);
+            }
+        }
+
+        public void UpdateUser(User userUpdate)
+        {
+            try
+            {
                 _context.SaveChanges();
             }
             catch (Exception ex)

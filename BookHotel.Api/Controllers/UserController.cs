@@ -60,19 +60,29 @@ namespace BookHotelApi.Controllers
         [HttpPost]
         public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
-            var user = UserMapper.ToUserEntity(userAdd);
-            _userService.AddUser(user);
+            _userService.AddUser(userAdd);
 
-            var sentence = $"Add User. Id : {user.UserId}";
+            var sentence = $"Add User";
             return Ok(sentence);
         }
 
-        // [HttpPut]
-        // public IActionResult UpdateUser()
-        // {
-        //     var sentence = "Update User";
-        //     return Ok(sentence);
-        // }
+        [HttpPut]
+        public IActionResult UpdateUser([FromBody] UserUpdateDto userUpdate)
+        {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+
+            // --------------------------------
+
+            _userService.UpdateUser(userId, userUpdate);
+            var sentence = "Update User";
+            return Ok(sentence);
+        }
 
         // [HttpDelete("user_id")]
         // public IActionResult DeleteUser(int user_id)
