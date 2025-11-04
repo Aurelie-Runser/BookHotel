@@ -4,6 +4,7 @@ import NotFound from '@/application/views/NotFound.vue'
 import HomeView from '@/application/views/HomeView.vue'
 
 import RoomList from '@/application/views/rooms/RoomList.vue'
+import RoomDetail from '@/application/views/rooms/RoomDetail.vue'
 import ExtraList from '@/application/views/extras/ExtraList.vue'
 
 import ProfilView from '@/application/views/user/ProfilView.vue'
@@ -22,6 +23,12 @@ const router = createRouter({
       path: '/room',
       name: 'rooms-list',
       component: RoomList,
+    },
+
+    {
+      path: '/room/:id',
+      name: 'room-detail',
+      component: RoomDetail,
     },
 
     {
