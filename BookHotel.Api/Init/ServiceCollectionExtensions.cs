@@ -74,7 +74,7 @@ namespace BookHotelApi.Init
                     opt.SwaggerDoc("v1", new OpenApiInfo
                     {
                         Version = "v1",
-                        Title = "Book Hotel - Authentication"
+                        Title = "Book Hotel API"
                     });
                     opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                     {
