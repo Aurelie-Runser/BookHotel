@@ -20,20 +20,27 @@ namespace BookHotelApi.Controllers
             _userService = userService;
         }
 
-        [Authorize]
+        // [Authorize]
         [HttpGet("profil")]
         public ActionResult<UserDto> GetProfile()
         {
-            var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
-            if (userIdClaim == null)
-                return Unauthorized(new { message = "Token invalide." });
+            // var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
+            // if (userIdClaim == null)
+            //     return Unauthorized(new { message = "Token invalide." });
 
-            if (!int.TryParse(userIdClaim.Value, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide dans le token." });
+            // if (!int.TryParse(userIdClaim.Value, out int userId))
+            //     return BadRequest(new { message = "ID utilisateur invalide dans le token." });
+
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
 
             var user = _userService.GetUserById(userId);
             if (user == null)
-                return NotFound();
+                return NotFound(new { message = "Utilisateur introuvable." });
 
             return Ok(user);
         }
@@ -46,8 +53,8 @@ namespace BookHotelApi.Controllers
             if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.UserPassword))
                 return Unauthorized(new { message = "Email ou mot de passe incorrect" });
 
-            var token = _jwtService.GenerateToken(user);
-            return Ok(new { token });
+            // var token = _jwtService.GenerateToken(user);
+            return Ok(new { token = user.UserId });
         }
 
         [HttpPost]
