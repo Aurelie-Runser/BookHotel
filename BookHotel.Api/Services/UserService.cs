@@ -14,16 +14,6 @@ namespace BookHotelApi.Services
             _userRepo = userRepo;
         }
 
-        public List<UserAdminDto>? GetUsersAdmin()
-        // public List<User>? GetUsersAdmin()
-        {
-            var users = _userRepo.GetUsers();
-            if (users == null) return null;
-
-            return users.Select(UserMapper.ToUserAdminDto).ToList();
-            // return users.ToList();
-        }
-
         public UserDto? GetUserById(int UserId)
         {
             var user = _userRepo.GetUserById(UserId);
@@ -65,6 +55,9 @@ namespace BookHotelApi.Services
             {
                 var user = _userRepo.GetUserById(userId);
 
+                if (user == null)
+                    throw new KeyNotFoundException("L'utilisateur que vous voulez modifier n'a pas été trouvé.");
+
                 user.UserFirstname = userUpdate.UserFirstname;
                 user.UserLastname = userUpdate.UserLastname;
                 user.UserEmail = userUpdate.UserEmail;
@@ -74,7 +67,7 @@ namespace BookHotelApi.Services
                     user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userUpdate.UserPassword);
                 }
 
-                _userRepo.UpdateUser(user);
+                _userRepo.UpdateUser();
             }
             catch (Exception ex)
             {
@@ -96,6 +89,45 @@ namespace BookHotelApi.Services
             catch (Exception ex)
             {
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de votre compte.", ex);
+            }
+        }
+
+        public List<UserAdminDtoExtand>? GetUsersAdmin(int userId)
+        // public List<User>? GetUsersAdmin()
+        {
+            var users = _userRepo.GetUsers();
+            if (users == null) return null;
+
+            return users
+                .Where(u => u.UserId != userId)
+                .Select(UserMapper.ToUserAdminDto)
+                .ToList();
+            // return users.ToList();
+        }
+
+        public void UpdateUsersAdmin(UserAdminDto[] users)
+        {
+            try
+            {
+                foreach (var user in users)
+                {
+                    var oldUser = _userRepo.GetUserById(user.UserId);
+
+                    if (oldUser == null)
+                        throw new KeyNotFoundException($"Aucun utilisateur avec l'ID n'a été trouvé");
+
+                    if (!object.Equals(oldUser.UserRoleId, user.UserRoleId))
+                    {
+                        oldUser.UserRoleId = user.UserRoleId;
+                        continue;
+                    }
+                }
+
+                _userRepo.UpdateUser();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification des rôles des utilisateurs. Aucun de vos changement n'a été pris en compte.", ex);
             }
         }
 

@@ -15,7 +15,7 @@ namespace BookHotelApi.Repository
 
         public List<User>? GetUsers()
         {
-            return _context.Users.ToList();
+            return _context.Users.OrderBy(u => u.UserId).ToList();
         }
 
         public User? GetUserById(int UserId)
@@ -46,7 +46,7 @@ namespace BookHotelApi.Repository
             }
         }
 
-        public void UpdateUser(User userUpdate)
+        public void UpdateUser()
         {
             try
             {

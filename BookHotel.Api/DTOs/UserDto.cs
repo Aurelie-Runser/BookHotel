@@ -12,14 +12,6 @@ namespace BookHotelApi.DTOs
         public string UserEmail { get; set; } = string.Empty;
     }
 
-    public class UserAdminDto
-    {
-        public int UserId { get; set; }
-        public string UserLastname { get; set; } = string.Empty;
-        public string UserFirstname { get; set; } = string.Empty;
-        public int UserRoleId { get; set; }
-    }
-
     public class UserLoginDto
     {
         [Required(ErrorMessage = "L'email est requis.")]
@@ -58,6 +50,18 @@ namespace BookHotelApi.DTOs
         public string? UserPassword { get; set; }
     }
 
+        public class UserAdminDto
+    {
+        public int UserId { get; set; }
+        public int UserRoleId { get; set; }
+    }
+
+    public class UserAdminDtoExtand : UserAdminDto
+    {
+        public string UserLastname { get; set; } = string.Empty;
+        public string UserFirstname { get; set; } = string.Empty;
+    }
+
     public static class UserMapper
     {
         public static UserDto ToUserDto(User user)
@@ -70,9 +74,9 @@ namespace BookHotelApi.DTOs
             };
         }
 
-        public static UserAdminDto ToUserAdminDto(User user)
+        public static UserAdminDtoExtand ToUserAdminDto(User user)
         {
-            return new UserAdminDto
+            return new UserAdminDtoExtand
             {
                 UserId = user.UserId,
                 UserLastname = user.UserLastname,
