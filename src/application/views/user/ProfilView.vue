@@ -3,8 +3,10 @@ import { onMounted, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { UserUpdateDto } from "@/domain/models/userModels";
 import { GetProfil, UpdateUser, DeleteUser } from "@/domain/services/userService";
-import UserForm from "@/application/components/UserForm.vue";
 import LogoutFunction from "@/application/composables/LogoutFunction.ts";
+import LoadIcon from "@/application/components/icons/LoadIcon.vue";
+import UserForm from "@/application/components/UserForm.vue";
+import UsersTable from "@/application/components/UsersTable.vue";
 
 const router = useRouter()
 
@@ -18,6 +20,7 @@ const logError = ref<string>("");
 const loading = ref<boolean>(false)
 
 onMounted(async () => {
+  loading.value = true
   logError.value = "";
 
   try {
@@ -35,6 +38,7 @@ onMounted(async () => {
         }, 5000
       )
   }
+  loading.value = false
 });
 
 const submitForm = async () => {
@@ -73,7 +77,7 @@ const deleteForm = async () => {
       <MessageComp :message="logError" type="error" />
     </div>
 
-    <div v-if="user">
+    <div v-if="user.userLastname">
       <UserForm
         v-model="user"
         submitText="Modifier mon compte"
@@ -93,5 +97,11 @@ const deleteForm = async () => {
     <button @click="deleteForm">
       Je supprime mon compte
     </button>
+
+    <br/>
+    <hr/>
+    <br/>
+
+    <UsersTable/>
   </main>
 </template>
