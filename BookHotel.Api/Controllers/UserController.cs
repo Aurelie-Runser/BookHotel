@@ -20,20 +20,27 @@ namespace BookHotelApi.Controllers
             _userService = userService;
         }
 
-        [Authorize]
+        // [Authorize]
         [HttpGet("profil")]
         public ActionResult<UserDto> GetProfile()
         {
-            var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
-            if (userIdClaim == null)
-                return Unauthorized(new { message = "Token invalide." });
+            // var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
+            // if (userIdClaim == null)
+            //     return Unauthorized(new { message = "Token invalide." });
 
-            if (!int.TryParse(userIdClaim.Value, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide dans le token." });
+            // if (!int.TryParse(userIdClaim.Value, out int userId))
+            //     return BadRequest(new { message = "ID utilisateur invalide dans le token." });
+
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
 
             var user = _userService.GetUserById(userId);
             if (user == null)
-                return NotFound();
+                return NotFound(new { message = "Utilisateur introuvable." });
 
             return Ok(user);
         }
@@ -46,32 +53,50 @@ namespace BookHotelApi.Controllers
             if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.UserPassword))
                 return Unauthorized(new { message = "Email ou mot de passe incorrect" });
 
-            var token = _jwtService.GenerateToken(user);
-            return Ok(new { token });
+            // var token = _jwtService.GenerateToken(user);
+            return Ok(new { token = user.UserId });
         }
 
         [HttpPost]
         public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
-            var user = UserMapper.ToUserEntity(userAdd);
-            _userService.AddUser(user);
+            var UserId = _userService.AddUser(userAdd);
 
-            var sentence = $"Add User. Id : {user.UserId}";
-            return Ok(sentence);
+            return Ok(new { token = UserId});
         }
 
-        // [HttpPut]
-        // public IActionResult UpdateUser()
-        // {
-        //     var sentence = "Update User";
-        //     return Ok(sentence);
-        // }
+        [HttpPut]
+        public IActionResult UpdateUser([FromBody] UserUpdateDto userUpdate)
+        {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
 
-        // [HttpDelete("user_id")]
-        // public IActionResult DeleteUser(int user_id)
-        // {
-        //     var sentence = $"Delete User : {user_id}";
-        //     return Ok(sentence);
-        // }
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+
+            // --------------------------------
+
+            _userService.UpdateUser(userId, userUpdate);
+            return NoContent();
+        }
+
+        [HttpDelete]
+        public IActionResult DeleteUser()
+        {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+
+            // --------------------------------
+
+            _userService.DeleteUser(userId);
+            return NoContent();
+        }
     }
 }

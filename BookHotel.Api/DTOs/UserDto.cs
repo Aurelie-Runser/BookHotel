@@ -12,15 +12,17 @@ namespace BookHotelApi.DTOs
         public string UserEmail { get; set; } = string.Empty;
     }
 
-    public class UserAdminDto
+    public class UserLoginDto
     {
-        public int UserId { get; set; }
-        public string UserLastname { get; set; } = string.Empty;
-        public string UserFirstname { get; set; } = string.Empty;
-        public int UserRoleId { get; set; }
+        [Required(ErrorMessage = "L'email est requis.")]
+        [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le mot de passe est requis.")]
+        public string Password { get; set; } = string.Empty;
     }
 
-    public class UserCreateDto
+    public class UserReceiveDto
     {
         [Required(ErrorMessage = "Le nom est requis.")]
         [StringLength(20, MinimumLength = 2, ErrorMessage = "Le nom doit contenir entre 2 et 20 caractères.")]
@@ -33,21 +35,31 @@ namespace BookHotelApi.DTOs
         [Required(ErrorMessage = "L'email est requis.")]
         [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
         public string UserEmail { get; set; } = string.Empty;
+    }
 
+    public class UserCreateDto : UserReceiveDto
+    {
         [Required(ErrorMessage = "Le mot de passe est requis.")]
         [StringLength(20, MinimumLength = 3, ErrorMessage = "Le mot de passe doit contenir entre 3 et 20 caractères.")]
         public string UserPassword { get; set; } = string.Empty;
     }
 
-    public class UserLoginDto
+    public class UserUpdateDto : UserReceiveDto
     {
-        [Required(ErrorMessage = "L'email est requis.")]
-        [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
-        public string Email { get; set; } = string.Empty;
+        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le mot de passe doit contenir entre 3 et 20 caractères.")]
+        public string? UserPassword { get; set; }
+    }
 
-        [Required(ErrorMessage = "Le mot de passe est requis.")]
-        [StringLength(20, MinimumLength = 3)]
-        public string Password { get; set; } = string.Empty;
+        public class UserAdminDto
+    {
+        public int UserId { get; set; }
+        public int UserRoleId { get; set; }
+    }
+
+    public class UserAdminDtoExtand : UserAdminDto
+    {
+        public string UserLastname { get; set; } = string.Empty;
+        public string UserFirstname { get; set; } = string.Empty;
     }
 
     public static class UserMapper
@@ -62,9 +74,9 @@ namespace BookHotelApi.DTOs
             };
         }
 
-        public static UserAdminDto ToUserAdminDto(User user)
+        public static UserAdminDtoExtand ToUserAdminDto(User user)
         {
-            return new UserAdminDto
+            return new UserAdminDtoExtand
             {
                 UserId = user.UserId,
                 UserLastname = user.UserLastname,
@@ -83,6 +95,5 @@ namespace BookHotelApi.DTOs
                 UserPassword = dto.UserPassword,
             };
         }
-
     }
 }

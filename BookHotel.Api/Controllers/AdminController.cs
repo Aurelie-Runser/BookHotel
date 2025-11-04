@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using BookHotelApi.Services;
+using BookHotelApi.DTOs;
 
 namespace BookHotelApi.Controllers
 {
@@ -19,9 +20,18 @@ namespace BookHotelApi.Controllers
         [HttpGet("users")]
         public ActionResult GetUsersAdmin()
         {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+            // --------------------------------
+
             var data = new
             {
-                users = _userService.GetUsersAdmin(),
+                users = _userService.GetUsersAdmin(userId),
                 roles = _roleService.GetRoles()
             };
 
@@ -29,10 +39,20 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpPut("users")]
-        public IActionResult UpdateUsersAdmin()
+        public IActionResult UpdateUsersAdmin([FromBody] UserAdminDto[] users)
         {
-            var sentence = "Update All User";
-            return Ok(sentence);
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+            // --------------------------------
+
+            _userService.UpdateUsersAdmin(users);
+
+            return NoContent();
         }
     }
 }
