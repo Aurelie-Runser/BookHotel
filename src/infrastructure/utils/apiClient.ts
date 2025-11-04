@@ -7,10 +7,8 @@ const apiClient = axios.create({
   },
 })
 
-// ajout du token à la requete si user connecté
-// Inutilisé (token passé directement de le corps des requetes)
 apiClient.interceptors.request.use(config => {
-  const token = localStorage.getItem('jwtToken')
+  const token = localStorage.getItem('token')
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }

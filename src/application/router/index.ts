@@ -5,6 +5,9 @@ import HomeView from '@/application/views/HomeView.vue'
 
 import RoomList from '@/application/views/rooms/RoomList.vue'
 
+import ProfilView from '@/application/views/user/ProfilView.vue'
+import LoginView from '@/application/views/user/LoginView.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -18,6 +21,18 @@ const router = createRouter({
       path: '/room',
       name: 'rooms-list',
       component: RoomList,
+    },
+
+    {
+      path: '/login',
+      name: 'login',
+      component: LoginView,
+    },
+
+    {
+      path: '/profil',
+      name: 'profil',
+      component: ProfilView,
     },
 
     { path: '/:pathMatch(.*)*', component: NotFound },

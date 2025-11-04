@@ -1,0 +1,34 @@
+import apiClient from '@/infrastructure/utils/apiClient'
+import type { UserLoginDto } from '@/domain/models/userModels'
+
+export async function GetProfil() {
+  try {
+    const response = await apiClient.get('/user/profil/')
+    
+    return response.data
+  } catch (error) {
+    console.error(
+      "Erreur lors de l'identification de l'utilisateur conneté :",
+      error,
+    )
+    throw (
+      "Erreur lors de l'identification de l'utilisateur conneté"
+    )
+  }
+}
+
+export async function GetUserLogin(user: UserLoginDto) {
+  try {
+    const response = await apiClient.post('/user/login', user)
+
+    const token = response.data.token
+    localStorage.setItem('token', JSON.stringify(token).replace(/"/g, ''))
+
+    return true
+  } catch (error) {
+    console.error('Erreur lors de la connexion :', error)
+    throw (
+      'Erreur lors de la connexion'
+    )
+  }
+}
