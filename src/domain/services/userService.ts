@@ -1,5 +1,5 @@
 import apiClient from '@/infrastructure/utils/apiClient'
-import type { UserDto, UserLoginDto, UserUpdateDto } from '@/domain/models/userModels'
+import type { UserDto, UserCreateDto, UserLoginDto, UserUpdateDto } from '@/domain/models/userModels'
 
 export async function GetProfil(): Promise<UserDto> {
   try {
@@ -17,7 +17,23 @@ export async function GetProfil(): Promise<UserDto> {
   }
 }
 
-export async function GetUserLogin(user: UserLoginDto) {
+export async function AddUser(user: UserCreateDto) : Promise<boolean>{
+  try {
+    const response = await apiClient.post('/user', user)
+
+    const token = response.data.token
+    localStorage.setItem('token', JSON.stringify(token).replace(/"/g, ''))
+
+    return true
+  } catch (error) {
+    console.error('Erreur lors de la connexion :', error)
+    throw (
+      'Erreur lors de l\'inscription'
+    )
+  }
+}
+
+export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
   try {
     const response = await apiClient.post('/user/login', user)
 

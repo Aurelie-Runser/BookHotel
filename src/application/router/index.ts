@@ -6,6 +6,7 @@ import HomeView from '@/application/views/HomeView.vue'
 import RoomList from '@/application/views/rooms/RoomList.vue'
 
 import ProfilView from '@/application/views/user/ProfilView.vue'
+import RegisterView from '@/application/views/user/RegisterView.vue'
 import LoginView from '@/application/views/user/LoginView.vue'
 
 const router = createRouter({
@@ -21,6 +22,12 @@ const router = createRouter({
       path: '/room',
       name: 'rooms-list',
       component: RoomList,
+    },
+
+    {
+      path: '/register',
+      name: 'register',
+      component: RegisterView,
     },
 
     {
