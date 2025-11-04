@@ -38,7 +38,7 @@ namespace BookHotelApi.Services
             return user;
         }
 
-        public void AddUser(UserCreateDto userAdd)
+        public int AddUser(UserCreateDto userAdd)
         {
             var user = UserMapper.ToUserEntity(userAdd);
             var users = _userRepo.GetUsers().Find(u => u.UserEmail == user.UserEmail);
@@ -49,7 +49,7 @@ namespace BookHotelApi.Services
             try
             {
                 userAdd.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
-                _userRepo.AddUser(user);
+                return _userRepo.AddUser(user);
             }
             catch (Exception ex)
             {

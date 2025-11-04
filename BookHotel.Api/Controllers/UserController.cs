@@ -60,10 +60,9 @@ namespace BookHotelApi.Controllers
         [HttpPost]
         public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
-            _userService.AddUser(userAdd);
+            var UserId = _userService.AddUser(userAdd);
 
-            var sentence = $"Add User";
-            return Ok(sentence);
+            return Ok(new { token = UserId});
         }
 
         [HttpPut]
