@@ -20,6 +20,14 @@ const emit = defineEmits<{
 
 const localModel = ref({ ...props.modelValue })
 
+watch(
+  () => props.modelValue,
+  (newValue) => {
+    if (newValue) localModel.value = { ...newValue }
+  },
+  { immediate: true, deep: true }
+)
+
 watch(localModel, (val) => emit('update:modelValue', val), { deep: true })
 </script>
 
