@@ -7,12 +7,14 @@ import {
   UpdateUser,
   DeleteUser,
 } from "@/domain/services/userService";
-import LogoutFunction from "@/application/composables/LogoutFunction.ts";
+import { useAuth } from "@/application/composables/useAuth.ts";
 import LoadIcon from "@/application/components/icons/LoadIcon.vue";
 import UserForm from "@/application/components/UserForm.vue";
 import ToastComp from "@/application/components/ToastComp.vue";
 
 const router = useRouter();
+
+const { logout } = useAuth()
 
 const originalUser = ref<UserUpdateDto>({
   userLastname: "",
@@ -44,7 +46,7 @@ onMounted(async () => {
       "error"
     );
     setTimeout(function () {
-      LogoutFunction(router);
+      logout(router);
     }, 5000);
   }
   loading.value = false;
@@ -79,7 +81,7 @@ const deleteForm = async () => {
   if (confirm(`Êtes-vous sûr de vouloir supprimer votre compte ?`)) {
     try {
       await DeleteUser();
-      LogoutFunction(router);
+      logout(router);
     } catch (err: any) {
       showToastMessage("Échec de la suppression de votre compte.", "error");
     }
@@ -117,7 +119,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
       </div>
 
       <button
-        @click="LogoutFunction(router)"
+        @click="logout(router)"
         class="btn btn-orange w-80 py-4 mt-8 mb-4"
       >
         Je me déconnecte

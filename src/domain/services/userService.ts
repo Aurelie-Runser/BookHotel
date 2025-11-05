@@ -34,13 +34,13 @@ export async function AddUser(user: UserCreateDto) : Promise<boolean>{
 }
 
 export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
-  
   try {
     const response = await apiClient.post('/user/login', user)
 
     const token = response.data.token
     localStorage.setItem('token', JSON.stringify(token).replace(/"/g, ''))
-
+    window.dispatchEvent(new Event('storage'));
+    
     return true
   } catch (error) {
     console.error('Erreur lors de la connexion :', error)
@@ -51,8 +51,6 @@ export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
 }
 
 export async function UpdateUser(user: UserUpdateDto) {
-    console.log(user)
-
   try {
     const response = await apiClient.put('/user', user)
     return response.data.message
