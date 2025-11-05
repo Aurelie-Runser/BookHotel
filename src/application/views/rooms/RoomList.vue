@@ -15,7 +15,7 @@ onMounted(async () => {
 
 <template>
     <main>
-        <h1>Liste des Chambres</h1>
+        <h1 class="title">Liste des Chambres</h1>
 
         <p>{{ listRooms }}</p>
     </main>

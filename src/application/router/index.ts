@@ -22,7 +22,7 @@ const router = createRouter({
     },
 
     {
-      path: '/room',
+      path: '/rooms',
       name: 'rooms-list',
       component: RoomList
     },
