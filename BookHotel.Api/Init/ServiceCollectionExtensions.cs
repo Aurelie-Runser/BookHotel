@@ -78,21 +78,23 @@ namespace BookHotelApi.Init
                         Version = "v1",
                         Title = "Book Hotel API"
                     });
-                    opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+                    opt.AddSecurityDefinition("UserId", new OpenApiSecurityScheme
                     {
-                        Name = "Authorization",
-                        Type = SecuritySchemeType.Http,
-                        Scheme = "bearer",
-                        BearerFormat = "JWT",
+                        Name = "UserId",
+                        Type = SecuritySchemeType.ApiKey,
                         In = ParameterLocation.Header,
-                        Description = "Entrez le token JWT comme ceci : Bearer {votre_token}"
+                        Description = "Entrez simplement l'ID utilisateur (ex: 1)"
                     });
                     opt.AddSecurityRequirement(new OpenApiSecurityRequirement
                     {
                         {
                             new OpenApiSecurityScheme
                             {
-                                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+                                Reference = new OpenApiReference
+                                {
+                                    Type = ReferenceType.SecurityScheme,
+                                    Id = "UserId"
+                                }
                             },
                             new List<string>()
                         }
