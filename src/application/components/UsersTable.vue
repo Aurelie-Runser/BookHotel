@@ -49,10 +49,15 @@ const updateForm = async () => {
   loading.value = true;
 
   try {
+    if (originalUsers.value.length == 0) {
+      showToastMessage("Aucun changement à sauvegarder.", 'error');
+      return
+    }
+
     // n'envoie que les users modifiés au back
     const changedUsers: UserAdminDto[] = users.value
       .filter(
-        (user, i) => user.userRoleId !== originalUsers.value[i].userRoleId
+        (user, i) => user.userRoleId !== originalUsers.value[i]?.userRoleId
       )
       .map((u) => ({
         userId: u.userId,
