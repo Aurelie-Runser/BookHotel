@@ -29,12 +29,12 @@ namespace BookHotelApi.Services
             return BookingMapper.ToBookingDto(booking);
         }
 
-        public int AddBooking(BookingCreateDto bookingAdd)
+        public int AddBooking(BookingCreateDto bookingAdd, int userId)
         {
 
             try
             {
-                var booking = BookingMapper.ToBookingEntity(bookingAdd);
+                var booking = BookingMapper.ToBookingEntity(bookingAdd, userId);
 
                 return _bookingRepo.AddBooking(booking);
             }
@@ -44,13 +44,13 @@ namespace BookHotelApi.Services
             }
         }
 
-        public void UpdateBooking(BookingUpdateDto bookingUpdate)
+        public void UpdateBooking(BookingUpdateDto bookingUpdate, int userId)
         {
             var booking = _bookingRepo.GetBookingById(bookingUpdate.BookingId);
             if (booking == null)
                 throw new KeyNotFoundException("La réservation n'existe pas.");
 
-            BookingMapper.ToBookingEntity(bookingUpdate);
+            BookingMapper.ToBookingEntity(bookingUpdate, userId);
 
             try
             {

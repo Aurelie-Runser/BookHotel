@@ -22,9 +22,6 @@ namespace BookHotelApi.DTOs
         [Required(ErrorMessage = "Une date et heure de fin est obligatoire.")]
         public required DateTime BookingEndDate { get; set; }
 
-        [Required(ErrorMessage = "Un utilisateur enregistré doit effectuer la réservation.")]
-        public int BookingUserId { get; set; }
-
         [Required(ErrorMessage = "Une salle doit être réservé.")]
         public int BookingRoomId { get; set; }
 
@@ -54,13 +51,13 @@ namespace BookHotelApi.DTOs
             };
         }
 
-        public static Booking ToBookingEntity(BookingCreateDto dto)
+        public static Booking ToBookingEntity(BookingCreateDto dto, int userId)
         {
             return new Booking
             {
                 BookingStartDate = dto.BookingStartDate,
                 BookingEndDate = dto.BookingEndDate,
-                BookingUserId = dto.BookingUserId,
+                BookingUserId = userId,
                 BookingRoomId = dto.BookingRoomId
             };
         }

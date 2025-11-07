@@ -50,7 +50,7 @@ namespace BookHotelApi.Controllers
                 return BadRequest(new { message = "ID utilisateur invalide." });
             // --------------------------------
 
-            var bookingId = _bookingService.AddBooking(bookingAdd);
+            var bookingId = _bookingService.AddBooking(bookingAdd, userId);
 
             return Created($"/booking/{bookingId}", new { bookingId = bookingId });
         }
@@ -67,7 +67,7 @@ namespace BookHotelApi.Controllers
                 return BadRequest(new { message = "ID utilisateur invalide." });
             // --------------------------------
 
-            _bookingService.UpdateBooking(bookingUpdate);   
+            _bookingService.UpdateBooking(bookingUpdate, userId);   
             var sentence = "Update Booking";
             return Ok(sentence);
         }
