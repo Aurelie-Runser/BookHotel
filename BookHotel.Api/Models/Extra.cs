@@ -11,7 +11,7 @@ namespace BookHotelApi.Models
         public int ExtraId { get; set; }
 
         [Required]
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 charactères.")]
+        [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 charactères.")]
         public string ExtraName { get; set; } = string.Empty;
 
         [Required]

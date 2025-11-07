@@ -13,7 +13,7 @@ namespace BookHotelApi.DTOs
     public class ExtraCreateDto
     {
         [Required(ErrorMessage = "Le nom est requis.")]
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 caractères.")]
+        [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 caractères.")]
         public string ExtraName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La description est requise.")]
@@ -24,7 +24,7 @@ namespace BookHotelApi.DTOs
     public class ExtraUpdateDto
     {
         [Required(ErrorMessage = "Le nom est requis.")]
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 caractères.")]
+        [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 caractères.")]
         public string ExtraName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "La description est requise.")]
