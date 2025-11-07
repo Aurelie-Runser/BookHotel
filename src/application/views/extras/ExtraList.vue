@@ -148,14 +148,12 @@ const saveNewExtra = async () => {
 
   saving.value = true;
   try {
-    await extraService.create({
+    const response = await extraService.create({
       extraName: newExtra.extraName,
       extraDescription: newExtra.extraDescription,
     });
 
     await loadExtras();
-
-    const response = await extraService.create(newExtraData);
     showToastMessage(extractSuccessMessage(response), "success");
   } catch (error) {
     showToastMessage(extractErrorMessage(error), "error");
