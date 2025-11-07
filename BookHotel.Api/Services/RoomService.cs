@@ -29,6 +29,30 @@ namespace BookHotelApi.Services
             return RoomMapper.ToRoomDto(room);
         }
 
+        public List<RoomReceiveDto>? GetAvailableRooms()
+        {
+            var rooms = _roomRepo.GetAvailableRooms();
+            if (rooms == null) return null;
+
+            return rooms.Select(RoomMapper.ToRoomReceiveDto).ToList();
+        }
+
+        public List<RoomReceiveDto>? GetRoomsWithFilters(decimal? minPrice, decimal? maxPrice, int? minCapacity, int? maxCapacity, int? minStar, int? maxStar, string? roomName)
+        {
+            var rooms = _roomRepo.GetRoomsWithFilters(minPrice, maxPrice, minCapacity, maxCapacity, minStar, maxStar, roomName);
+            if (rooms == null) return null;
+
+            return rooms.Select(RoomMapper.ToRoomReceiveDto).ToList();
+        }
+
+        public RoomReceiveDto? GetAvailableRoomById(int roomId)
+        {
+            var room = _roomRepo.GetAvailableRoomById(roomId);
+            if (room == null) return null;
+
+            return RoomMapper.ToRoomReceiveDto(room);
+        }
+
         public void AddRoom(Room roomAdd)
         {
             var rooms = _roomRepo.GetRooms()?.Find(r => r.RoomName == roomAdd.RoomName);

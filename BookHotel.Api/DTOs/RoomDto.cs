@@ -15,6 +15,17 @@ namespace BookHotelApi.DTOs
         public bool RoomIsOpen { get; set; }
     }
 
+    public class RoomReceiveDto
+    {
+        public int RoomId { get; set; }
+        public string RoomName { get; set; } = string.Empty;
+        public string RoomDescription { get; set; } = string.Empty;
+        public decimal RoomPrice { get; set; }
+        public int RoomCapacity { get; set; }
+        public int RoomStar { get; set; }
+        public bool RoomIsOpen { get; set; }
+    }
+
     public class RoomCreateDto
     {
         [Required(ErrorMessage = "Le nom est requis.")]
@@ -80,6 +91,20 @@ namespace BookHotelApi.DTOs
                 RoomName = room.RoomName,
                 RoomDescription = room.RoomDescription,
                 RoomPicture = room.RoomPicture,
+                RoomPrice = room.RoomPrice,
+                RoomCapacity = room.RoomCapacity,
+                RoomStar = room.RoomStar,
+                RoomIsOpen = room.RoomIsOpen
+            };
+        }
+
+        public static RoomReceiveDto ToRoomReceiveDto(Room room)
+        {
+            return new RoomReceiveDto
+            {
+                RoomId = room.RoomId,
+                RoomName = room.RoomName,
+                RoomDescription = room.RoomDescription,
                 RoomPrice = room.RoomPrice,
                 RoomCapacity = room.RoomCapacity,
                 RoomStar = room.RoomStar,
