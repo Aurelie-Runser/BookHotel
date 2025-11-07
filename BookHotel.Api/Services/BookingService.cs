@@ -31,18 +31,11 @@ namespace BookHotelApi.Services
 
         public int AddBooking(BookingCreateDto bookingAdd)
         {
-            // var bookings = _bookingRepo.GetBookings()?.Find(r => r.BookingName == bookingAdd.BookingName);
-
-            // if (bookings != null)
-            //     throw new InvalidOperationException("Une réservation avec le même nom existe déjà.");
-
 
             try
             {
                 var booking = BookingMapper.ToBookingEntity(bookingAdd);
 
-                Console.Write("COUCOU");
-                
                 return _bookingRepo.AddBooking(booking);
             }
             catch (Exception ex)
@@ -51,39 +44,45 @@ namespace BookHotelApi.Services
             }
         }
 
-        // public void UpdateBooking(int bookingId, BookingUpdateDto bookingUpdate)
-        // {
-        //     var booking = _bookingRepo.GetBookingById(bookingId);
-        //     if (booking == null)
-        //         throw new InvalidOperationException("La réservation n'existe pas.");
+        public void UpdateBooking(BookingUpdateDto bookingUpdate)
+        {
+            var booking = _bookingRepo.GetBookingById(bookingUpdate.BookingId);
+            if (booking == null)
+                throw new KeyNotFoundException("La réservation n'existe pas.");
 
-        //     BookingMapper.UpdateBookingEntity(booking, bookingUpdate);
+            BookingMapper.ToBookingEntity(bookingUpdate);
 
-        //     try
-        //     {
-        //         _bookingRepo.UpdateBooking(booking);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour de la réservation.", ex);
-        //     }
-        // }
+            try
+            {
+                _bookingRepo.UpdateBooking(booking);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour de la réservation.", ex);
+            }
+        }
 
-        // public void DeleteBooking(int bookingId)
-        // {
-        //     var booking = _bookingRepo.GetBookingById(bookingId);
-        //     if (booking == null)
-        //         throw new InvalidOperationException("La réservation n'existe pas.");
+        public void DeleteBooking(int bookingId, int userId)
+        {
+            var booking = _bookingRepo.GetBookingById(bookingId);
+            if (booking == null)
+                throw new KeyNotFoundException("La réservation n'existe pas.");
 
-        //     try
-        //     {
-        //         _bookingRepo.DeleteBooking(booking);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de la réservation.", ex);
-        //     }
-        // }
+            if (userId != booking.BookingUserId)
+                throw new UnauthorizedAccessException("Vous ne pouvez supprimer seulement les réservations que vous avez faites.");
+            
+            // if (booking.BookingStartDate >= DateTime.UtcNow)
+            //     throw new InvalidOperationException("Vous ne pouvez supprimer pas supprimer une réservation qui a déjà commencé.");
+            
+            try
+            {
+                _bookingRepo.DeleteBooking(booking);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de la réservation.", ex);
+            }
+        }
 
     }
 }

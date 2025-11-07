@@ -27,6 +27,13 @@ namespace BookHotelApi.DTOs
 
         [Required(ErrorMessage = "Une salle doit être réservé.")]
         public int BookingRoomId { get; set; }
+
+        // public int[] ExtrasId { get; set; } = [];
+    }
+
+    public class BookingUpdateDto : BookingCreateDto
+    {
+        public int BookingId { get; set; }
     }
 
     public static class BookingMapper
@@ -57,17 +64,6 @@ namespace BookHotelApi.DTOs
                 BookingRoomId = dto.BookingRoomId
             };
         }
-
-        // public static void UpdateRoomEntity(Room room, RoomUpdateDto dto)
-        // {
-        //     room.RoomName = dto.RoomName;
-        //     room.RoomDescription = dto.RoomDescription;
-        //     room.RoomPicture = dto.RoomPicture;
-        //     room.RoomPrice = dto.RoomPrice;
-        //     room.RoomCapacity = dto.RoomCapacity;
-        //     room.RoomStar = dto.RoomStar;
-        //     room.RoomIsOpen = dto.RoomIsOpen;
-        // }
     }
 }
 
