@@ -5,6 +5,8 @@ import HomeView from '@/application/views/HomeView.vue'
 
 import RoomList from '@/application/views/rooms/RoomList.vue'
 import RoomDetail from '@/application/views/rooms/RoomDetail.vue'
+import RoomSearch from '@/application/views/rooms/RoomSearch.vue'
+import RoomUserDetail from '@/application/views/rooms/RoomUserDetail.vue'
 import ExtraList from '@/application/views/extras/ExtraList.vue'
 
 import ProfilView from '@/application/views/user/ProfilView.vue'
@@ -12,6 +14,7 @@ import RegisterView from '@/application/views/user/RegisterView.vue'
 import LoginView from '@/application/views/user/LoginView.vue'
 
 import UsersView from '@/application/views/admin/UsersView.vue'
+import AdminLayout from '@/application/views/admin/AdminLayout.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -24,20 +27,14 @@ const router = createRouter({
 
     {
       path: '/rooms',
-      name: 'rooms-list',
-      component: RoomList
+      name: 'rooms',
+      component: RoomSearch,
     },
 
     {
-      path: '/room/:id',
-      name: 'room-detail',
-      component: RoomDetail,
-    },
-
-    {
-      path: '/extras',
-      name: 'extras',
-      component: ExtraList,
+      path: '/rooms/:id',
+      name: 'room-detail-user',
+      component: RoomUserDetail,
     },
 
     {
@@ -60,31 +57,31 @@ const router = createRouter({
     },
 
     {
-      path: '/admin/',
-      redirect: 'profil',
+      path: '/admin',
+      component: AdminLayout,
+      meta: { requiresAuth: true },
       children: [
         {
-          path: 'users',
-          name: 'users',
-          component: UsersView,
-          meta: { requiresAuth: true },
+          path: 'rooms',
+          name: 'admin-rooms',
+          component: RoomList,
+        },
+        {
+          path: 'rooms/:id',
+          name: 'admin-room-edit',
+          component: RoomDetail,
         },
         {
           path: 'extras',
-          name: 'extras',
+          name: 'admin-extras',
           component: ExtraList,
-          meta: { requiresAuth: true },
+        },
+        {
+          path: 'users',
+          name: 'admin-users',
+          component: UsersView,
         },
       ],
-    },
-
-    {
-      path: '/users',
-      redirect: '/admin/users',
-    },
-    {
-      path: '/extras',
-      redirect: '/admin/extras',
     },
 
     { path: '/:pathMatch(.*)*', component: NotFound },

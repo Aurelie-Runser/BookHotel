@@ -2,11 +2,11 @@ export interface Room {
   roomId: number;
   roomName: string;
   roomDescription: string;
-  roomPicture: null | string;
+  roomPicture?: null | string;
   roomPrice: number;
   roomCapacity: number;
   roomStar: number;
-  roomIsOpen: boolean;
+  roomIsOpen?: boolean;
 }
 
 export interface CreateRoomDto {
