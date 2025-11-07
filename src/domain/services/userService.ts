@@ -23,6 +23,7 @@ export async function AddUser(user: UserCreateDto) : Promise<boolean>{
 
     const token = response.data.token
     localStorage.setItem('token', JSON.stringify(token).replace(/"/g, ''))
+    window.dispatchEvent(new Event('storage'));
 
     return true
   } catch (error) {
