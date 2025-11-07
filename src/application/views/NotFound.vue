@@ -1,11 +1,11 @@
 <template>
-  <div class="text-center">
-    <h1 class="text-red-500">Erreur 404</h1>
-    <p class="text-xl mb-4">Page non trouvée</p>
+  <main class="text-center">
+    <h1 class="title text-7xl text-red-500">Erreur 404</h1>
+    <p class="text-xl mb-6">Page non trouvée</p>
     <div>
-      <RouterLink to="/">
+      <RouterLink to="/" class="btn btn-neutral w-fit mx-auto">
         Retourner à l'Accueil
       </RouterLink>
     </div>
-  </div>
+  </main>
 </template>

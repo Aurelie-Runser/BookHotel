@@ -4,7 +4,7 @@ FROM node:22-alpine AS build-stage
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 COPY . .
 
@@ -16,7 +16,7 @@ FROM node:22-alpine AS dev-stage
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm install
 
 # Copier le code source
 COPY . .

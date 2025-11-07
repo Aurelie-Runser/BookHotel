@@ -1,33 +1,140 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { type UserDto } from '@/domain/models/userModels'
-import { GetProfil } from '@/domain/services/userService'
-import MessageComp from '@/application/components/MessageComp.vue'
+import { onMounted, ref, toRaw } from "vue";
+import { useRouter } from "vue-router";
+import type { UserUpdateDto } from "@/domain/models/userModels";
+import {
+  GetProfil,
+  UpdateUser,
+  DeleteUser,
+} from "@/domain/services/userService";
+import { useAuth } from "@/application/composables/useAuth.ts";
+import LoadIcon from "@/application/components/icons/LoadIcon.vue";
+import UserForm from "@/application/components/UserForm.vue";
+import ToastComp from "@/application/components/ToastComp.vue";
 
-const user = ref<UserDto>()
-const logError = ref<string>('')
+const router = useRouter();
+
+const { logout } = useAuth()
+
+const originalUser = ref<UserUpdateDto>({
+  userLastname: "",
+  userFirstname: "",
+  userEmail: "",
+});
+
+const user = ref<UserUpdateDto>({
+  userLastname: "",
+  userFirstname: "",
+  userEmail: "",
+});
+
+const loading = ref<boolean>(false);
 
 onMounted(async () => {
-  logError.value = ''
+  loading.value = true;
 
   try {
-    const response = await GetProfil()
-    user.value = response
+    const response = await GetProfil();
+    user.value = {
+      ...response,
+      userPassword: undefined,
+    };
+    originalUser.value = JSON.parse(JSON.stringify(toRaw(user.value)));
   } catch (error: any) {
-    logError.value = error?.message || 'Échec de la récupération de votre profil.'
+    showToastMessage(
+      "Échec de la récupération de votre profil. Vous allez être redirigé sur la page de connexion.",
+      "error"
+    );
+    setTimeout(function () {
+      logout(router);
+    }, 5000);
   }
-})
+  loading.value = false;
+});
+
+const updateForm = async () => {
+  const original = JSON.stringify(toRaw(originalUser.value));
+  const current = JSON.stringify(toRaw(user.value));
+
+  if (original !== current) {
+    loading.value = true;
+
+    try {
+      if (user.value?.userPassword?.length == 0)
+        user.value.userPassword = undefined;
+
+      await UpdateUser(toRaw(user.value));
+      showToastMessage("Compte bien mis à jour", "success");
+
+      originalUser.value = JSON.parse(JSON.stringify(toRaw(user.value)));
+    } catch (err: any) {
+      showToastMessage("Échec de la modification.", "error");
+    }
+
+    loading.value = false;
+  } else {
+    showToastMessage("Rien à modifier.", "error");
+  }
+};
+
+const deleteForm = async () => {
+  if (confirm(`Êtes-vous sûr de vouloir supprimer votre compte ?`)) {
+    try {
+      await DeleteUser();
+      logout(router);
+    } catch (err: any) {
+      showToastMessage("Échec de la suppression de votre compte.", "error");
+    }
+  }
+};
+
+const showToast = ref(false);
+const toastMessage = ref("");
+const toastType = ref<"success" | "error">("success");
+
+const showToastMessage = (message: string, type: "success" | "error") => {
+  toastMessage.value = message;
+  toastType.value = type;
+  showToast.value = true;
+  setTimeout(() => {
+    showToast.value = false;
+  }, 3000);
+};
 </script>
 
 <template>
-  <main class="flex flex-col items-center mt-10">
-    <h1 class="text-2xl font-semibold mb-6">Profil</h1>
+  <main>
+    <h1 class="title">Votre Profil</h1>
 
-    <div v-if="logError.length > 0">
-      <MessageComp :message="logError" type="error" />
+    <LoadIcon v-if="loading" />
+
+    <div v-else-if="user.userLastname">
+      <div>
+        <UserForm
+          v-model="user"
+          submitText="Modifier mon compte"
+          :loading="loading"
+          @submit="updateForm"
+        />
+      </div>
+
+      <button
+        @click="logout(router)"
+        class="btn btn-orange w-80 py-4 mt-8 mb-4"
+      >
+        Je me déconnecte
+      </button>
+
+      <button @click="deleteForm" class="btn btn-black w-80">
+        Je supprime mon compte
+      </button>
     </div>
 
-    <pre>{{ user }}</pre>
-    
+    <ToastComp
+      :show="showToast"
+      :message="toastMessage"
+      :type="toastType"
+      @close="showToast = false"
+    />
   </main>
 </template>
