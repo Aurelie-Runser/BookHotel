@@ -43,8 +43,10 @@ Documentation Swagger : http://localhost:5000/swagger
 
 Lien de l'api en ligne : https://book-hotel.osc-fr1.scalingo.io/
 
+Lien pour tester l'api : https://book-hotel.osc-fr1.scalingo.io/swagger
+
 Lien du frontend en ligne : https://front-we7m.onrender.com/
 
 ## Équipe
 
-Aurélie Runser - Carla Waha - Nicolas Klein
+Aurélie Runser - Nicolas Klein
