@@ -119,9 +119,9 @@ const validateExtra = (extra: ExtraFormData): boolean => {
   if (
     !extra.extraName ||
     extra.extraName.trim().length < 3 ||
-    extra.extraName.length > 20
+    extra.extraName.length > 50
   ) {
-    errors.extraName = "Le nom doit contenir entre 3 et 20 caractères";
+    errors.extraName = "Le nom doit contenir entre 3 et 50 caractères";
   }
 
   if (
@@ -363,7 +363,7 @@ onMounted(() => {
                     type="text"
                     placeholder="Nom de l'extra"
                     minlength="3"
-                    maxlength="20"
+                    maxlength="50"
                     :class="
                       extra.errors?.extraName
                         ? 'border-red-500'
