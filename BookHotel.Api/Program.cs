@@ -42,7 +42,6 @@ namespace RoomBookingApi
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<BookHotelApiContext>();
                     DataSeeder.SeedRoles(dbContext);
-                    DataSeeder.SeedRooms(dbContext);
                 }
 
                 app.Run();
