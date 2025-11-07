@@ -26,11 +26,13 @@ namespace BookHotelApi.Init
             services.AddScoped<UserRepo>();
             services.AddScoped<ExtraRepo>();
             services.AddScoped<RoomRepo>();
+            services.AddScoped<BookingRepo>();
 
             services.AddScoped<RoleService>();
             services.AddScoped<UserService>();
             services.AddScoped<ExtraService>();
             services.AddScoped<RoomService>();
+            services.AddScoped<BookingService>();
 
             // JWT
             services.AddSingleton<JwtService>();

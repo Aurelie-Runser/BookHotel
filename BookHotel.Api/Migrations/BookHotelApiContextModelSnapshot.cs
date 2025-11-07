@@ -38,6 +38,10 @@ namespace BookHotel.Api.Migrations
 
                     b.HasKey("AssociateId");
 
+                    b.HasIndex("AssociateBookingId");
+
+                    b.HasIndex("AssociateExtraId");
+
                     b.ToTable("Associate");
                 });
 
@@ -45,23 +49,32 @@ namespace BookHotel.Api.Migrations
                 {
                     b.Property<int>("BookingId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("BookingId");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("BookingId"));
 
                     b.Property<DateTime>("BookingEndDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("BookingEndDate");
 
                     b.Property<int>("BookingRoomId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("BookingRoomId");
 
                     b.Property<DateTime>("BookingStartDate")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("BookingStartDate");
 
                     b.Property<int>("BookingUserId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("BookingUserId");
 
                     b.HasKey("BookingId");
+
+                    b.HasIndex("BookingRoomId");
+
+                    b.HasIndex("BookingUserId");
 
                     b.ToTable("Booking");
                 });
@@ -110,34 +123,42 @@ namespace BookHotel.Api.Migrations
                 {
                     b.Property<int>("RoomId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("RoomId");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("RoomId"));
 
                     b.Property<int>("RoomCapacity")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("RoomCapacity");
 
                     b.Property<string>("RoomDescription")
                         .IsRequired()
                         .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("RoomDescription");
 
                     b.Property<bool>("RoomIsOpen")
-                        .HasColumnType("boolean");
+                        .HasColumnType("boolean")
+                        .HasColumnName("RoomIsOpen");
 
                     b.Property<string>("RoomName")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("RoomName");
 
                     b.Property<byte[]>("RoomPicture")
-                        .HasColumnType("bytea");
+                        .HasColumnType("bytea")
+                        .HasColumnName("RoomPicture");
 
                     b.Property<decimal>("RoomPrice")
-                        .HasColumnType("numeric");
+                        .HasColumnType("numeric")
+                        .HasColumnName("RoomPrice");
 
                     b.Property<int>("RoomStar")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("RoomStar");
 
                     b.HasKey("RoomId");
 
@@ -148,34 +169,88 @@ namespace BookHotel.Api.Migrations
                 {
                     b.Property<int>("UserId")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("UserId");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("UserId"));
 
                     b.Property<string>("UserEmail")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("UserEmail");
 
                     b.Property<string>("UserFirstname")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("UserFirstname");
 
                     b.Property<string>("UserLastname")
                         .IsRequired()
                         .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("UserLastname");
 
                     b.Property<string>("UserPassword")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasColumnType("text")
+                        .HasColumnName("UserPassword");
 
                     b.Property<int>("UserRoleId")
-                        .HasColumnType("integer");
+                        .HasColumnType("integer")
+                        .HasColumnName("UserRoleId");
 
                     b.HasKey("UserId");
 
-                    b.ToTable("User");
+                    b.ToTable("Users");
+                });
+
+            modelBuilder.Entity("BookHotelApi.Models.Associate", b =>
+                {
+                    b.HasOne("BookHotelApi.Models.Booking", "Booking")
+                        .WithMany()
+                        .HasForeignKey("AssociateBookingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BookHotelApi.Models.Extra", "Extra")
+                        .WithMany()
+                        .HasForeignKey("AssociateExtraId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Booking");
+
+                    b.Navigation("Extra");
+                });
+
+            modelBuilder.Entity("BookHotelApi.Models.Booking", b =>
+                {
+                    b.HasOne("BookHotelApi.Models.Room", "BookingRoom")
+                        .WithMany("Bookings")
+                        .HasForeignKey("BookingRoomId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BookHotelApi.Models.User", "BookingUser")
+                        .WithMany("Bookings")
+                        .HasForeignKey("BookingUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("BookingRoom");
+
+                    b.Navigation("BookingUser");
+                });
+
+            modelBuilder.Entity("BookHotelApi.Models.Room", b =>
+                {
+                    b.Navigation("Bookings");
+                });
+
+            modelBuilder.Entity("BookHotelApi.Models.User", b =>
+                {
+                    b.Navigation("Bookings");
                 });
 #pragma warning restore 612, 618
         }
