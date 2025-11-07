@@ -36,6 +36,9 @@ onUnmounted(() => {
 
         <template v-else>
           <li>
+            <RouterLink to="/admin/rooms" class="btn btn-invert">Gérer Chambres</RouterLink>
+          </li>
+          <li>
             <RouterLink to="/admin/extras" class="btn btn-invert">Gérer Extras</RouterLink>
           </li>
           <li>

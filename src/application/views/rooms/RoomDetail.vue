@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { roomService } from '@/domain/services/roomService';
 import type { Room } from '@/domain/models/roomModels';
+import { extractErrorMessage, extractSuccessMessage } from '@/infrastructure/utils/errorHandler';
 
 const router = useRouter();
 const route = useRoute();
@@ -55,17 +56,17 @@ const loadRoom = async () => {
   
   loading.value = true;
   try {
-    const room = await roomService.getById(roomId.value);
+    const room = await roomService.getById(roomId.value, true);
     form.value = {
       roomName: room.roomName,
       roomDescription: room.roomDescription,
       roomPrice: room.roomPrice,
       roomCapacity: room.roomCapacity,
       roomStar: room.roomStar,
-      roomIsOpen: room.roomIsOpen
+      roomIsOpen: room.roomIsOpen ?? true
     };
   } catch (error) {
-    showToastMessage('Erreur lors du chargement', 'error');
+    showToastMessage(extractErrorMessage(error), 'error');
     console.error(error);
   } finally {
     loading.value = false;
@@ -112,17 +113,26 @@ const save = async () => {
 
   saving.value = true;
   try {
+    const data = {
+      roomName: form.value.roomName,
+      roomDescription: form.value.roomDescription,
+      roomPrice: form.value.roomPrice,
+      roomCapacity: form.value.roomCapacity,
+      roomStar: form.value.roomStar,
+      roomIsOpen: form.value.roomIsOpen ?? true
+    };
+
+    let response;
     if (isNew.value) {
-      await roomService.create(form.value);
-      showToastMessage('Chambre créée', 'success');
+      response = await roomService.create(data);
     } else if (roomId.value) {
-      await roomService.update(roomId.value, form.value);
-      showToastMessage('Modifications enregistrées', 'success');
+      response = await roomService.update(roomId.value, data);
     }
     
-    setTimeout(() => router.push('/room'), 1000);
+    showToastMessage(extractSuccessMessage(response), 'success');
+    setTimeout(() => router.push('/admin/rooms'), 1000);
   } catch (error) {
-    showToastMessage('Erreur', 'error');
+    showToastMessage(extractErrorMessage(error), 'error');
     console.error(error);
   } finally {
     saving.value = false;
@@ -135,17 +145,17 @@ const deleteRoom = async () => {
   if (!confirm('Supprimer cette chambre ?')) return;
 
   try {
-    await roomService.delete(roomId.value);
-    showToastMessage('Supprimée', 'success');
-    setTimeout(() => router.push('/room'), 1000);
+    const response = await roomService.delete(roomId.value);
+    showToastMessage(extractSuccessMessage(response), 'success');
+    setTimeout(() => router.push('/admin/rooms'), 1000);
   } catch (error) {
-    showToastMessage('Erreur', 'error');
+    showToastMessage(extractErrorMessage(error), 'error');
     console.error(error);
   }
 };
 
 const goBack = () => {
-  router.push('/room');
+  router.push('/admin/rooms');
 };
 
 const getStars = (count: number) => {

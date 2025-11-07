@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { roomService } from '@/domain/services/roomService';
 import type { Room } from '@/domain/models/roomModels';
+import { extractErrorMessage } from '@/infrastructure/utils/errorHandler';
 
 const router = useRouter();
 const rooms = ref<Room[]>([]);
@@ -38,21 +39,23 @@ const allSelected = computed({
 const loadRooms = async () => {
   loading.value = true;
   try {
-    rooms.value = await roomService.getAll();
+    const data = await roomService.getAll(true);
+    rooms.value = Array.isArray(data) ? data : [];
   } catch (error) {
-    showToastMessage('Erreur lors du chargement', 'error');
+    showToastMessage(extractErrorMessage(error), 'error');
     console.error(error);
+    rooms.value = [];
   } finally {
     loading.value = false;
   }
 };
 
 const goToEdit = (id: number) => {
-  router.push(`/room/${id}`);
+  router.push(`/admin/rooms/${id}`);
 };
 
 const goToNew = () => {
-  router.push('/room/new');
+  router.push('/admin/rooms/new');
 };
 
 const toggleSelection = (id: number) => {
@@ -67,14 +70,14 @@ const deleteSelected = async () => {
   if (selectedIds.value.size === 0) return;
   
   if (!confirm(`Supprimer ${selectedIds.value.size} chambre(s) ?`)) return;
-  
+
   try {
     await roomService.bulkDelete(Array.from(selectedIds.value));
     rooms.value = rooms.value.filter(r => !selectedIds.value.has(r.roomId));
     selectedIds.value.clear();
     showToastMessage('Supprimé', 'success');
   } catch (error) {
-    showToastMessage('Erreur', 'error');
+    showToastMessage(extractErrorMessage(error), 'error');
     console.error(error);
   }
 };
@@ -201,12 +204,14 @@ onMounted(() => {
                 <span
                   :class="[
                     'px-2 py-1 text-xs font-medium rounded-full',
-                    room.roomIsOpen
+                    room.roomIsOpen === undefined
+                      ? 'bg-gray-100 text-gray-600'
+                      : room.roomIsOpen
                       ? 'bg-green-100 text-green-800'
                       : 'bg-red-100 text-red-800'
                   ]"
                 >
-                  {{ room.roomIsOpen ? 'Ouvert' : 'Fermé' }}
+                  {{ room.roomIsOpen === undefined ? 'Inconnu' : room.roomIsOpen ? 'Ouvert' : 'Fermé' }}
                 </span>
               </td>
               <td class="px-4 py-3" @click.stop>

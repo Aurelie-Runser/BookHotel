@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from "vue";
 import { extraService } from "@/domain/services/extraService";
 import type { ExtraFormData } from "@/domain/models/extraModels";
+import { extractErrorMessage, extractSuccessMessage } from "@/infrastructure/utils/errorHandler";
 import ToastComp from "@/application/components/ToastComp.vue";
 
 const extras = ref<ExtraFormData[]>([]);
@@ -82,7 +83,7 @@ const loadExtras = async () => {
       isNew: false,
     }));
   } catch (error) {
-    showToastMessage("Erreur lors du chargement des extras", "error");
+    showToastMessage(extractErrorMessage(error), "error");
     console.error(error);
   } finally {
     loading.value = false;
@@ -154,9 +155,10 @@ const saveNewExtra = async () => {
 
     await loadExtras();
 
-    showToastMessage("Extra créé", "success");
+    const response = await extraService.create(newExtraData);
+    showToastMessage(extractSuccessMessage(response), "success");
   } catch (error) {
-    showToastMessage("Erreur lors de la création", "error");
+    showToastMessage(extractErrorMessage(error), "error");
     console.error(error);
   } finally {
     saving.value = false;
@@ -191,12 +193,9 @@ const saveModifications = async () => {
       e.errors = undefined;
     });
 
-    showToastMessage(
-      `${updates.length} modification(s) enregistrée(s)`,
-      "success"
-    );
+    showToastMessage(`${updates.length} modification(s) enregistrée(s)`, "success");
   } catch (error) {
-    showToastMessage("Erreur lors de la modification", "error");
+    showToastMessage(extractErrorMessage(error), "error");
     console.error(error);
   } finally {
     saving.value = false;
@@ -224,9 +223,9 @@ const deleteSelected = async () => {
     );
     selectedIds.value.clear();
 
-    showToastMessage("Extras supprimés avec succès", "success");
+    showToastMessage("Extras supprimés", "success");
   } catch (error) {
-    showToastMessage("Erreur lors de la suppression des extras", "error");
+    showToastMessage(extractErrorMessage(error), "error");
     console.error(error);
   } finally {
     saving.value = false;
