@@ -17,9 +17,31 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetRooms()
+        public IActionResult GetRooms([FromQuery] decimal? minPrice, [FromQuery] decimal? maxPrice, 
+                                       [FromQuery] int? minCapacity, [FromQuery] int? maxCapacity,
+                                       [FromQuery] int? minStar, [FromQuery] int? maxStar, 
+                                       [FromQuery] string? roomName, [FromQuery] bool? admin)
         {
-            var rooms = _roomService.GetRooms();
+            if (admin == true)
+            {
+                var allRooms = _roomService.GetRooms();
+                if (allRooms == null)
+                    return NotFound();
+
+                return Ok(allRooms);
+            }
+
+            if (minPrice.HasValue || maxPrice.HasValue || minCapacity.HasValue || 
+                maxCapacity.HasValue || minStar.HasValue || maxStar.HasValue || !string.IsNullOrWhiteSpace(roomName))
+            {
+                var filteredRooms = _roomService.GetRoomsWithFilters(minPrice, maxPrice, minCapacity, maxCapacity, minStar, maxStar, roomName);
+                if (filteredRooms == null)
+                    return NotFound();
+
+                return Ok(filteredRooms);
+            }
+
+            var rooms = _roomService.GetAvailableRooms();
             if (rooms == null)
                 return NotFound();
 
@@ -27,9 +49,18 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet("{room_id}")]
-        public IActionResult GetRoomById(int room_id)
+        public IActionResult GetRoomById(int room_id, [FromQuery] bool? admin)
         {
-            var room = _roomService.GetRoomById(room_id);
+            if (admin == true)
+            {
+                var roomAdmin = _roomService.GetRoomById(room_id);
+                if (roomAdmin == null)
+                    return NotFound();
+
+                return Ok(roomAdmin);
+            }
+
+            var room = _roomService.GetAvailableRoomById(room_id);
             if (room == null)
                 return NotFound();
 
