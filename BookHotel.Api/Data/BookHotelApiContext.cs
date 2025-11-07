@@ -16,5 +16,22 @@ namespace BookHotelApi.Data
         public DbSet<Role> Roles { get; set; }
         public DbSet<Room> Rooms { get; set; }
         public DbSet<User> Users { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.BookingUser)
+                .WithMany(u => u.Bookings)
+                .HasForeignKey(b => b.BookingUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Booking>()
+                .HasOne(b => b.BookingRoom)
+                .WithMany( r => r.Bookings)
+                .HasForeignKey(b => b.BookingRoomId)
+                .OnDelete(DeleteBehavior.Restrict);
+        }
     }
 }
