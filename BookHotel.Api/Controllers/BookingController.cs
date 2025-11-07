@@ -1,3 +1,5 @@
+using BookHotelApi.DTOs;
+using BookHotelApi.Services;
 using Microsoft.AspNetCore.Mvc;
 
 namespace BookHotelApi.Controllers
@@ -6,32 +8,48 @@ namespace BookHotelApi.Controllers
     [Route("/booking")]
     public class BookingController : ControllerBase
     {
-        // private readonly IConfiguration _configuration;
+        private readonly BookingService _bookingService;
 
-        public BookingController(IConfiguration configuration)
+        public BookingController(BookingService bookingService)
         {
-            // _configuration = configuration;
+            _bookingService = bookingService;
         }
 
-        // [HttpGet]
-        // public IActionResult GetBookings()
-        // {
-        //     var sentence = "Get Bookings";
-        //     return Ok(sentence);
-        // }
-
-        [HttpGet("{booking_id}")]
-        public IActionResult GetBookingById(int booking_id)
+        [HttpGet]
+        public IActionResult GetBookings()
         {
-            var sentence = $"Get Booking by Id : {booking_id}";
-            return Ok(sentence);
+            var bookings = _bookingService.GetBookings();
+            if (bookings == null)
+                return NotFound();
+
+            return Ok(bookings);
+        }
+
+        [HttpGet("{bookingId}")]
+        public IActionResult GetBookingById(int bookingId)
+        {
+            var booking = _bookingService.GetBookingById(bookingId);
+            if (booking == null)
+                return NotFound();
+
+            return Ok(booking);
         }
 
         [HttpPost]
-        public IActionResult AddBooking()
+        public IActionResult AddBooking([FromBody] BookingCreateDto bookingAdd)
         {
-            var sentence = "Add Booking";
-            return Ok(sentence);
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+            // --------------------------------
+
+            var bookingId = _bookingService.AddBooking(bookingAdd);
+
+            return Created($"/booking/{bookingId}", new { bookingId = bookingId });
         }
 
         [HttpPut]
@@ -41,7 +59,7 @@ namespace BookHotelApi.Controllers
             return Ok(sentence);
         }
 
-        [HttpDelete("booking_id")]
+        [HttpDelete("bookingId")]
         public IActionResult DeleteBooking()
         {
             var sentence = "Delete Booking";
