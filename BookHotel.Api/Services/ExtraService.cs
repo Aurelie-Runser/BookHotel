@@ -21,21 +21,9 @@ namespace BookHotelApi.Services
             return extras.Select(ExtraMapper.ToExtraDto).ToList();
         }
 
-        public ExtraDto? GetExtraById(int extraId)
-        {
-            var extra = _extraRepo.GetExtraById(extraId);
-            if (extra == null) return null;
-
-            return ExtraMapper.ToExtraDto(extra);
-        }
 
         public void AddExtra(Extra extraAdd)
         {
-            var extras = _extraRepo.GetExtras()?.Find(e => e.ExtraName == extraAdd.ExtraName);
-
-            if (extras != null)
-                throw new InvalidOperationException("Un extra avec le même nom existe déjà.");
-
             try
             {
                 _extraRepo.AddExtra(extraAdd);
@@ -50,7 +38,7 @@ namespace BookHotelApi.Services
         {
             var extra = _extraRepo.GetExtraById(extraId);
             if (extra == null)
-                throw new InvalidOperationException("L'extra n'existe pas.");
+                throw new KeyNotFoundException("L'extra n'existe pas.");
 
             ExtraMapper.UpdateExtraEntity(extra, extraUpdate);
 
@@ -68,7 +56,7 @@ namespace BookHotelApi.Services
         {
             var extra = _extraRepo.GetExtraById(extraId);
             if (extra == null)
-                throw new InvalidOperationException("L'extra n'existe pas.");
+                throw new KeyNotFoundException("L'extra n'existe pas.");
 
             try
             {
