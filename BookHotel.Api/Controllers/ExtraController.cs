@@ -21,47 +21,70 @@ namespace BookHotelApi.Controllers
         {
             var extras = _extraService.GetExtras();
             if (extras == null)
-                return NotFound();
+                return NoContent();
 
             return Ok(extras);
-        }
-
-        [HttpGet("{extra_id}")]
-        public IActionResult GetExtraById(int extra_id)
-        {
-            var extra = _extraService.GetExtraById(extra_id);
-            if (extra == null)
-                return NotFound();
-
-            return Ok(extra);
         }
 
         [HttpPost]
         public IActionResult AddExtra([FromBody] ExtraCreateDto extraAdd)
         {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+
+            // --------------------------------
+
             var extra = ExtraMapper.ToExtraEntity(extraAdd);
+
+            var extras = _extraService.GetExtras()?.Find(e => e.ExtraName == extraAdd.ExtraName);
+
+            if (extras != null)
+                return Conflict( new { message = "Un extra avec le même nom existe déjà." }); 
+
             _extraService.AddExtra(extra);
 
-            var sentence = $"Add Extra. Id : {extra.ExtraId}";
-            return Ok(sentence);
+            return Created();
         }
 
         [HttpPut("{extra_id}")]
         public IActionResult UpdateExtra(int extra_id, [FromBody] ExtraUpdateDto extraUpdate)
         {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+
+            // --------------------------------
+
             _extraService.UpdateExtra(extra_id, extraUpdate);
 
-            var sentence = $"Update Extra : {extra_id}";
-            return Ok(sentence);
+            return NoContent();
         }
 
         [HttpDelete("{extra_id}")]
         public IActionResult DeleteExtra(int extra_id)
         {
+            // GESTION TOKEN TEMPORAIRE ---
+            var userIdHeader = Request.Headers["UserId"].ToString();
+            if (string.IsNullOrEmpty(userIdHeader))
+                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
+
+            if (!int.TryParse(userIdHeader, out int userId))
+                return BadRequest(new { message = "ID utilisateur invalide." });
+
+            // --------------------------------
+
             _extraService.DeleteExtra(extra_id);
 
-            var sentence = $"Delete Extra : {extra_id}";
-            return Ok(sentence);
+            return Ok();
         }
     }
 }

@@ -29,6 +29,10 @@ namespace BookHotelApi.Controllers
                 return BadRequest(new { message = "ID utilisateur invalide." });
             // --------------------------------
 
+            var user = _userService.GetUserById(userId);
+            if (user == null)
+                return NotFound(new { message = "Votre compte n'a pas été trouvé. La liste des utilisateurs vous a été refusé." });
+
             var data = new
             {
                 users = _userService.GetUsersAdmin(userId),

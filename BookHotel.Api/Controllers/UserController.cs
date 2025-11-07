@@ -37,6 +37,7 @@ namespace BookHotelApi.Controllers
 
             if (!int.TryParse(userIdHeader, out int userId))
                 return BadRequest(new { message = "ID utilisateur invalide." });
+            // -----------------------------
 
             var user = _userService.GetUserById(userId);
             if (user == null)
@@ -60,9 +61,14 @@ namespace BookHotelApi.Controllers
         [HttpPost]
         public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
-            var UserId = _userService.AddUser(userAdd);
+            var userExistingWithSameEmail = _userService.GetUserByEmail(userAdd.UserEmail);
 
-            return Ok(new { token = UserId});
+            if (userExistingWithSameEmail != null)
+                return Conflict( new { message = "Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail." });
+
+            var userId = _userService.AddUser(userAdd);
+
+            return Created($"/user/{userId}", new { token = userId });
         }
 
         [HttpPut]
