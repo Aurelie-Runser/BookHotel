@@ -41,6 +41,12 @@ const router = createRouter({
     },
 
     {
+      path: '/register',
+      name: 'register',
+      component: RegisterView
+    },
+
+    {
       path: '/login',
       name: 'login',
       component: LoginView
