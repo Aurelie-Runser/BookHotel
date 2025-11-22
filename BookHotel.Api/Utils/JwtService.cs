@@ -23,7 +23,8 @@ namespace BookHotelApi.Utils
         {
             var claims = new[]
             {
-                new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString())
+                new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
+                new Claim(ClaimTypes.Role, user.Role!.RoleName.ToString())
             };
 
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
@@ -32,7 +33,7 @@ namespace BookHotelApi.Utils
             var token = new JwtSecurityToken(
                 issuer: _issuer,
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(24),
+                expires: DateTime.UtcNow.AddHours(10),
                 signingCredentials: creds
             );
 
