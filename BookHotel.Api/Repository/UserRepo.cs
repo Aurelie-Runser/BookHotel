@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using BookHotelApi.Data;
 using BookHotelApi.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookHotelApi.Repository
 {
@@ -27,7 +28,9 @@ namespace BookHotelApi.Repository
 
         public User? GetUserByEmail(string userEmail)
         {
-            var user = _context.Users.FirstOrDefault(u => u.UserEmail == userEmail);
+            var user = _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefault(u => u.UserEmail == userEmail);
 
             return user;
         }

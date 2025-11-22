@@ -19,7 +19,7 @@ namespace BookHotelApi.Controllers
             _userService = userService;
         }
 
-        [Authorize]
+        [Authorize(Roles = Roles.Administrateur)]
         [HttpGet("users")]
         public ActionResult GetUsersAdmin()
         {
@@ -34,7 +34,7 @@ namespace BookHotelApi.Controllers
             return Ok(data);
         }
 
-        [Authorize]
+        [Authorize(Roles = Roles.Administrateur)]
         [HttpPut("users")]
         public IActionResult UpdateUsersAdmin([FromBody] UserAdminDto[] users)
         {

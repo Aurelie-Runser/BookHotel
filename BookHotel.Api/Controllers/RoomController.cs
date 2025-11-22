@@ -3,6 +3,7 @@ using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 using BookHotelApi.Services;
 using Microsoft.AspNetCore.Authorization;
+using BookHotelApi.Utils;
 
 namespace BookHotelApi.Controllers
 {
@@ -68,7 +69,7 @@ namespace BookHotelApi.Controllers
             return Ok(room);
         }
 
-        [Authorize]
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpPost]
         public IActionResult AddRoom([FromBody] RoomCreateDto roomAdd)
         {
@@ -78,7 +79,7 @@ namespace BookHotelApi.Controllers
             return Created($"/room/{room.RoomId}", new { room_id = room.RoomId });
         }
 
-        [Authorize]
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpPut("{room_id}")]
         public IActionResult UpdateRoom(int room_id, [FromBody] RoomUpdateDto roomUpdate)
         {
@@ -87,7 +88,7 @@ namespace BookHotelApi.Controllers
             return NoContent();
         }
 
-        [Authorize]
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpDelete("{room_id}")]
         public IActionResult DeleteRoom(int room_id)
         {

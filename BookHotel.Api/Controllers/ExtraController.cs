@@ -3,6 +3,7 @@ using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 using BookHotelApi.Services;
 using Microsoft.AspNetCore.Authorization;
+using BookHotelApi.Utils;
 
 namespace BookHotelApi.Controllers
 {
@@ -27,7 +28,7 @@ namespace BookHotelApi.Controllers
             return Ok(extras);
         }
 
-        [Authorize]
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpPost]
         public IActionResult AddExtra([FromBody] ExtraCreateDto extraAdd)
         {
@@ -43,7 +44,7 @@ namespace BookHotelApi.Controllers
             return Created();
         }
 
-        [Authorize]
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpPut("{extra_id}")]
         public IActionResult UpdateExtra(int extra_id, [FromBody] ExtraUpdateDto extraUpdate)
         {
@@ -52,7 +53,7 @@ namespace BookHotelApi.Controllers
             return NoContent();
         }
 
-        [Authorize]
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpDelete("{extra_id}")]
         public IActionResult DeleteExtra(int extra_id)
         {
