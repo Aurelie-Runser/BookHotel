@@ -6,6 +6,7 @@ using System.Text;
 using BookHotelApi.Data;
 using BookHotelApi.Repository;
 using BookHotelApi.Services;
+using BookHotelApi.Utils;
 
 namespace BookHotelApi.Init
 {
@@ -14,7 +15,8 @@ namespace BookHotelApi.Init
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
             string connectionString,
-            string frontendUrl
+            string frontendUrl,
+            IConfiguration config
         )
         {
             // DbContext
@@ -41,21 +43,20 @@ namespace BookHotelApi.Init
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
                 {
-                    var provider = services.BuildServiceProvider();
-                    var config = provider.GetRequiredService<IConfiguration>();
-                    var key = config["Jwt:Key"]!;
-                    var issuer = config["Jwt:Issuer"]!;
-
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,
                         ValidateAudience = false,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
-                        ValidIssuer = issuer,
-                        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key))
+                        ValidIssuer = config["Jwt:Issuer"],
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(config["Jwt:Key"]!)
+                        ),
+                        ClockSkew = TimeSpan.Zero
                     };
                 });
+
 
             services.AddAuthorization();
 
@@ -80,30 +81,31 @@ namespace BookHotelApi.Init
                     opt.SwaggerDoc("v1", new OpenApiInfo
                     {
                         Version = "v1",
-                        Title = "Book Hotel API"
+                        Title = "Book Hotel - Authentication"
                     });
-                    opt.AddSecurityDefinition("UserId", new OpenApiSecurityScheme
+                    opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                     {
-                        Name = "UserId",
-                        Type = SecuritySchemeType.ApiKey,
+                        Name = "Authorization",
+                        Type = SecuritySchemeType.Http,
+                        Scheme = "bearer",
+                        BearerFormat = "JWT",
                         In = ParameterLocation.Header,
-                        Description = "Entrez simplement l'ID utilisateur (ex: 1)"
+                        Description = "Entrez le token JWT obtenu grâce au endpoint POST /user/login"
                     });
                     opt.AddSecurityRequirement(new OpenApiSecurityRequirement
                     {
                         {
                             new OpenApiSecurityScheme
                             {
-                                Reference = new OpenApiReference
-                                {
-                                    Type = ReferenceType.SecurityScheme,
-                                    Id = "UserId"
-                                }
+                                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
                             },
                             new List<string>()
                         }
                     });
                 });
+
+
+
 
             return services;
         }

@@ -4,39 +4,40 @@ using Microsoft.IdentityModel.Tokens;
 using System.Text;
 using BookHotelApi.Models;
 
-public class JwtService
+namespace BookHotelApi.Utils
 {
-    private readonly string _secret;
-    private readonly string _issuer;
-
-    public JwtService(IConfiguration config)
+    public class JwtService
     {
-        _secret = config["Jwt:Key"] 
-              ?? throw new InvalidOperationException("JWT Key manquante !");
-        _issuer = config["Jwt:Issuer"] 
-                ?? throw new InvalidOperationException("JWT Issuer manquant !");
-    }
+        private readonly string _secret;
+        private readonly string _issuer;
 
-    public string GenerateToken(User user)
-    {
-        var claims = new[]
+        public JwtService(IConfiguration config)
         {
-            new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
-            new Claim(JwtRegisteredClaimNames.Email, user.UserEmail),
-            new Claim(ClaimTypes.Role, user.UserRoleId.ToString())
-        };
+            _secret = config["Jwt:Key"] 
+                ?? throw new InvalidOperationException("JWT Key manquante !");
+            _issuer = config["Jwt:Issuer"] 
+                    ?? throw new InvalidOperationException("JWT Issuer manquant !");
+        }
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+        public string GenerateToken(User user)
+        {
+            var claims = new[]
+            {
+                new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString())
+            };
 
-        var token = new JwtSecurityToken(
-            issuer: _issuer,
-            audience: _issuer,
-            claims: claims,
-            expires: DateTime.Now.AddHours(24),
-            signingCredentials: creds
-        );
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
+            var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-        return new JwtSecurityTokenHandler().WriteToken(token);
+            var token = new JwtSecurityToken(
+                issuer: _issuer,
+                claims: claims,
+                expires: DateTime.UtcNow.AddHours(24),
+                signingCredentials: creds
+            );
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
     }
+
 }
