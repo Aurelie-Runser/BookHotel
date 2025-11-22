@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using BookHotelApi.Utils;
 
 namespace BookHotelApi.Models
 {
@@ -31,9 +32,11 @@ namespace BookHotelApi.Models
         public string UserPassword { get; set; } = string.Empty;
 
         [Required]
-        // Foreign Key
         [Column("UserRoleId")]
         public int UserRoleId { get; set; } = 1;
+
+        [ForeignKey("UserRoleId")]
+        public Role? Role { get; set; }
 
         [InverseProperty("BookingUser")]
         public virtual ICollection<Booking> Bookings { get; set; } = new List<Booking>();

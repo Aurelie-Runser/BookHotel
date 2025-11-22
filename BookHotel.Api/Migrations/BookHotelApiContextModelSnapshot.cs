@@ -202,6 +202,8 @@ namespace BookHotel.Api.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("UserRoleId");
+
                     b.ToTable("Users");
                 });
 
@@ -241,6 +243,17 @@ namespace BookHotel.Api.Migrations
                     b.Navigation("BookingRoom");
 
                     b.Navigation("BookingUser");
+                });
+
+            modelBuilder.Entity("BookHotelApi.Models.User", b =>
+                {
+                    b.HasOne("BookHotelApi.Models.Role", "Role")
+                        .WithMany()
+                        .HasForeignKey("UserRoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("BookHotelApi.Models.Room", b =>
