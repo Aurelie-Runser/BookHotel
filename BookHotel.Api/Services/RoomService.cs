@@ -74,7 +74,7 @@ namespace BookHotelApi.Services
         {
             var room = _roomRepo.GetRoomById(roomId);
             if (room == null)
-                throw new InvalidOperationException("La chambre n'existe pas.");
+                throw new KeyNotFoundException("La chambre n'existe pas.");
 
             RoomMapper.UpdateRoomEntity(room, roomUpdate);
 
@@ -92,7 +92,7 @@ namespace BookHotelApi.Services
         {
             var room = _roomRepo.GetRoomById(roomId);
             if (room == null)
-                throw new InvalidOperationException("La chambre n'existe pas.");
+                throw new KeyNotFoundException("La chambre n'existe pas.");
 
             try
             {
