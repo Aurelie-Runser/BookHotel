@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 using BookHotelApi.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookHotelApi.Controllers
 {
@@ -26,19 +27,10 @@ namespace BookHotelApi.Controllers
             return Ok(extras);
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult AddExtra([FromBody] ExtraCreateDto extraAdd)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-
-            // --------------------------------
-
             var extra = ExtraMapper.ToExtraEntity(extraAdd);
 
             var extras = _extraService.GetExtras()?.Find(e => e.ExtraName == extraAdd.ExtraName);
@@ -51,37 +43,19 @@ namespace BookHotelApi.Controllers
             return Created();
         }
 
+        [Authorize]
         [HttpPut("{extra_id}")]
         public IActionResult UpdateExtra(int extra_id, [FromBody] ExtraUpdateDto extraUpdate)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-
-            // --------------------------------
-
             _extraService.UpdateExtra(extra_id, extraUpdate);
 
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{extra_id}")]
         public IActionResult DeleteExtra(int extra_id)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-
-            // --------------------------------
-
             _extraService.DeleteExtra(extra_id);
 
             return Ok();

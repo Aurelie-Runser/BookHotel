@@ -30,7 +30,7 @@ namespace BookHotelApi.Services
             return user;
         }
 
-        public int AddUser(UserCreateDto userAdd)
+        public User AddUser(UserCreateDto userAdd)
         {
             var user = UserMapper.ToUserEntity(userAdd);
 
@@ -52,7 +52,7 @@ namespace BookHotelApi.Services
                 var user = _userRepo.GetUserById(userId);
 
                 if (user == null)
-                    throw new KeyNotFoundException("L'utilisateur que vous voulez modifier n'a pas été trouvé.");
+                    throw new KeyNotFoundException("Votre compte n'a pas été trouvé. Rien n'a été modifié.");
 
                 user.UserFirstname = userUpdate.UserFirstname;
                 user.UserLastname = userUpdate.UserLastname;
@@ -76,7 +76,7 @@ namespace BookHotelApi.Services
             var user = _userRepo.GetUserById(userId);
 
             if (user == null)
-                throw new KeyNotFoundException("L'utilisateur que vous voulez supprimer n'a pas été trouvé.");
+                throw new KeyNotFoundException("Votre compte n'a pas été trouvé. Rien n'a été supprimé.");
 
             try
             {
@@ -110,7 +110,7 @@ namespace BookHotelApi.Services
                     var oldUser = _userRepo.GetUserById(user.UserId);
 
                     if (oldUser == null)
-                        throw new KeyNotFoundException($"Aucun utilisateur avec l'ID n'a été trouvé");
+                        throw new KeyNotFoundException($"Aucun utilisateur avec l'ID {user.UserId} n'a été trouvé");
 
                     if (!object.Equals(oldUser.UserRoleId, user.UserRoleId))
                     {

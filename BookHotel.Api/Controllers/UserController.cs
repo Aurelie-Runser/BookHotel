@@ -1,9 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
-using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Mvc;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 using BookHotelApi.Services;
+using System.Security.Claims;
+using BookHotelApi.Utils;
 
 namespace BookHotelApi.Controllers
 {
@@ -20,28 +21,13 @@ namespace BookHotelApi.Controllers
             _userService = userService;
         }
 
-        // [Authorize]
+        [Authorize]
         [HttpGet("profil")]
         public ActionResult<UserDto> GetProfile()
         {
-            // var userIdClaim = User.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Sub);
-            // if (userIdClaim == null)
-            //     return Unauthorized(new { message = "Token invalide." });
-
-            // if (!int.TryParse(userIdClaim.Value, out int userId))
-            //     return BadRequest(new { message = "ID utilisateur invalide dans le token." });
-
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-            // -----------------------------
-
+            var userId = User.GetUserIdFromToken();
+            
             var user = _userService.GetUserById(userId);
-            if (user == null)
-                return NotFound(new { message = "Utilisateur introuvable." });
 
             return Ok(user);
         }
@@ -54,8 +40,8 @@ namespace BookHotelApi.Controllers
             if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.UserPassword))
                 return Unauthorized(new { message = "Email ou mot de passe incorrect" });
 
-            // var token = _jwtService.GenerateToken(user);
-            return Ok(new { token = user.UserId });
+            var token = _jwtService.GenerateToken(user);
+            return Ok(new { token });
         }
 
         [HttpPost]
@@ -66,40 +52,27 @@ namespace BookHotelApi.Controllers
             if (userExistingWithSameEmail != null)
                 return Conflict( new { message = "Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail." });
 
-            var userId = _userService.AddUser(userAdd);
+            var user = _userService.AddUser(userAdd);
+            var token = _jwtService.GenerateToken(user);
 
-            return Created($"/user/{userId}", new { token = userId });
+            return Created($"/user/{user.UserId}", new { token });
         }
 
+        [Authorize]
         [HttpPut]
         public IActionResult UpdateUser([FromBody] UserUpdateDto userUpdate)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-
-            // --------------------------------
+            var userId = User.GetUserIdFromToken();
 
             _userService.UpdateUser(userId, userUpdate);
             return NoContent();
         }
 
+        [Authorize]
         [HttpDelete]
         public IActionResult DeleteUser()
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-
-            // --------------------------------
+            var userId = User.GetUserIdFromToken();
 
             _userService.DeleteUser(userId);
             return NoContent();

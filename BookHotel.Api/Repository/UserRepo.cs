@@ -32,13 +32,13 @@ namespace BookHotelApi.Repository
             return user;
         }
 
-        public int AddUser(User userAdd)
+        public User AddUser(User userAdd)
         {
             try
             {
                 _context.Users.Add(userAdd);
                 _context.SaveChanges();
-                return userAdd.UserId;
+                return userAdd;
             }
             catch (Exception ex)
             {

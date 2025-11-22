@@ -1,5 +1,7 @@
 using BookHotelApi.DTOs;
 using BookHotelApi.Services;
+using BookHotelApi.Utils;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
@@ -38,55 +40,32 @@ namespace BookHotelApi.Controllers
             return Ok(booking);
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult AddBooking([FromBody] BookingCreateDto bookingAdd)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-            // --------------------------------
-
+            var userId = User.GetUserIdFromToken();
+            
             var bookingId = _bookingService.AddBooking(bookingAdd, userId);
 
             return Created($"/booking/{bookingId}", new { bookingId = bookingId });
         }
 
+        [Authorize]
         [HttpPut]
         public IActionResult UpdateBooking([FromBody] BookingUpdateDto bookingUpdate)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-            // --------------------------------
+            var userId = User.GetUserIdFromToken();
 
             _bookingService.UpdateBooking(bookingUpdate, userId);   
-            var sentence = "Update Booking";
-            return Ok(sentence);
+            return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("bookingId")]
         public IActionResult DeleteBooking([FromQuery] int bookingId)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-            // --------------------------------
-
-            var user = _userService.GetUserById(userId);
-            if (user == null)
-                return NotFound(new { message = "Votre compte n'a pas été trouvé." });
+            var userId = User.GetUserIdFromToken();
 
             _bookingService.DeleteBooking(bookingId, userId);
             return NoContent();

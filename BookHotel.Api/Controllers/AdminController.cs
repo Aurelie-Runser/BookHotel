@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using BookHotelApi.Services;
 using BookHotelApi.DTOs;
+using BookHotelApi.Utils;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookHotelApi.Controllers
 {
@@ -17,22 +19,12 @@ namespace BookHotelApi.Controllers
             _userService = userService;
         }
 
+        [Authorize]
         [HttpGet("users")]
         public ActionResult GetUsersAdmin()
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-            // --------------------------------
-
-            var user = _userService.GetUserById(userId);
-            if (user == null)
-                return NotFound(new { message = "Votre compte n'a pas été trouvé. La liste des utilisateurs vous a été refusé." });
-
+            var userId = User.GetUserIdFromToken();
+            
             var data = new
             {
                 users = _userService.GetUsersAdmin(userId),
@@ -42,18 +34,10 @@ namespace BookHotelApi.Controllers
             return Ok(data);
         }
 
+        [Authorize]
         [HttpPut("users")]
         public IActionResult UpdateUsersAdmin([FromBody] UserAdminDto[] users)
         {
-            // GESTION TOKEN TEMPORAIRE ---
-            var userIdHeader = Request.Headers["UserId"].ToString();
-            if (string.IsNullOrEmpty(userIdHeader))
-                return BadRequest(new { message = "ID utilisateur manquant dans le header." });
-
-            if (!int.TryParse(userIdHeader, out int userId))
-                return BadRequest(new { message = "ID utilisateur invalide." });
-            // --------------------------------
-
             _userService.UpdateUsersAdmin(users);
 
             return NoContent();

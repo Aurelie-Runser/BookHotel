@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 using BookHotelApi.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookHotelApi.Controllers
 {
@@ -67,32 +68,32 @@ namespace BookHotelApi.Controllers
             return Ok(room);
         }
 
+        [Authorize]
         [HttpPost]
         public IActionResult AddRoom([FromBody] RoomCreateDto roomAdd)
         {
             var room = RoomMapper.ToRoomEntity(roomAdd);
             _roomService.AddRoom(room);
 
-            var sentence = $"Add Room. Id : {room.RoomId}";
-            return Ok(sentence);
+            return Created($"/room/{room.RoomId}", new { room_id = room.RoomId });
         }
 
+        [Authorize]
         [HttpPut("{room_id}")]
         public IActionResult UpdateRoom(int room_id, [FromBody] RoomUpdateDto roomUpdate)
         {
             _roomService.UpdateRoom(room_id, roomUpdate);
 
-            var sentence = $"Update Room : {room_id}";
-            return Ok(sentence);
+            return NoContent();
         }
 
+        [Authorize]
         [HttpDelete("{room_id}")]
         public IActionResult DeleteRoom(int room_id)
         {
             _roomService.DeleteRoom(room_id);
 
-            var sentence = $"Delete Room : {room_id}";
-            return Ok(sentence);
+            return NoContent();
         }
     }
 }
