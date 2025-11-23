@@ -144,8 +144,8 @@ namespace BookHotel.Api.Migrations
 
                     b.Property<string>("RoomName")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
                         .HasColumnName("RoomName");
 
                     b.Property<byte[]>("RoomPicture")
