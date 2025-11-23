@@ -8,18 +8,20 @@ namespace BookHotelApi.Services
     public class UserService
     {
         private readonly UserRepo _userRepo;
+        private readonly RoleRepo _roleRepo;
 
-        public UserService(UserRepo userRepo)
+        public UserService(UserRepo userRepo, RoleRepo roleRepo)
         {
             _userRepo = userRepo;
+            _roleRepo = roleRepo;
         }
 
-        public UserDto? GetUserById(int UserId)
+        public User? GetUserById(int UserId)
         {
             var user = _userRepo.GetUserById(UserId);
             if (user == null) return null;
 
-            return UserMapper.ToUserDto(user);
+            return user;
         }
 
         public User? GetUserByEmail(string UserEmail)
@@ -110,11 +112,11 @@ namespace BookHotelApi.Services
                     var oldUser = _userRepo.GetUserById(user.UserId);
 
                     if (oldUser == null)
-                        throw new KeyNotFoundException($"Aucun utilisateur avec l'ID {user.UserId} n'a été trouvé");
+                        throw new KeyNotFoundException($"Aucun utilisateur avec l'ID {user.UserId} n'a été trouvé.");
 
-                    if (!object.Equals(oldUser.UserRoleId, user.UserRoleId))
-                    {
-                        oldUser.UserRoleId = user.UserRoleId;
+                    if (!object.Equals(oldUser.Role!.RoleName, user.UserRoleName))
+                    {                        
+                        oldUser.UserRoleId = _roleRepo.GetRoleIdByName(user.UserRoleName);;
                         continue;
                     }
                 }

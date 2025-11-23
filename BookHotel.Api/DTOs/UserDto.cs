@@ -61,7 +61,7 @@ namespace BookHotelApi.DTOs
         public class UserAdminDto
     {
         public int UserId { get; set; }
-        public int UserRoleId { get; set; }
+        public required string UserRoleName { get; set; }
     }
 
     public class UserAdminDtoExtand : UserAdminDto
@@ -89,7 +89,7 @@ namespace BookHotelApi.DTOs
                 UserId = user.UserId,
                 UserLastname = user.UserLastname,
                 UserFirstname = user.UserFirstname,
-                UserRoleId = user.UserRoleId
+                UserRoleName = user.Role!.RoleName
             };
         }
 

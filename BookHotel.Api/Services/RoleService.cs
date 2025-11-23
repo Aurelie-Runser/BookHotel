@@ -13,7 +13,7 @@ namespace BookHotelApi.Services
             _roleRepo = roleRepo;
         }
 
-        public List<Role> GetRoles()
+        public List<string> GetRoles()
         {
             return _roleRepo.GetRoles();
         }

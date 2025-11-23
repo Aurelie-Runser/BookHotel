@@ -29,7 +29,10 @@ namespace BookHotelApi.Controllers
             
             var user = _userService.GetUserById(userId);
 
-            return Ok(user);
+            if(user == null)
+                return NotFound();
+
+            return Ok(UserMapper.ToUserDto(user));
         }
 
         [HttpPost("login")]

@@ -13,9 +13,20 @@ namespace BookHotelApi.Repository
             _context = context;
         }
 
-        public List<Role> GetRoles()
+        public List<string> GetRoles()
         {
-            return _context.Roles.ToList();
+            return _context.Roles
+                .Select(r => r.RoleName)
+                .ToList();
+        }
+
+        public int GetRoleIdByName(string roleName)
+        {
+            var role = _context.Roles.FirstOrDefault(r => r.RoleName == roleName);
+            if (role == null)
+                throw new KeyNotFoundException($"Le rôle '{roleName}' n'existe pas.");
+
+            return role.RoleId;
         }
     }
 }

@@ -16,12 +16,17 @@ namespace BookHotelApi.Repository
 
         public List<User>? GetUsers()
         {
-            return _context.Users.OrderBy(u => u.UserId).ToList();
+            return _context.Users
+                .Include(u => u.Role)
+                .OrderBy(u => u.UserId)
+                .ToList();
         }
 
         public User? GetUserById(int UserId)
         {
-            var user = _context.Users.FirstOrDefault(u => u.UserId == UserId);
+            var user = _context.Users
+                .Include(u => u.Role)
+                .FirstOrDefault(u => u.UserId == UserId);
 
             return user;
         }
