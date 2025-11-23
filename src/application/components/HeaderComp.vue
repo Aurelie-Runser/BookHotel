@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
-
+import { RolesEnum } from "@/application/composables/roleEnum";
 import { useAuth } from "@/application/composables/useAuth.ts";
-const { isLogin, updateLoginStatus } = useAuth();
+const { isLogin, userRole, updateLoginStatus } = useAuth();
 
 // Écoute les changements de localStorage (par ex. déconnexion dans un autre onglet)
 onMounted(() => {
@@ -35,15 +35,24 @@ onUnmounted(() => {
         </template>
 
         <template v-else>
-          <li>
-            <RouterLink to="/admin/rooms" class="btn btn-invert">Gérer Chambres</RouterLink>
-          </li>
-          <li>
-            <RouterLink to="/admin/extras" class="btn btn-invert">Gérer Extras</RouterLink>
-          </li>
-          <li>
-            <RouterLink to="/admin/users" class="btn btn-invert">Gérer les Rôles</RouterLink>
-          </li>
+
+          <template v-if="userRole === RolesEnum.Responsable
+                      ||  userRole === RolesEnum.Administrateur"
+          >
+            <li>
+              <RouterLink to="/admin/rooms" class="btn btn-invert">Gérer Chambres</RouterLink>
+            </li>
+            <li>
+              <RouterLink to="/admin/extras" class="btn btn-invert">Gérer Extras</RouterLink>
+            </li>
+          </template>
+
+          <template v-if="userRole === RolesEnum.Administrateur">
+            <li>
+              <RouterLink to="/admin/users" class="btn btn-invert">Gérer les Rôles</RouterLink>
+            </li>
+          </template>
+
           <li>
             <RouterLink to="/profil" class="btn btn-neutral">Mon Compte</RouterLink>
           </li>

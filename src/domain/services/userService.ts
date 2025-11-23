@@ -1,6 +1,12 @@
 import apiClient from '@/infrastructure/utils/apiClient'
 import type { UserDto, UserCreateDto, UserLoginDto, UserUpdateDto } from '@/domain/models/userModels'
 
+function initStorage(token: string, role: string) {
+    localStorage.setItem('token', JSON.stringify(token).replace(/"/g, ''))
+    localStorage.setItem('role', JSON.stringify(role).replace(/"/g, ''))
+    window.dispatchEvent(new Event('storage'));
+}
+
 export async function GetProfil(): Promise<UserDto> {
   try {
     const response = await apiClient.get('/user/profil/')
@@ -21,9 +27,7 @@ export async function AddUser(user: UserCreateDto) : Promise<boolean>{
   try {
     const response = await apiClient.post('/user', user)
 
-    const token = response.data.token
-    localStorage.setItem('token', JSON.stringify(token).replace(/"/g, ''))
-    window.dispatchEvent(new Event('storage'));
+    initStorage(response.data.token, response.data.role)
 
     return true
   } catch (error) {
@@ -38,9 +42,7 @@ export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
   try {
     const response = await apiClient.post('/user/login', user)
 
-    const token = response.data.token
-    localStorage.setItem('token', JSON.stringify(token).replace(/"/g, ''))
-    window.dispatchEvent(new Event('storage'));
+    initStorage(response.data.token, response.data.role)
     
     return true
   } catch (error) {
