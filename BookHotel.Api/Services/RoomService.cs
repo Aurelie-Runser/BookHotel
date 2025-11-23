@@ -1,6 +1,7 @@
 using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
+using System.ComponentModel.DataAnnotations;
 
 namespace BookHotelApi.Services
 {
@@ -55,13 +56,12 @@ namespace BookHotelApi.Services
 
         public void AddRoom(Room roomAdd)
         {
-            var rooms = _roomRepo.GetRooms()?.Find(r => r.RoomName == roomAdd.RoomName);
-
-            if (rooms != null)
-                throw new InvalidOperationException("Une chambre avec le même nom existe déjà.");
 
             try
             {
+                if (_roomRepo.IsSameNameExists(roomAdd.RoomName))
+                    throw new ValidationException("Une chambre avec le même nom existe déjà.");
+
                 _roomRepo.AddRoom(roomAdd);
             }
             catch (Exception ex)
@@ -72,14 +72,16 @@ namespace BookHotelApi.Services
 
         public void UpdateRoom(int roomId, RoomUpdateDto roomUpdate)
         {
-            var room = _roomRepo.GetRoomById(roomId);
-            if (room == null)
-                throw new KeyNotFoundException("La chambre n'existe pas.");
-
-            RoomMapper.UpdateRoomEntity(room, roomUpdate);
-
             try
             {
+                var room = _roomRepo.GetRoomById(roomId);
+                if (room == null)
+                    throw new KeyNotFoundException("La chambre n'existe pas.");
+
+                if (_roomRepo.IsSameNameExists(roomUpdate.RoomName, roomId))
+                    throw new ValidationException("Une chambre avec le même nom existe déjà.");
+
+                RoomMapper.UpdateRoomEntity(room, roomUpdate);
                 _roomRepo.UpdateRoom(room);
             }
             catch (Exception ex)
@@ -90,12 +92,13 @@ namespace BookHotelApi.Services
 
         public void DeleteRoom(int roomId)
         {
-            var room = _roomRepo.GetRoomById(roomId);
-            if (room == null)
-                throw new KeyNotFoundException("La chambre n'existe pas.");
 
             try
             {
+                var room = _roomRepo.GetRoomById(roomId);
+                if (room == null)
+                    throw new KeyNotFoundException("La chambre n'existe pas.");
+
                 _roomRepo.DeleteRoom(room);
             }
             catch (Exception ex)

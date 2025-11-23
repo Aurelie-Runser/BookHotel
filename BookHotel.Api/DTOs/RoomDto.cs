@@ -1,4 +1,6 @@
 using BookHotelApi.Models;
+using BookHotelApi.Utils;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
 namespace BookHotelApi.DTOs
@@ -26,39 +28,16 @@ namespace BookHotelApi.DTOs
         public bool RoomIsOpen { get; set; }
     }
 
-    public class RoomCreateDto
+    public class RoomReceiveBaseDto
     {
+        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "Le nom est requis.")]
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 caractères.")]
+        [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 caractères.")]
+        [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ0-9' -]+$", 
+            ErrorMessage = "Le nom de la chambre ne peut contenir que des lettres, des chiffres, des espaces, des tirets et des apostrophes.")]
         public string RoomName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "La description est requise.")]
-        [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
-        public string RoomDescription { get; set; } = string.Empty;
-
-        public byte[]? RoomPicture { get; set; }
-
-        [Required(ErrorMessage = "Le prix est requis.")]
-        [Range(0.01, double.MaxValue, ErrorMessage = "Le prix doit être positif")]
-        public decimal RoomPrice { get; set; }
-
-        [Required(ErrorMessage = "La capacité est requise.")]
-        [Range(1, 20, ErrorMessage = "La capacité doit être entre 1 et 20")]
-        public int RoomCapacity { get; set; }
-
-        [Required(ErrorMessage = "Le nombre d'étoiles est requis.")]
-        [Range(1, 5, ErrorMessage = "Une chambre ne peut avoir une note qu'entre 1 et 5 compris.")]
-        public int RoomStar { get; set; }
-
-        public bool RoomIsOpen { get; set; } = true;
-    }
-
-    public class RoomUpdateDto
-    {
-        [Required(ErrorMessage = "Le nom est requis.")]
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 20 caractères.")]
-        public string RoomName { get; set; } = string.Empty;
-
+        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "La description est requise.")]
         [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
         public string RoomDescription { get; set; } = string.Empty;
@@ -78,7 +57,17 @@ namespace BookHotelApi.DTOs
         public int RoomStar { get; set; }
 
         [Required(ErrorMessage = "Le statut d'ouverture est requis.")]
-        public bool RoomIsOpen { get; set; }
+        public bool RoomIsOpen { get; set; } = true;
+    }
+
+    public class RoomCreateDto : RoomReceiveBaseDto
+    {
+    }
+
+    public class RoomUpdateDto : RoomReceiveBaseDto
+    {
+        [Required(ErrorMessage = "L'identifiant de la chambre est requis.")]
+        public int RoomId { get; set; }
     }
 
     public static class RoomMapper

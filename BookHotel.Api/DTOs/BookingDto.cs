@@ -25,9 +25,25 @@ namespace BookHotelApi.DTOs
         public required DateTime BookingEndDate { get; set; }
 
         [Required(ErrorMessage = "Une salle doit être réservée.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Salle invalide.")]
         public int BookingRoomId { get; set; }
 
         // public int[] ExtrasId { get; set; } = [];
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if (BookingStartDate >= BookingEndDate)
+                yield return new ValidationResult(
+                    "La date de début doit être avant la date de fin.",
+                    new[] { nameof(BookingStartDate), nameof(BookingEndDate) }
+                );
+
+            if (BookingStartDate < DateTime.UtcNow)
+                yield return new ValidationResult(
+                    "La date de début ne peut pas être dans le passé.",
+                    new[] { nameof(BookingStartDate) }
+                );
+        }
     }
 
     public class BookingUpdateDto : BookingCreateDto
@@ -38,7 +54,7 @@ namespace BookHotelApi.DTOs
     public static class BookingMapper
     {
         public static BookingDto ToBookingDto(Booking booking)
-        {            
+        {
             return new BookingDto
             {
                 BookingId = booking.BookingId,

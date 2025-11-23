@@ -61,6 +61,14 @@ namespace BookHotelApi.Repository
             return _context.Rooms.FirstOrDefault(r => r.RoomId == roomId && r.RoomIsOpen);
         }
 
+        public bool IsSameNameExists(string roomName, int? roomId = null)
+        {
+            return _context.Rooms.Any(e => 
+                e.RoomName == roomName &&
+                (!roomId.HasValue || e.RoomId != roomId.Value)
+            );
+        }
+
         public void AddRoom(Room roomAdd)
         {
             try

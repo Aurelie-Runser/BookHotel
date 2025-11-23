@@ -31,6 +31,20 @@ namespace BookHotelApi.Repository
             return booking;
         }
 
+        public bool IsExists(int bookingId)
+        {
+            return _context.Bookings.Any(r => r.BookingId == bookingId);
+        }
+
+        public bool IsRoomBooked(int roomId, DateTime startDate, DateTime endDate)
+        {
+            return _context.Bookings.Any(b =>
+                b.BookingRoomId == roomId &&
+                b.BookingStartDate < endDate &&
+                b.BookingEndDate > startDate
+            );
+        }
+
         public int AddBooking(Booking bookingAdd)
         {
             try

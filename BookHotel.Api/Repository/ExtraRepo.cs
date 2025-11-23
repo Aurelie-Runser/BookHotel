@@ -23,6 +23,14 @@ namespace BookHotelApi.Repository
             return extra;
         }
 
+        public bool IsSameNameExists(string extraName, int? extraId = null)
+        {
+            return _context.Extras.Any(e => 
+                e.ExtraName == extraName &&
+                (!extraId.HasValue || e.ExtraId != extraId.Value)
+            );
+        }
+
         public void AddExtra(Extra extraAdd)
         {
             try

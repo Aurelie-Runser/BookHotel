@@ -1,16 +1,19 @@
 using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
+using System.ComponentModel.DataAnnotations;
 
 namespace BookHotelApi.Services
 {
     public class BookingService
     {
         private readonly BookingRepo _bookingRepo;
+        private readonly RoomRepo _roomRepo;
 
-        public BookingService(BookingRepo bookingRepo)
+        public BookingService(BookingRepo bookingRepo, RoomRepo roomRepo)
         {
             _bookingRepo = bookingRepo;
+            _roomRepo = roomRepo;
         }
 
         public List<BookingDto>? GetBookings()
@@ -31,9 +34,15 @@ namespace BookHotelApi.Services
 
         public int AddBooking(BookingCreateDto bookingAdd, int userId)
         {
-
             try
             {
+                var room = _roomRepo.GetAvailableRoomById(bookingAdd.BookingRoomId);
+                if (room == null)
+                    throw new KeyNotFoundException("La chambre que vous voulez réserver n'existe pas ou est fermée.");
+
+                if (_bookingRepo.IsRoomBooked(bookingAdd.BookingRoomId, bookingAdd.BookingStartDate, bookingAdd.BookingEndDate))
+                    throw new ValidationException("La chambre est déjà réservée à ce créneau.");
+                
                 var booking = BookingMapper.ToBookingEntity(bookingAdd, userId);
 
                 return _bookingRepo.AddBooking(booking);
@@ -46,14 +55,22 @@ namespace BookHotelApi.Services
 
         public void UpdateBooking(BookingUpdateDto bookingUpdate, int userId)
         {
-            var booking = _bookingRepo.GetBookingById(bookingUpdate.BookingId);
-            if (booking == null)
-                throw new KeyNotFoundException("La réservation n'existe pas.");
-
-            BookingMapper.ToBookingEntity(bookingUpdate, userId);
-
             try
             {
+                if (!_bookingRepo.IsExists(bookingUpdate.BookingId))
+                    throw new KeyNotFoundException("La réservation que vous voulez modifier n'existe pas.");
+
+                var room = _roomRepo.GetAvailableRoomById(bookingUpdate.BookingRoomId);
+                if (room == null)
+                    throw new KeyNotFoundException("La chambre que vous voulez réserver n'existe pas ou est fermée.");
+
+                if (_bookingRepo.IsRoomBooked(bookingUpdate.BookingRoomId, bookingUpdate.BookingStartDate, bookingUpdate.BookingEndDate))
+                    throw new ValidationException("La chambre est déjà réservée à ce créneau.");
+                
+                var booking = BookingMapper.ToBookingEntity(bookingUpdate, userId);
+
+                BookingMapper.ToBookingEntity(bookingUpdate, userId);
+
                 _bookingRepo.UpdateBooking(booking);
             }
             catch (Exception ex)
@@ -64,18 +81,18 @@ namespace BookHotelApi.Services
 
         public void DeleteBooking(int bookingId, int userId)
         {
-            var booking = _bookingRepo.GetBookingById(bookingId);
-            if (booking == null)
-                throw new KeyNotFoundException("La réservation n'existe pas.");
-
-            if (userId != booking.BookingUserId)
-                throw new UnauthorizedAccessException("Vous ne pouvez supprimer seulement les réservations que vous avez faites.");
-            
-            // if (booking.BookingStartDate >= DateTime.UtcNow)
-            //     throw new InvalidOperationException("Vous ne pouvez supprimer pas supprimer une réservation qui a déjà commencé.");
-            
             try
             {
+                var booking = _bookingRepo.GetBookingById(bookingId);
+                if (booking == null)
+                    throw new KeyNotFoundException("La réservation n'existe pas.");
+
+                if (userId != booking.BookingUserId)
+                    throw new UnauthorizedAccessException("Vous ne pouvez supprimer seulement les réservations que vous avez faites.");
+                
+                if (booking.BookingEndDate <= DateTime.UtcNow)
+                    throw new InvalidOperationException("Vous ne pouvez pas supprimer une réservation qui est déjà terminée.");
+                
                 _bookingRepo.DeleteBooking(booking);
             }
             catch (Exception ex)

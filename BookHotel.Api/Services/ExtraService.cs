@@ -1,6 +1,7 @@
 using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
+using System.ComponentModel.DataAnnotations;
 
 namespace BookHotelApi.Services
 {
@@ -26,6 +27,9 @@ namespace BookHotelApi.Services
         {
             try
             {
+                if (_extraRepo.IsSameNameExists(extraAdd.ExtraName))
+                    throw new ValidationException("un extra avec le même nom existe déjà.");
+
                 _extraRepo.AddExtra(extraAdd);
             }
             catch (Exception ex)
@@ -36,14 +40,17 @@ namespace BookHotelApi.Services
 
         public void UpdateExtra(int extraId, ExtraReceiveDto extraUpdate)
         {
-            var extra = _extraRepo.GetExtraById(extraId);
-            if (extra == null)
-                throw new KeyNotFoundException("L'extra n'existe pas.");
-
-            ExtraMapper.UpdateExtraEntity(extra, extraUpdate);
 
             try
             {
+                var extra = _extraRepo.GetExtraById(extraId);
+                if (extra == null)
+                    throw new KeyNotFoundException("L'extra n'existe pas.");
+
+                if (_extraRepo.IsSameNameExists(extraUpdate.ExtraName, extraId))
+                    throw new ValidationException("un extra avec le même nom existe déjà.");
+
+                ExtraMapper.UpdateExtraEntity(extra, extraUpdate);
                 _extraRepo.UpdateExtra(extra);
             }
             catch (Exception ex)
