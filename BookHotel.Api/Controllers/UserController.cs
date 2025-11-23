@@ -5,6 +5,7 @@ using BookHotelApi.DTOs;
 using BookHotelApi.Services;
 using System.Security.Claims;
 using BookHotelApi.Utils;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace BookHotelApi.Controllers
 {
@@ -36,6 +37,7 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpPost("login")]
+        [EnableRateLimiting("authLimiter")]
         public IActionResult GetUserLogin([FromBody] UserLoginDto loginDto)
         {
             var user = _userService.GetUserByEmail(loginDto.Email);
@@ -48,6 +50,7 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpPost]
+        [EnableRateLimiting("authLimiter")]
         public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
             var userExistingWithSameEmail = _userService.GetUserByEmail(userAdd.UserEmail);
@@ -59,9 +62,9 @@ namespace BookHotelApi.Controllers
 
             var user = _userService.GetUserByEmail(userAdd.UserEmail);
             
-            var token = _jwtService.GenerateToken(user);
+            var token = _jwtService.GenerateToken(user!);
 
-            return Created($"/user/{user.UserId}", new { token, role = user.Role!.RoleName });
+            return Created($"/user/{user!.UserId}", new { token, role = user.Role!.RoleName });
         }
 
         [Authorize]

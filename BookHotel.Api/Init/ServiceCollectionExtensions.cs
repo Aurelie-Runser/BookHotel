@@ -8,6 +8,7 @@ using BookHotelApi.Repository;
 using BookHotelApi.Services;
 using BookHotelApi.Utils;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace BookHotelApi.Init
 {
@@ -49,11 +50,19 @@ namespace BookHotelApi.Init
                             ?? "anonymous",
                         factory: partition => new FixedWindowRateLimiterOptions
                         {
-                            AutoReplenishment = true,
-                            PermitLimit = 100,
-                            QueueLimit = 0,
-                            Window = TimeSpan.FromMinutes(1)
+                            PermitLimit = 100,  // nbr de requètes autorisées
+                            Window = TimeSpan.FromMinutes(1),   // nbr de minutes
+                            QueueLimit = 0, // file d'attente ou none
+                            AutoReplenishment = true    // réinitialise passer le nbr de minutes
                         }));
+
+                options.AddFixedWindowLimiter("authLimiter", opt =>
+                    {
+                        opt.PermitLimit = 5;
+                        opt.Window = TimeSpan.FromMinutes(1);
+                        opt.QueueLimit = 0;
+                        opt.AutoReplenishment = true;
+                    });
             });
 
             // JWT
