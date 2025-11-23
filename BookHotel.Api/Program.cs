@@ -1,7 +1,6 @@
 using BookHotelApi.Data;
 using BookHotelApi.Init;
 using BookHotelApi.Middlewares;
-using Microsoft.EntityFrameworkCore;
 
 namespace RoomBookingApi
 {
@@ -22,6 +21,8 @@ namespace RoomBookingApi
 
                 // --- Build app ---
                 var app = builder.Build();
+
+                app.UseRateLimiter();
 
                 if (app.Environment.IsDevelopment())
                 {

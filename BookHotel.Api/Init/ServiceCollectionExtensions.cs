@@ -7,6 +7,7 @@ using BookHotelApi.Data;
 using BookHotelApi.Repository;
 using BookHotelApi.Services;
 using BookHotelApi.Utils;
+using System.Threading.RateLimiting;
 
 namespace BookHotelApi.Init
 {
@@ -35,6 +36,25 @@ namespace BookHotelApi.Init
             services.AddScoped<ExtraService>();
             services.AddScoped<RoomService>();
             services.AddScoped<BookingService>();
+
+            // Rate Limite (100/minute/personne)
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = 429;
+                
+                options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: httpContext.User.Identity?.Name
+                            ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                            ?? "anonymous",
+                        factory: partition => new FixedWindowRateLimiterOptions
+                        {
+                            AutoReplenishment = true,
+                            PermitLimit = 100,
+                            QueueLimit = 0,
+                            Window = TimeSpan.FromMinutes(1)
+                        }));
+            });
 
             // JWT
             services.AddSingleton<JwtService>();
@@ -103,9 +123,6 @@ namespace BookHotelApi.Init
                         }
                     });
                 });
-
-
-
 
             return services;
         }
