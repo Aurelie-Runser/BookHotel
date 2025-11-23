@@ -34,7 +34,7 @@ namespace BookHotelApi.Services
             }
         }
 
-        public void UpdateExtra(int extraId, ExtraUpdateDto extraUpdate)
+        public void UpdateExtra(int extraId, ExtraReceiveDto extraUpdate)
         {
             var extra = _extraRepo.GetExtraById(extraId);
             if (extra == null)

@@ -1,4 +1,6 @@
 using BookHotelApi.Models;
+using BookHotelApi.Utils;
+using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
 namespace BookHotelApi.DTOs
@@ -10,23 +12,15 @@ namespace BookHotelApi.DTOs
         public string ExtraDescription { get; set; } = string.Empty;
     }
 
-    public class ExtraCreateDto
+    public class ExtraReceiveDto
     {
+        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "Le nom est requis.")]
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 50 caractères.")]
-        public string ExtraName { get; set; } = string.Empty;
+        [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ0-9' -]+$", 
+            ErrorMessage = "Le nom de l'extra ne peut contenir que des lettres, des chiffres, des espaces, des tirets et des apostrophes.")]        public string ExtraName { get; set; } = string.Empty;
 
-        [Required(ErrorMessage = "La description est requise.")]
-        [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
-        public string ExtraDescription { get; set; } = string.Empty;
-    }
-
-    public class ExtraUpdateDto
-    {
-        [Required(ErrorMessage = "Le nom est requis.")]
-        [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 50 caractères.")]
-        public string ExtraName { get; set; } = string.Empty;
-
+        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "La description est requise.")]
         [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
         public string ExtraDescription { get; set; } = string.Empty;
@@ -44,7 +38,7 @@ namespace BookHotelApi.DTOs
             };
         }
 
-        public static Extra ToExtraEntity(ExtraCreateDto dto)
+        public static Extra ToExtraEntity(ExtraReceiveDto dto)
         {
             return new Extra
             {
@@ -53,7 +47,7 @@ namespace BookHotelApi.DTOs
             };
         }
 
-        public static void UpdateExtraEntity(Extra extra, ExtraUpdateDto dto)
+        public static void UpdateExtraEntity(Extra extra, ExtraReceiveDto dto)
         {
             extra.ExtraName = dto.ExtraName;
             extra.ExtraDescription = dto.ExtraDescription;

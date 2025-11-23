@@ -30,14 +30,14 @@ namespace BookHotelApi.Services
             return user;
         }
 
-        public User AddUser(UserCreateDto userAdd)
+        public void AddUser(UserCreateDto userAdd)
         {
             var user = UserMapper.ToUserEntity(userAdd);
 
             try
             {
                 user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
-                return _userRepo.AddUser(user);
+                _userRepo.AddUser(user);
             }
             catch (Exception ex)
             {

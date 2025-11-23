@@ -17,12 +17,14 @@ namespace BookHotelApi.DTOs
     public class BookingCreateDto
     {
         [Required(ErrorMessage = "Une date et heure de début est obligatoire.")]
+        [DataType(DataType.DateTime)]
         public required DateTime BookingStartDate { get; set; }
 
         [Required(ErrorMessage = "Une date et heure de fin est obligatoire.")]
+        [DataType(DataType.DateTime)]
         public required DateTime BookingEndDate { get; set; }
 
-        [Required(ErrorMessage = "Une salle doit être réservé.")]
+        [Required(ErrorMessage = "Une salle doit être réservée.")]
         public int BookingRoomId { get; set; }
 
         // public int[] ExtrasId { get; set; } = [];

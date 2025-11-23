@@ -30,7 +30,7 @@ namespace BookHotelApi.Controllers
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpPost]
-        public IActionResult AddExtra([FromBody] ExtraCreateDto extraAdd)
+        public IActionResult AddExtra([FromBody] ExtraReceiveDto extraAdd)
         {
             var extra = ExtraMapper.ToExtraEntity(extraAdd);
 
@@ -46,7 +46,7 @@ namespace BookHotelApi.Controllers
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpPut("{extra_id}")]
-        public IActionResult UpdateExtra(int extra_id, [FromBody] ExtraUpdateDto extraUpdate)
+        public IActionResult UpdateExtra(int extra_id, [FromBody] ExtraReceiveDto extraUpdate)
         {
             _extraService.UpdateExtra(extra_id, extraUpdate);
 

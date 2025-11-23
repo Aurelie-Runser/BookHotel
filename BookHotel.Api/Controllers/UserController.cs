@@ -41,7 +41,7 @@ namespace BookHotelApi.Controllers
                 return Unauthorized(new { message = "Email ou mot de passe incorrect" });
 
             var token = _jwtService.GenerateToken(user);
-            return Ok(new { token });
+            return Ok(new { token, role = user.Role!.RoleName });
         }
 
         [HttpPost]
@@ -52,10 +52,13 @@ namespace BookHotelApi.Controllers
             if (userExistingWithSameEmail != null)
                 return Conflict( new { message = "Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail." });
 
-            var user = _userService.AddUser(userAdd);
+            _userService.AddUser(userAdd);
+
+            var user = _userService.GetUserByEmail(userAdd.UserEmail);
+            
             var token = _jwtService.GenerateToken(user);
 
-            return Created($"/user/{user.UserId}", new { token });
+            return Created($"/user/{user.UserId}", new { token, role = user.Role!.RoleName });
         }
 
         [Authorize]
