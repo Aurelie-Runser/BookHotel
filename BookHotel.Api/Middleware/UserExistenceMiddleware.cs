@@ -38,12 +38,21 @@ namespace BookHotelApi.Middleware
             }
 
             // Vérification en BDD
-            bool exists = userService.GetUserById(userId) != null;
+            var dbUser = userService.GetUserById(userId);
 
-            if (!exists)
+            if (dbUser == null)
             {
                 context.Response.StatusCode = StatusCodes.Status401Unauthorized;
                 await context.Response.WriteAsJsonAsync(new { message = "Votre compte n'existe pas." });
+                return;
+            }
+
+            // Vérification du rôle token = role BDD
+            string? tokenRole = user.FindFirst(ClaimTypes.Role)?.Value;
+            if (tokenRole != null && tokenRole != dbUser.Role!.RoleName)
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await context.Response.WriteAsJsonAsync(new { message = "Rôle invalide." });
                 return;
             }
 
