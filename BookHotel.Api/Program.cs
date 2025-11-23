@@ -29,12 +29,16 @@ namespace RoomBookingApi
                     app.UseSwaggerUI();
                 }
 
-                app.UseMiddleware<ExceptionMiddleware>();
+                app.UseExceptionMiddleware();
 
                 app.UseCors("AllowFrontend");
                 app.UseHttpsRedirection();
+                
                 app.UseAuthentication();
                 app.UseAuthorization();
+
+                app.UseUserExistenceMiddleware(); 
+
                 app.MapControllers();
 
                 // --- Effectue les migrations s'il y en a ---
