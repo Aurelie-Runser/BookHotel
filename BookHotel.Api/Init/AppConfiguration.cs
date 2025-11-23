@@ -36,6 +36,15 @@ namespace BookHotelApi.Init
 
             config.FrontendUrl = frontendUrl;
 
+            // Check variables JWT_???
+            var jwt_issuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
+            if (string.IsNullOrWhiteSpace(jwt_issuer))
+                throw new InvalidOperationException("La variable JWT_ISSUER manquant.");
+
+            var jwt_secret = Environment.GetEnvironmentVariable("JWT_KEY");
+            if (string.IsNullOrWhiteSpace(jwt_secret))
+                throw new InvalidOperationException("La variable JWT_KEY manquante.");
+
             return config;
         }
     }

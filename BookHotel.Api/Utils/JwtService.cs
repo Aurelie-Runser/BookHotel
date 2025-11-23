@@ -11,12 +11,10 @@ namespace BookHotelApi.Utils
         private readonly string _secret;
         private readonly string _issuer;
 
-        public JwtService(IConfiguration config)
+        public JwtService()
         {
-            _secret = config["Jwt:Key"] 
-                ?? throw new InvalidOperationException("JWT Key manquante !");
-            _issuer = config["Jwt:Issuer"] 
-                    ?? throw new InvalidOperationException("JWT Issuer manquant !");
+            _issuer = Environment.GetEnvironmentVariable("JWT_ISSUER")!;
+            _secret = Environment.GetEnvironmentVariable("JWT_KEY")!;
         }
 
         public string GenerateToken(User user)

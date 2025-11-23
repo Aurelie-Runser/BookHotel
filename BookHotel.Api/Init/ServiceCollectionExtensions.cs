@@ -17,8 +17,7 @@ namespace BookHotelApi.Init
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
             string connectionString,
-            string frontendUrl,
-            IConfiguration config
+            string frontendUrl
         )
         {
             // DbContext
@@ -78,9 +77,9 @@ namespace BookHotelApi.Init
                         ValidateAudience = false,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
-                        ValidIssuer = config["Jwt:Issuer"],
+                        ValidIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER"),
                         IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(config["Jwt:Key"]!)
+                            Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_KEY")!)
                         ),
                         ClockSkew = TimeSpan.Zero
                     };

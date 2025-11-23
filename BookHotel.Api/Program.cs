@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using BookHotelApi.Data;
 using BookHotelApi.Init;
 using BookHotelApi.Middlewares;
@@ -17,7 +18,7 @@ namespace RoomBookingApi
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.FrontendUrl, builder.Configuration);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.FrontendUrl);
 
                 // --- Build app ---
                 var app = builder.Build();
