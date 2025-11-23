@@ -7,7 +7,6 @@ import { computed, onMounted, ref } from "vue";
 import type {
   UserAdminDtoExtand,
   UserAdminDto,
-  Role,
 } from "@/domain/models/adminModels";
 import LoadIcon from "@/application/components/icons/LoadIcon.vue";
 import ToastComp from "@/application/components/ToastComp.vue";
@@ -16,7 +15,7 @@ const loading = ref<boolean>(false);
 
 const users = ref<UserAdminDtoExtand[]>([]);
 const originalUsers = ref<UserAdminDtoExtand[]>([]);
-const roles = ref<Role[]>();
+const roles = ref<string[]>();
 
 onMounted(async () => {
   loading.value = true;
@@ -38,11 +37,11 @@ onMounted(async () => {
 
 const isChange = computed(() => {
   if (!users.value || !originalUsers.value) return false;
-  return users.value.some((user, i) => user.userRoleId !== originalUsers.value[i]?.userRoleId);
+  return users.value.some((user, i) => user.userRoleName !== originalUsers.value[i]?.userRoleName);
 });
 
 const isRowChanged = (user: UserAdminDtoExtand, index: number) => {
-  return user.userRoleId !== originalUsers.value[index]?.userRoleId;
+  return user.userRoleName !== originalUsers.value[index]?.userRoleName;
 };
 
 const updateForm = async () => {
@@ -57,11 +56,11 @@ const updateForm = async () => {
     // n'envoie que les users modifiés au back
     const changedUsers: UserAdminDto[] = users.value
       .filter(
-        (user, i) => user.userRoleId !== originalUsers.value[i]?.userRoleId
+        (user, i) => user.userRoleName !== originalUsers.value[i]?.userRoleName
       )
       .map((u) => ({
         userId: u.userId,
-        userRoleId: u.userRoleId,
+        userRoleName: u.userRoleName,
       }));
 
     if (changedUsers.length === 0) {
@@ -129,16 +128,16 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                 </td>
                 <td class="table-cell">
                   <select
-                    v-model="user.userRoleId"
+                    v-model="user.userRoleName"
                     name="userRole"
                     id="userRole"
                   >
                     <option
-                      v-for="role in roles"
-                      :key="role.roleId"
-                      :value="role.roleId"
+                      v-for="(role, index) in roles"
+                      :key="index"
+                      :value="role"
                     >
-                      {{ role.roleName }}
+                      {{ role }}
                     </option>
                   </select>
                 </td>

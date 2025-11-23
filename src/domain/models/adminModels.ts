@@ -1,22 +1,17 @@
 
 export interface UserAdminDto {
   userId: number;
-  userRoleId: number;
+  userRoleName: string;
 }
 
 export interface UserAdminDtoExtand {
   userId: number;
   userLastname: string;
   userFirstname: string;
-  userRoleId: number;
-}
-
-export interface Role {
-  roleId: number;
-  roleName: string ;
+  userRoleName: string;
 }
 
 export interface AdminDto {
   users: UserAdminDtoExtand[];
-  roles: Role[];
+  roles: string[];
 }
