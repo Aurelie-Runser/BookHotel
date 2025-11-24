@@ -1,5 +1,5 @@
 import apiClient from '@/infrastructure/utils/apiClient';
-import type { Extra, CreateExtraDto, UpdateExtraDto } from '../models/extraModels';
+import type { Extra, CreateExtraDto, UpdateExtraDto, ExtraBatchUpdateDto } from '../models/extraModels';
 
 export const extraService = {
   async getAll(): Promise<Extra[]> {
@@ -19,6 +19,11 @@ export const extraService = {
 
   async delete(id: number): Promise<any> {
     const response = await apiClient.delete(`/extra/${id}`);
+    return response.data;
+  },
+
+  async updateExtrasBatch(extras: ExtraBatchUpdateDto[]): Promise<void> {
+    const response = await apiClient.put<void>(`/extra`, extras);
     return response.data;
   },
 

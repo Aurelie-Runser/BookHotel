@@ -14,6 +14,12 @@ export interface UpdateExtraDto {
   extraDescription: string;
 }
 
+export interface ExtraBatchUpdateDto {
+  extraId: number;
+  extraName: string;
+  extraDescription: string;
+}
+
 export interface ExtraFormData {
   extraId?: number;
   extraName: string;
