@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 using BookHotelApi.Data;
+using BookHotelApi.Models;
 
 public class DatabaseFixture : IAsyncLifetime
 {
@@ -42,6 +43,19 @@ public class DatabaseFixture : IAsyncLifetime
         _bookHotelApiContext = new BookHotelApiContext(options);
         await _bookHotelApiContext.Database.EnsureDeletedAsync();
         await _bookHotelApiContext.Database.EnsureCreatedAsync();
+
+        if (!await _bookHotelApiContext.Roles.AnyAsync())
+        {
+            var roles = new[]
+            {
+                new Role { RoleName = "Utilisateur" },
+                new Role { RoleName = "Responsable" },
+                new Role { RoleName = "Administrateur" },
+            };
+
+            _bookHotelApiContext.Roles.AddRange(roles);
+            await _bookHotelApiContext.SaveChangesAsync();
+        }
     }
 
     public async Task DisposeAsync()
