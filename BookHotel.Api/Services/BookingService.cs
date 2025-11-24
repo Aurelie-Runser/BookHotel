@@ -24,6 +24,14 @@ namespace BookHotelApi.Services
             return bookings.Select(BookingMapper.ToBookingDto).ToList();
         }
 
+        public List<BookingDto>? GetBookingsByUserId(int userId)
+        {
+            var bookings = _bookingRepo.GetBookingsByUserId(userId);
+            if (bookings == null) return null;
+
+            return bookings.Select(BookingMapper.ToBookingDto).ToList();
+        }
+
         public BookingDto? GetBookingById(int bookingId)
         {
             var booking = _bookingRepo.GetBookingById(bookingId);

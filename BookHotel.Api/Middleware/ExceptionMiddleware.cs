@@ -87,24 +87,29 @@ namespace BookHotelApi.Middlewares
         {
             string title;
             int status;
+            string message;
 
             switch (ex)
             {
                 case KeyNotFoundException:
                     title = "Ressource introuvable";
                     status = (int)HttpStatusCode.NotFound;
+                    message = ex.Message;
                     break;
                 case InvalidOperationException:
                     title = "Erreur lors du traitement de la requête";
                     status = (int)HttpStatusCode.BadRequest;
+                    message = ex.Message;
                     break;
                 case UnauthorizedAccessException:
                     title = "Accès refusé";
                     status = (int)HttpStatusCode.Unauthorized;
+                    message = ex.Message;
                     break;
                 default:
                     title = "Erreur interne du serveur";
                     status = (int)HttpStatusCode.InternalServerError;
+                    message = "Une erreur inattendue est survenue.";
                     break;
             }
 
@@ -112,8 +117,7 @@ namespace BookHotelApi.Middlewares
             {
                 title,
                 status,
-                message = ex.Message,
-                details = ex.InnerException?.Message
+                message
             };
 
             context.Response.Clear();

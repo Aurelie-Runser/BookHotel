@@ -21,6 +21,15 @@ namespace BookHotelApi.Repository
                 .ToList();
         }
 
+        public List<Booking>? GetBookingsByUserId(int userId)
+        {
+            return _context.Bookings
+                .Include(b => b.BookingUser)
+                .Include(b => b.BookingRoom)
+                .Where(b => b.BookingUserId == userId)
+                .ToList();
+        }
+
         public Booking? GetBookingById(int bookingId)
         {
             var booking = _context.Bookings

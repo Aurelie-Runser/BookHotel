@@ -62,6 +62,14 @@ namespace BookHotelApi.Init
                         opt.QueueLimit = 0;
                         opt.AutoReplenishment = true;
                     });
+
+                options.AddFixedWindowLimiter("bookingLimiter", opt =>
+                    {
+                        opt.PermitLimit = 3;
+                        opt.Window = TimeSpan.FromHours(1);
+                        opt.QueueLimit = 0;
+                        opt.AutoReplenishment = true;
+                    });
             });
 
             // JWT
