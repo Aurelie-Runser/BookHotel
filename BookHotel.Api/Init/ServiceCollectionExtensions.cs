@@ -74,9 +74,10 @@ namespace BookHotelApi.Init
                     options.TokenValidationParameters = new TokenValidationParameters
                     {
                         ValidateIssuer = true,
-                        ValidateAudience = false,
+                        ValidateAudience = true,
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
+                        ValidAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE"),
                         ValidIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER"),
                         IssuerSigningKey = new SymmetricSecurityKey(
                             Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_KEY")!)

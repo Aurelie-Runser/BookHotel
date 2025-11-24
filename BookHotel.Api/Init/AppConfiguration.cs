@@ -41,6 +41,10 @@ namespace BookHotelApi.Init
             if (string.IsNullOrWhiteSpace(jwt_issuer))
                 throw new InvalidOperationException("La variable JWT_ISSUER manquant.");
 
+            var jwt_audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
+            if (string.IsNullOrWhiteSpace(jwt_audience))
+                throw new InvalidOperationException("La variable JWT_KEY manquante.");
+
             var jwt_secret = Environment.GetEnvironmentVariable("JWT_KEY");
             if (string.IsNullOrWhiteSpace(jwt_secret))
                 throw new InvalidOperationException("La variable JWT_KEY manquante.");

@@ -9,11 +9,13 @@ namespace BookHotelApi.Utils
     public class JwtService
     {
         private readonly string _secret;
+        private readonly string _audience;
         private readonly string _issuer;
 
         public JwtService()
         {
             _issuer = Environment.GetEnvironmentVariable("JWT_ISSUER")!;
+            _audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE")!;
             _secret = Environment.GetEnvironmentVariable("JWT_KEY")!;
         }
 
@@ -22,6 +24,7 @@ namespace BookHotelApi.Utils
             var claims = new[]
             {
                 new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
                 new Claim(ClaimTypes.Role, user.Role!.RoleName.ToString())
             };
 
@@ -30,7 +33,9 @@ namespace BookHotelApi.Utils
 
             var token = new JwtSecurityToken(
                 issuer: _issuer,
+                audience : _audience,
                 claims: claims,
+                notBefore: DateTime.UtcNow,
                 expires: DateTime.UtcNow.AddHours(10),
                 signingCredentials: creds
             );
