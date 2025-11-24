@@ -58,13 +58,6 @@ namespace BookHotelApi.Controllers
         public IActionResult UpdateBooking([FromBody] BookingUpdateDto bookingUpdate)
         {
             var userId = User.GetUserIdFromToken();
-            var existingBooking = _bookingService.GetBookingById(bookingUpdate.BookingId);
-
-            if (existingBooking == null)
-                return NotFound();
-
-            if (existingBooking.BookingUserId != userId)
-                return Forbid();
 
             _bookingService.UpdateBooking(bookingUpdate, userId);   
             return NoContent();
