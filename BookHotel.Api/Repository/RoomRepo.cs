@@ -69,12 +69,14 @@ namespace BookHotelApi.Repository
             );
         }
 
-        public void AddRoom(Room roomAdd)
+        public int AddRoom(Room roomAdd)
         {
             try
             {
                 _context.Rooms.Add(roomAdd);
                 _context.SaveChanges();
+
+                return roomAdd.RoomId;
             }
             catch (Exception ex)
             {

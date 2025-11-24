@@ -73,10 +73,9 @@ namespace BookHotelApi.Controllers
         [HttpPost]
         public IActionResult AddRoom([FromBody] RoomCreateDto roomAdd)
         {
-            var room = RoomMapper.ToRoomEntity(roomAdd);
-            _roomService.AddRoom(room);
+            var roomId =_roomService.AddRoom(roomAdd);
 
-            return Created($"/room/{room.RoomId}", new { room_id = room.RoomId });
+            return Created($"/room/{roomId}", new { room_id = roomId });
         }
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]

@@ -54,7 +54,7 @@ namespace BookHotelApi.Services
             return RoomMapper.ToRoomReceiveDto(room);
         }
 
-        public void AddRoom(Room roomAdd)
+        public int AddRoom(RoomCreateDto roomAdd)
         {
 
             try
@@ -62,7 +62,9 @@ namespace BookHotelApi.Services
                 if (_roomRepo.IsSameNameExists(roomAdd.RoomName))
                     throw new ValidationException("Une chambre avec le même nom existe déjà.");
 
-                _roomRepo.AddRoom(roomAdd);
+                var room = RoomMapper.ToRoomEntity(roomAdd);
+
+                return _roomRepo.AddRoom(room);
             }
             catch (Exception ex)
             {
