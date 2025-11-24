@@ -38,7 +38,9 @@ namespace BookHotelApi.Controllers
         [HttpPut("users")]
         public IActionResult UpdateUsersAdmin([FromBody] UserAdminDto[] users)
         {
-            _userService.UpdateUsersAdmin(users);
+            var userId = User.GetUserIdFromToken();
+
+            _userService.UpdateUsersAdmin(users, userId);
 
             return NoContent();
         }

@@ -103,10 +103,15 @@ namespace BookHotelApi.Services
             // return users.ToList();
         }
 
-        public void UpdateUsersAdmin(UserAdminDto[] users)
+        public void UpdateUsersAdmin(UserAdminDto[] users, int connectedUserId)
         {
             try
             {
+                if (users.Any(u => u.UserId == connectedUserId))
+                {
+                    throw new UnauthorizedAccessException("Vous ne pouvez pas modifier votre propre rôle.");
+                }
+
                 foreach (var user in users)
                 {
                     var oldUser = _userRepo.GetUserById(user.UserId);
@@ -115,8 +120,8 @@ namespace BookHotelApi.Services
                         throw new KeyNotFoundException($"Aucun utilisateur avec l'ID {user.UserId} n'a été trouvé.");
 
                     if (!object.Equals(oldUser.Role!.RoleName, user.UserRoleName))
-                    {                        
-                        oldUser.UserRoleId = _roleRepo.GetRoleIdByName(user.UserRoleName);;
+                    {
+                        oldUser.UserRoleId = _roleRepo.GetRoleIdByName(user.UserRoleName);
                         continue;
                     }
                 }
