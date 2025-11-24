@@ -16,7 +16,15 @@ namespace BookHotelApi.Services
             _roleRepo = roleRepo;
         }
 
-        public User? GetUserById(int UserId)
+        public UserDto? GetUserById(int UserId)
+        {
+            var user = _userRepo.GetUserById(UserId);
+            if (user == null) return null;
+
+            return UserMapper.ToUserDto(user);
+        }
+
+        public User? GetUserRoleById(int UserId)
         {
             var user = _userRepo.GetUserById(UserId);
             if (user == null) return null;
@@ -134,5 +142,9 @@ namespace BookHotelApi.Services
             }
         }
 
+        public object? GetProfil()
+        {
+            throw new NotImplementedException();
+        }
     }
 }

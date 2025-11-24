@@ -33,7 +33,7 @@ namespace BookHotelApi.Controllers
             if(user == null)
                 return NotFound();
 
-            return Ok(UserMapper.ToUserDto(user));
+            return Ok(user);
         }
 
         [HttpPost("login")]
