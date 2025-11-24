@@ -40,6 +40,7 @@ namespace BookHotelApi.DTOs
         [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "La description est requise.")]
         [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
+        [RegularExpression("^[^<>]+$", ErrorMessage = "Les caractères < et > ne sont pas autorisés.")]
         public string RoomDescription { get; set; } = string.Empty;
 
         public byte[]? RoomPicture { get; set; }
