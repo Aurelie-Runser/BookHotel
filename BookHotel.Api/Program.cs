@@ -40,6 +40,17 @@ namespace RoomBookingApi
                     app.UseSwaggerUI();
                 }
 
+                app.UseExceptionMiddleware();
+
+                app.Use(async (context, next) =>
+                {
+                    context.Response.Headers.Append("X-Frame-Options", "DENY");
+                    context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+                    context.Response.Headers.Append("X-XSS-Protection", "1; mode=block");
+                    context.Response.Headers.Append("Referrer-Policy", "no-referrer");
+                    await next();
+                });
+
                 app.UseCors("AllowFrontend");
                 
                 app.UseHttpsRedirection();
