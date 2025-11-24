@@ -57,6 +57,19 @@ namespace BookHotelApi.Repository
             }
         }
 
+        public void UpdateExtras(List<Extra> extras)
+        {
+            try
+            {
+                _context.Extras.UpdateRange(extras);
+                _context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour des extras.", ex);
+            }
+        }
+
         public void DeleteExtra(Extra extra)
         {
             try

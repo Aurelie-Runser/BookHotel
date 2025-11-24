@@ -59,6 +59,35 @@ namespace BookHotelApi.Services
             }
         }
 
+        public void UpdateExtras(List<ExtraBatchUpdateDto> extrasUpdate)
+        {
+            var allExtras = _extraRepo.GetExtras();
+            if (allExtras == null)
+                throw new KeyNotFoundException("Aucun extra trouvé.");
+
+            var extrasToUpdate = new List<Extra>();
+
+            foreach (var extraDto in extrasUpdate)
+            {
+                var extra = allExtras.FirstOrDefault(e => e.ExtraId == extraDto.ExtraId);
+                if (extra == null)
+                    throw new KeyNotFoundException($"L'extra avec l'ID {extraDto.ExtraId} n'existe pas.");
+
+                extra.ExtraName = extraDto.ExtraName;
+                extra.ExtraDescription = extraDto.ExtraDescription;
+                extrasToUpdate.Add(extra);
+            }
+
+            try
+            {
+                _extraRepo.UpdateExtras(extrasToUpdate);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour des extras.", ex);
+            }
+        }
+
         public void DeleteExtra(int extraId)
         {
             var extra = _extraRepo.GetExtraById(extraId);
