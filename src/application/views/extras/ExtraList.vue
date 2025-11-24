@@ -77,7 +77,8 @@ const loadExtras = async () => {
   loading.value = true;
   try {
     const data = await extraService.getAll();
-    extras.value = data.map((extra) => ({
+    const extrasArray = Array.isArray(data) ? data : [];
+    extras.value = extrasArray.map((extra) => ({
       ...extra,
       isEditing: false,
       isNew: false,
@@ -168,6 +169,11 @@ const saveModifications = async () => {
     (e) => e.isEditing && !e.isNew && e.extraId
   );
 
+  if (modifiedExtras.length === 0) {
+    showToastMessage("Aucune modification à enregistrer", "error");
+    return;
+  }
+
   const allValid = modifiedExtras.every((extra) => validateExtra(extra));
   if (!allValid) {
     showToastMessage("Veuillez corriger les erreurs", "error");
@@ -176,22 +182,20 @@ const saveModifications = async () => {
 
   saving.value = true;
   try {
-    const updates = modifiedExtras.map((e) => ({
-      id: e.extraId!,
-      data: {
-        extraName: e.extraName,
-        extraDescription: e.extraDescription,
-      },
+    const batchUpdates = modifiedExtras.map((e) => ({
+      extraId: e.extraId!,
+      extraName: e.extraName,
+      extraDescription: e.extraDescription,
     }));
 
-    await extraService.bulkUpdate(updates);
+    await extraService.updateExtrasBatch(batchUpdates);
 
     modifiedExtras.forEach((e) => {
       e.isEditing = false;
       e.errors = undefined;
     });
 
-    showToastMessage(`${updates.length} modification(s) enregistrée(s)`, "success");
+    showToastMessage(`${batchUpdates.length} extra(s) mis à jour avec succès`, "success");
   } catch (error) {
     showToastMessage(extractErrorMessage(error), "error");
     console.error(error);
