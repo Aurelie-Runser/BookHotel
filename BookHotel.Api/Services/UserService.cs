@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BookHotelApi.Services
 {
@@ -40,14 +41,22 @@ namespace BookHotelApi.Services
             return user;
         }
 
-        public void AddUser(UserCreateDto userAdd)
+        public User AddUser(UserCreateDto userAdd)
         {
-            var user = UserMapper.ToUserEntity(userAdd);
 
             try
             {
+                var userExistingWithSameEmail = GetUserByEmail(userAdd.UserEmail);
+
+                if (userExistingWithSameEmail != null)
+                    throw new InvalidOperationException("Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail.");
+
+                var user = UserMapper.ToUserEntity(userAdd);
+                
                 user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
                 _userRepo.AddUser(user);
+
+                return user;
             }
             catch (Exception ex)
             {

@@ -53,14 +53,7 @@ namespace BookHotelApi.Controllers
         [EnableRateLimiting("authLimiter")]
         public IActionResult AddUser([FromBody] UserCreateDto userAdd)
         {
-            var userExistingWithSameEmail = _userService.GetUserByEmail(userAdd.UserEmail);
-
-            if (userExistingWithSameEmail != null)
-                return Conflict( new { message = "Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail." });
-
-            _userService.AddUser(userAdd);
-
-            var user = _userService.GetUserByEmail(userAdd.UserEmail);
+           var user = _userService.AddUser(userAdd);
             
             var token = _jwtService.GenerateToken(user!);
 
