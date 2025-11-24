@@ -8,9 +8,7 @@ namespace BookHotelApi.DTOs
         public int BookingId { get; set; }
         public DateTime BookingStartDate { get; set; }
         public DateTime BookingEndDate { get; set; }
-        public int BookingUserId { get; set; }
         public string? BookingUserName { get; set; } = string.Empty;
-        public int BookingRoomId { get; set; }
         public string? BookingRoomName { get; set; } = string.Empty;
     }
 
@@ -30,18 +28,15 @@ namespace BookHotelApi.DTOs
 
         // public int[] ExtrasId { get; set; } = [];
 
-        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        public void Validate()
         {
             if (BookingStartDate >= BookingEndDate)
-                yield return new ValidationResult(
-                    "La date de début doit être avant la date de fin.",
-                    new[] { nameof(BookingStartDate), nameof(BookingEndDate) }
-                );
+                throw new ValidationException(
+                    "La date de début doit être avant la date de fin.");
 
             if (BookingStartDate < DateTime.UtcNow)
-                yield return new ValidationResult(
-                    "La date de début ne peut pas être dans le passé.",
-                    new[] { nameof(BookingStartDate) }
+                throw new ValidationException(
+                    "La date de début ne peut pas être dans le passé."
                 );
         }
     }
@@ -60,17 +55,17 @@ namespace BookHotelApi.DTOs
                 BookingId = booking.BookingId,
                 BookingStartDate = booking.BookingStartDate,
                 BookingEndDate = booking.BookingEndDate,
-                BookingUserId = booking.BookingUserId,
                 BookingUserName = booking.BookingUser != null 
                     ? (booking.BookingUser.UserFirstname ?? "") + " " + (booking.BookingUser.UserLastname ?? "")
                     : "Utilisateur inconnu",
-                BookingRoomId = booking.BookingRoomId,
                 BookingRoomName = booking.BookingRoom?.RoomName,
             };
         }
 
-        public static Booking ToBookingEntity(BookingCreateDto dto, int userId)
+        public static Booking ToBookingCreateDtoToEntity(BookingCreateDto dto, int userId)
         {
+            dto.Validate();
+
             return new Booking
             {
                 BookingStartDate = dto.BookingStartDate,
@@ -78,6 +73,15 @@ namespace BookHotelApi.DTOs
                 BookingUserId = userId,
                 BookingRoomId = dto.BookingRoomId
             };
+        }
+
+        public static void ToBookingUpdateDtoToEntity(Booking oldBooking, BookingUpdateDto newBooking)
+        {
+            newBooking.Validate();
+            
+            oldBooking.BookingStartDate = newBooking.BookingStartDate;
+            oldBooking.BookingEndDate = newBooking.BookingEndDate;
+            oldBooking.BookingRoomId = newBooking.BookingRoomId;
         }
     }
 }
