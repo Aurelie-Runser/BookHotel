@@ -24,7 +24,7 @@ namespace BookHotelApi.Controllers
 
         [Authorize]
         [HttpGet("profil")]
-        public ActionResult<UserDto> GetProfile()
+        public ActionResult<UserDto> GetProfil()
         {
             var userId = User.GetUserIdFromToken();
             

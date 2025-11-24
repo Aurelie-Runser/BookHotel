@@ -126,7 +126,7 @@ namespace BookHotelApi.Services
             {
                 if (users.Any(u => u.UserId == connectedUserId))
                 {
-                    throw new UnauthorizedAccessException("Vous ne pouvez pas modifier votre propre rôle.");
+                    throw new InvalidOperationException("Vous ne pouvez pas modifier votre propre rôle.");
                 }
 
                 foreach (var user in users)
@@ -149,11 +149,6 @@ namespace BookHotelApi.Services
             {
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification des rôles des utilisateurs. Aucun de vos changement n'a été pris en compte.", ex);
             }
-        }
-
-        public object? GetProfil()
-        {
-            throw new NotImplementedException();
         }
     }
 }
