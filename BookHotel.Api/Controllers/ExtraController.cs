@@ -54,6 +54,15 @@ namespace BookHotelApi.Controllers
         }
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
+        [HttpPut]
+        public IActionResult UpdateExtras([FromBody] List<ExtraBatchUpdateDto> extrasUpdate)
+        {
+            _extraService.UpdateExtras(extrasUpdate);
+
+            return NoContent();
+        }
+
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpDelete("{extra_id}")]
         public IActionResult DeleteExtra(int extra_id)
         {
