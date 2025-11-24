@@ -2,6 +2,8 @@ using System.Security.Cryptography;
 using BookHotelApi.Data;
 using BookHotelApi.Init;
 using BookHotelApi.Middlewares;
+using Microsoft.AspNetCore.Builder;
+using Prometheus;
 
 namespace RoomBookingApi
 {
@@ -12,6 +14,9 @@ namespace RoomBookingApi
 
             try
             {
+                // var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+                // Console.WriteLine(key);
+
                 var builder = WebApplication.CreateBuilder(args);
 
                 // --- Chargement des variables d'environnement ---
@@ -22,6 +27,10 @@ namespace RoomBookingApi
 
                 // --- Build app ---
                 var app = builder.Build();
+                
+                app.UseHttpMetrics(); 
+
+                app.UseExceptionMiddleware();
 
                 app.UseRateLimiter();
 
@@ -43,12 +52,29 @@ namespace RoomBookingApi
                 });
 
                 app.UseCors("AllowFrontend");
-                app.UseHttpsRedirection();
                 
+                app.UseHttpsRedirection();
+                app.UseRouting();
+
                 app.UseAuthentication();
                 app.UseAuthorization();
-
                 app.UseUserExistenceMiddleware(); 
+
+                app.Use(async (context, next) =>
+                {
+                    if (context.Request.Path.StartsWithSegments("/metrics"))
+                    {
+                        var authHeader = context.Request.Headers["Authorization"].ToString();
+                        if (authHeader != "Bearer " + Environment.GetEnvironmentVariable("PROMETHEUS_KEY"))
+                        {
+                            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                            await context.Response.WriteAsync("Unauthorized");
+                            return;
+                        }
+                    }
+                    await next();
+                });
+                app.MapMetrics();
 
                 app.MapControllers();
 
