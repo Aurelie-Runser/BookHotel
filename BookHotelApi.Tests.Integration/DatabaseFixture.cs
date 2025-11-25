@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 using BookHotelApi.Data;
+using BookHotelApi.Models;
 
 [CollectionDefinition("Database")]
 public class DatabaseCollection : ICollectionFixture<DatabaseFixture>
@@ -51,7 +52,7 @@ public class DatabaseFixture : IAsyncLifetime
 
         if (!await _bookHotelApiContext.Roles.AnyAsync())
         {
-            var roles = new[]
+            var roles = new List<Role>
             {
                 new Role { RoleName = "Utilisateur" },
                 new Role { RoleName = "Responsable" },
