@@ -38,16 +38,50 @@ public class BookingIntegrationTests : IClassFixture<DatabaseFixture>, IDisposab
     }
 
     [Fact]
-    public void TestGetBookings()
+    public async Task TestGetBookingsReturnsItemsWhenExist()
     {
         // Initialisation
+        var user = new User
+        {
+            UserLastname = "Lastname",
+            UserFirstname = "Firstname",
+            UserEmail = "user@example.com",
+            UserPassword = "password"
+        };
+        _context_api.Users.Add(user);
+
+        var room = new Room
+        {
+            RoomName = "Room Name 1",
+            RoomDescription = "Description",
+            RoomPrice = 7,
+            RoomCapacity = 3,
+            RoomStar = 5,
+            RoomIsOpen = true
+        };
+        _context_api.Rooms.Add(room);
+
+        await _context_api.SaveChangesAsync();
+
+        var booking = new Booking
+        {
+            BookingStartDate = DateTime.UtcNow.AddDays(1),
+            BookingEndDate = DateTime.UtcNow.AddDays(2),
+            BookingRoomId = room.RoomId,
+            BookingUserId = user.UserId
+        };
+        _context_api.Bookings.Add(booking);
+        await _context_api.SaveChangesAsync();
 
         // Action
         var bookings = _bookingService.GetBookings();
 
         // Tests
         Assert.NotNull(bookings);
+        Assert.NotEmpty(bookings);
+        Assert.Contains(bookings, b => b.BookingId == booking.BookingId);
     }
+
 
     [Fact]
     public async Task TestGetBookingsByUserId()
@@ -172,7 +206,7 @@ public class BookingIntegrationTests : IClassFixture<DatabaseFixture>, IDisposab
         var value_BookingEndDate = DateTime.UtcNow.AddDays(2);
         var value_BookingRoomId = room.RoomId;
         var value_BookingUserId = user.UserId;
-        
+
 
         // Action
         var booking1 = new BookingCreateDto
