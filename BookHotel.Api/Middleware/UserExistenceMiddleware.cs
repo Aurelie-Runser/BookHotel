@@ -38,7 +38,7 @@ namespace BookHotelApi.Middleware
             }
 
             // Vérification en BDD
-            var dbUser = userService.GetUserById(userId);
+            var dbUser = userService.GetUserRoleById(userId);
 
             if (dbUser == null)
             {

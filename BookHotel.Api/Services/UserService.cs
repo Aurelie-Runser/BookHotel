@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace BookHotelApi.Services
 {
@@ -16,7 +17,15 @@ namespace BookHotelApi.Services
             _roleRepo = roleRepo;
         }
 
-        public User? GetUserById(int UserId)
+        public UserDto? GetUserById(int UserId)
+        {
+            var user = _userRepo.GetUserById(UserId);
+            if (user == null) return null;
+
+            return UserMapper.ToUserDto(user);
+        }
+
+        public User? GetUserRoleById(int UserId)
         {
             var user = _userRepo.GetUserById(UserId);
             if (user == null) return null;
@@ -32,14 +41,22 @@ namespace BookHotelApi.Services
             return user;
         }
 
-        public void AddUser(UserCreateDto userAdd)
+        public User AddUser(UserCreateDto userAdd)
         {
-            var user = UserMapper.ToUserEntity(userAdd);
 
             try
             {
+                var userExistingWithSameEmail = GetUserByEmail(userAdd.UserEmail);
+
+                if (userExistingWithSameEmail != null)
+                    throw new InvalidOperationException("Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail.");
+
+                var user = UserMapper.ToUserEntity(userAdd);
+                
                 user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
                 _userRepo.AddUser(user);
+
+                return user;
             }
             catch (Exception ex)
             {
@@ -109,7 +126,7 @@ namespace BookHotelApi.Services
             {
                 if (users.Any(u => u.UserId == connectedUserId))
                 {
-                    throw new UnauthorizedAccessException("Vous ne pouvez pas modifier votre propre rôle.");
+                    throw new InvalidOperationException("Vous ne pouvez pas modifier votre propre rôle.");
                 }
 
                 foreach (var user in users)
@@ -133,6 +150,5 @@ namespace BookHotelApi.Services
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification des rôles des utilisateurs. Aucun de vos changement n'a été pris en compte.", ex);
             }
         }
-
     }
 }
