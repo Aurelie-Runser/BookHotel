@@ -35,9 +35,29 @@ Renseignez les valeurs demandées (sinon l'api ne démarrera pas).
 docker-compose up --build
 ```
 
-L'API sera accessible sur http://localhost:5000
+L'API sera accessible sur http://localhost:5005
 
-Documentation Swagger : http://localhost:5000/swagger
+Documentation Swagger : http://localhost:5005/swagger
+
+## Tests
+
+Pour lancer les tests :
+
+```bash
+dotnet test BookHotelApi.Tests.Integration/BookHotelApi.Tests.Integration.csproj
+```
+
+Avec plus de détails :
+```bash
+dotnet test BookHotelApi.Tests.Integration/BookHotelApi.Tests.Integration.csproj --logger "console;verbosity=normal"
+```
+
+Pour tester juste une partie :
+```bash
+dotnet test --filter "FullyQualifiedName~Room"
+dotnet test --filter "FullyQualifiedName~Extra"
+dotnet test --filter "FullyQualifiedName~Booking"
+```
 
 ## Public
 
