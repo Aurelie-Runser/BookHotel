@@ -61,41 +61,46 @@ public class RoomIntegrationTests : IClassFixture<DatabaseFixture>, IDisposable
         Assert.NotNull(rooms);
     }
 
-    // [Fact]
-    // public void TestReadOneRoom()
-    // {
-    //     // Initialisation
-    //     var room1 = new Room
-    //     {
-    //         Name = "ReadRoom 1",
-    //         Adress = "adresse",
-    //         Capacity = 10,
-    //         Area = 20,
-    //         Groupe = "Petite Réunion",
-    //     };
-    //     var room2 = new Room
-    //     {
-    //         Name = "ReadRoom 2",
-    //         Adress = "adresse 2",
-    //         Capacity = 15,
-    //         Area = 25,
-    //         Groupe = "Gala",
-    //     };
-    //     _context_api.Rooms.AddRange(room1, room2);
-    //     _context_api.SaveChanges();
-    //     var rooms = _context_api.Rooms.ToList();
+    [Fact]
+    public void TestReadOneRoom()
+    {
+        // Initialisation
+        var room1 = new Room
+        {
+            RoomName = "ReadRoom 1",
+            RoomDescription = "Description room 1",
+            RoomPicture = null,
+            RoomPrice = 100,
+            RoomCapacity = 2,
+            RoomStar = 4,
+            RoomIsOpen = true
+        };
+        var room2 = new Room
+        {
+            RoomName = "ReadRoom 2",
+            RoomDescription = "Description room 2",
+            RoomPicture = null,
+            RoomPrice = 150,
+            RoomCapacity = 4,
+            RoomStar = 5,
+            RoomIsOpen = true
+        };
+        _context_api.Rooms.AddRange(room1, room2);
+        _context_api.SaveChanges();
+        var rooms = _context_api.Rooms.ToList();
 
-    //     // Action
-    //     var room = _roomService.GetRoomById(rooms[0].Id);
+        // Action
+        var room = _roomService.GetRoomById(rooms[0].RoomId);
 
-    //     // Tests
-    //     Assert.NotNull(room);
-    //     Assert.Equal("ReadRoom 1", room.Name);
-    //     Assert.Equal("adresse", room.Adress);
-    //     Assert.Equal(10, room.Capacity);
-    //     Assert.Equal(20, room.Area);
-    //     Assert.Equal("Petite Réunion", room.Groupe);
-    // }
+        // Tests
+        Assert.NotNull(room);
+        Assert.Equal("ReadRoom 1", room.RoomName);
+        Assert.Equal("Description room 1", room.RoomDescription);
+        Assert.Equal(100, room.RoomPrice);
+        Assert.Equal(2, room.RoomCapacity);
+        Assert.Equal(4, room.RoomStar);
+        Assert.True(room.RoomIsOpen);
+    }
 
     [Fact]
     public async Task TestAddRoom()
@@ -132,72 +137,76 @@ public class RoomIntegrationTests : IClassFixture<DatabaseFixture>, IDisposable
         Assert.Equal(value_roomIsOpen, roomCreated.RoomIsOpen);
     }
 
-    // [Fact]
-    // public void TestUpdateRoom()
-    // {
-    //     // Initialisation
-    //     var room = new Room
-    //     {
-    //         Name = "UpdateRoom 1",
-    //         Adress = "adresse",
-    //         Capacity = 10,
-    //         Area = 20,
-    //         Groupe = "Petite Réunion",
-    //     };
+    [Fact]
+    public void TestUpdateRoom()
+    {
+        // Initialisation
+        var room = new Room
+        {
+            RoomName = "UpdateRoom 1",
+            RoomDescription = "Description initiale",
+            RoomPicture = null,
+            RoomPrice = 100,
+            RoomCapacity = 2,
+            RoomStar = 3,
+            RoomIsOpen = true
+        };
 
-    //     _context_api.Rooms.Add(room);
-    //     _context_api.SaveChanges();
-    //     var rooms = _context_api.Rooms.ToList();
+        _context_api.Rooms.Add(room);
+        _context_api.SaveChanges();
+        var rooms = _context_api.Rooms.ToList();
 
-    //     // Action
-    //     var roomUpdate = new Room
-    //     {
-    //         Id = rooms[0].Id,
-    //         Name = "UpdateRoom 2",
-    //         Adress = "adresse 2",
-    //         Capacity = 15,
-    //         Area = 20,
-    //         Groupe = "Moyenne Réunion",
-    //         IsAccessible = true,
-    //     };
+        // Action
+        var roomUpdate = new RoomUpdateDto
+        {
+            RoomName = "UpdateRoom 2",
+            RoomDescription = "Description modifiée",
+            RoomPicture = null,
+            RoomPrice = 150,
+            RoomCapacity = 4,
+            RoomStar = 5,
+            RoomIsOpen = false
+        };
 
-    //     _roomService.UpdateRoom(roomUpdate, null);
+        _roomService.UpdateRoom(rooms[0].RoomId, roomUpdate);
 
-    //     // Tests
-    //     var roomUpdated = _context_api.Rooms.FirstOrDefault(r => r.Id == rooms[0].Id);
-    //     Assert.NotNull(roomUpdated);
-    //     Assert.Equal(rooms[0].Id, roomUpdated.Id);
-    //     Assert.Equal("UpdateRoom 2", roomUpdated.Name);
-    //     Assert.Equal("adresse 2", roomUpdated.Adress);
-    //     Assert.Equal("Moyenne Réunion", roomUpdated.Groupe);
-    //     Assert.Equal(15, roomUpdated.Capacity);
-    //     Assert.Equal(20, roomUpdated.Area);
-    //     Assert.True(roomUpdated.IsAccessible);
-    // }
+        // Tests
+        var roomUpdated = _context_api.Rooms.FirstOrDefault(r => r.RoomId == rooms[0].RoomId);
+        Assert.NotNull(roomUpdated);
+        Assert.Equal(rooms[0].RoomId, roomUpdated.RoomId);
+        Assert.Equal("UpdateRoom 2", roomUpdated.RoomName);
+        Assert.Equal("Description modifiée", roomUpdated.RoomDescription);
+        Assert.Equal(150, roomUpdated.RoomPrice);
+        Assert.Equal(4, roomUpdated.RoomCapacity);
+        Assert.Equal(5, roomUpdated.RoomStar);
+        Assert.False(roomUpdated.RoomIsOpen);
+    }
 
-    // [Fact]
-    // public async Task TestDeleteRoom()
-    // {
-    //     // Initialisation
-    //     var room = new Room
-    //     {
-    //         Name = "DeleteRoom",
-    //         Adress = "adresse",
-    //         Capacity = 10,
-    //         Area = 20,
-    //         Groupe = "Petite Réunion",
-    //     };
+    [Fact]
+    public async Task TestDeleteRoom()
+    {
+        // Initialisation
+        var room = new Room
+        {
+            RoomName = "DeleteRoom",
+            RoomDescription = "Room à supprimer",
+            RoomPicture = null,
+            RoomPrice = 100,
+            RoomCapacity = 2,
+            RoomStar = 3,
+            RoomIsOpen = true
+        };
 
-    //     _context_api.Rooms.Add(room);
-    //     await _context_api.SaveChangesAsync();
-    //     var rooms = _context_api.Rooms.ToList();
+        _context_api.Rooms.Add(room);
+        await _context_api.SaveChangesAsync();
+        var rooms = _context_api.Rooms.ToList();
 
-    //     // Action
-    //     _roomService.DeleteRoom(rooms[0].Id);
-    //     var roomsEmpty = await _context_api.Rooms.ToListAsync();
+        // Action
+        _roomService.DeleteRoom(rooms[0].RoomId);
+        var roomsEmpty = await _context_api.Rooms.ToListAsync();
 
-    //     // Tests
-    //     Assert.Empty(roomsEmpty);
-    // }
+        // Tests
+        Assert.Empty(roomsEmpty);
+    }
 
 }

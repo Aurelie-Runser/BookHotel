@@ -1,7 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 using BookHotelApi.Data;
-using BookHotelApi.Models;
+
+[CollectionDefinition("Database")]
+public class DatabaseCollection : ICollectionFixture<DatabaseFixture>
+{
+    // Cette classe n'a pas de code, elle est juste un marqueur pour la collection
+}
 
 public class DatabaseFixture : IAsyncLifetime
 {
