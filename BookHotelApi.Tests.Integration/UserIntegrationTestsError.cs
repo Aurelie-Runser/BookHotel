@@ -89,7 +89,7 @@ public class UserIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
 
         // Action + Tests
         var ex = Assert.Throws<KeyNotFoundException>(() => _userService.DeleteUser(999));
-        Assert.Equal("Votre compte n'a pas été trouvé. Rien n'a été supprimé.", ex.Message);
+        Assert.Equal("Votre compte est introuvable.", ex.Message);
     }
 
     // ------------------------------------------------------------
@@ -118,6 +118,6 @@ public class UserIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
 
         // Action + Tests
         var ex = Assert.Throws<KeyNotFoundException>(() => _userService.DeleteUser(user.UserId));
-        Assert.Equal("Votre compte n'a pas été trouvé. Rien n'a été supprimé.", ex.Message);
+        Assert.Equal("Votre compte est introuvable.", ex.Message);
     }
 }

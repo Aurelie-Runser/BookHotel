@@ -28,7 +28,7 @@ namespace BookHotelApi.Services
             try
             {
                 if (_extraRepo.IsSameNameExists(extraAdd.ExtraName))
-                    throw new ValidationException("un extra avec le même nom existe déjà.");
+                    throw new ValidationException("Un extra avec ce nom existe déjà.");
 
                 _extraRepo.AddExtra(extraAdd);
             }
@@ -48,7 +48,7 @@ namespace BookHotelApi.Services
                     throw new KeyNotFoundException("L'extra n'existe pas.");
 
                 if (_extraRepo.IsSameNameExists(extraUpdate.ExtraName, extraId))
-                    throw new ValidationException("un extra avec le même nom existe déjà.");
+                    throw new ValidationException("Un extra avec ce nom existe déjà.");
 
                 ExtraMapper.UpdateExtraEntity(extra, extraUpdate);
                 _extraRepo.UpdateExtra(extra);

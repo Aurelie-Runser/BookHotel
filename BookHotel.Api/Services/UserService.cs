@@ -48,7 +48,7 @@ namespace BookHotelApi.Services
                 var userExistingWithSameEmail = GetUserByEmail(userAdd.UserEmail);
 
                 if (userExistingWithSameEmail != null)
-                    throw new InvalidOperationException("Un utilisateur avec le même email existe déjà. Connectez-vous ou essayez avec une autre adresse mail.");
+                    throw new InvalidOperationException("Un compte avec cet email existe déjà. Connectez-vous ou utilisez une autre adresse.");
 
                 var user = UserMapper.ToUserEntity(userAdd);
                 
@@ -76,7 +76,7 @@ namespace BookHotelApi.Services
                 var user = _userRepo.GetUserById(userId);
 
                 if (user == null)
-                    throw new KeyNotFoundException("Votre compte n'a pas été trouvé. Rien n'a été modifié.");
+                    throw new KeyNotFoundException("Votre compte est introuvable.");
 
                 user.UserFirstname = userUpdate.UserFirstname;
                 user.UserLastname = userUpdate.UserLastname;
@@ -100,7 +100,7 @@ namespace BookHotelApi.Services
             var user = _userRepo.GetUserById(userId);
 
             if (user == null)
-                throw new KeyNotFoundException("Votre compte n'a pas été trouvé. Rien n'a été supprimé.");
+                throw new KeyNotFoundException("Votre compte est introuvable.");
 
             try
             {
@@ -131,7 +131,7 @@ namespace BookHotelApi.Services
             {
                 if (users.Any(u => u.UserId == connectedUserId))
                 {
-                    throw new InvalidOperationException("Vous ne pouvez pas modifier votre propre rôle.");
+                    throw new InvalidOperationException("Impossible de modifier son propre rôle.");
                 }
 
                 foreach (var user in users)
@@ -139,7 +139,7 @@ namespace BookHotelApi.Services
                     var oldUser = _userRepo.GetUserById(user.UserId);
 
                     if (oldUser == null)
-                        throw new KeyNotFoundException($"Aucun utilisateur avec l'ID {user.UserId} n'a été trouvé.");
+                        throw new KeyNotFoundException($"Aucun utilisateur trouvé avec l'ID {user.UserId}.");
 
                     if (!object.Equals(oldUser.Role!.RoleName, user.UserRoleName))
                     {
@@ -152,7 +152,7 @@ namespace BookHotelApi.Services
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("Une erreur a été rencontrée lors de la modification des rôles des utilisateurs. Aucun de vos changement n'a été pris en compte.", ex);
+                throw new InvalidOperationException("Erreur lors de la modification des rôles. Aucun changement appliqué.", ex);
             }
         }
     }

@@ -18,7 +18,7 @@ namespace BookHotelApi.DTOs
     {
         [Required(ErrorMessage = "L'email est requis.")]
         [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
-        [StringLength(254, MinimumLength = 6, ErrorMessage = "Votre email ne peux que contenir entre 6 et 256 caractères.")]
+        [StringLength(254, MinimumLength = 6, ErrorMessage = "L'email doit contenir entre 6 et 254 caractères.")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Le mot de passe est requis.")]
@@ -38,12 +38,12 @@ namespace BookHotelApi.DTOs
         [Required(ErrorMessage = "Le prénom est requis.")]
         [StringLength(20, MinimumLength = 2, ErrorMessage = "Le prénom doit contenir entre 2 et 20 caractères.")]
         [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$", 
-            ErrorMessage = "Le prénom de famille ne peut contenir que des lettres, des espaces, des tirets et des apostrophes.")]
+            ErrorMessage = "Le prénom ne peut contenir que des lettres, des espaces, des tirets et des apostrophes.")]
         public string UserFirstname { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "L'email est requis.")]
         [EmailAddress(ErrorMessage = "L'email n'est pas au bon format.")]
-        [StringLength(254, MinimumLength = 6, ErrorMessage = "Votre email doit contenir entre 6 et 256 caractères.")]
+        [StringLength(254, MinimumLength = 6, ErrorMessage = "L'email doit contenir entre 6 et 254 caractères.")]
         public string UserEmail { get; set; } = string.Empty;
     }
 
