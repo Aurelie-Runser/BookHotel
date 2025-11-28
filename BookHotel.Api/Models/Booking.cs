@@ -13,11 +13,11 @@ namespace BookHotelApi.Models
 
         [Required]
         [Column("BookingStartDate")]
-        public DateTime BookingStartDate { get; set; }
+        public DateOnly BookingStartDate { get; set; }
 
         [Required]
         [Column("BookingEndDate")]
-        public DateTime BookingEndDate { get; set; }
+        public DateOnly BookingEndDate { get; set; }
 
         [Required]
         [Column("BookingUserId")]

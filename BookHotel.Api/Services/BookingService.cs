@@ -91,7 +91,7 @@ namespace BookHotelApi.Services
                 if(oldBooking.BookingUserId != userId)
                     throw new UnauthorizedAccessException("Vous pouvez modifier seulement les réservations que vous avez faites.");
 
-                if (oldBooking.BookingStartDate <= DateTime.UtcNow)
+                if (oldBooking.BookingStartDate <= DateOnly.FromDateTime(DateTime.UtcNow))
                     throw new InvalidOperationException("Vous ne pouvez pas modifier une réservation qui a déjà commencé.");
 
                 var room = _roomRepo.GetAvailableRoomById(bookingUpdate.BookingRoomId);
@@ -122,7 +122,7 @@ namespace BookHotelApi.Services
                 if (userId != booking.BookingUserId)
                     throw new UnauthorizedAccessException("Vous pouvez supprimer seulement les réservations que vous avez faites.");
                 
-                if (booking.BookingEndDate <= DateTime.UtcNow)
+                if (booking.BookingEndDate <= DateOnly.FromDateTime(DateTime.UtcNow))
                     throw new InvalidOperationException("Vous ne pouvez pas supprimer une réservation qui est déjà terminée.");
                 
                 _bookingRepo.DeleteBooking(booking);

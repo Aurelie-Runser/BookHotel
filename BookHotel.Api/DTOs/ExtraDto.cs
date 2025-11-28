@@ -10,6 +10,7 @@ namespace BookHotelApi.DTOs
         public int ExtraId { get; set; }
         public string ExtraName { get; set; } = string.Empty;
         public string ExtraDescription { get; set; } = string.Empty;
+        public double ExtraPrice { get; set; } = 0.01;
     }
 
     public class ExtraReceiveDto
@@ -26,6 +27,10 @@ namespace BookHotelApi.DTOs
         [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
         [RegularExpression("^[^<>]+$", ErrorMessage = "Les caractères < et > ne sont pas autorisés.")]
         public string ExtraDescription { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le prix est requis.")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Le prix doit être positif")]
+        public double ExtraPrice { get; set; } = 0.01;
     }
 
     public class ExtraBatchUpdateDto : ExtraReceiveDto
@@ -42,7 +47,8 @@ namespace BookHotelApi.DTOs
             {
                 ExtraId = extra.ExtraId,
                 ExtraName = extra.ExtraName,
-                ExtraDescription = extra.ExtraDescription
+                ExtraDescription = extra.ExtraDescription,
+                ExtraPrice = extra.ExtraPrice
             };
         }
 
@@ -51,7 +57,8 @@ namespace BookHotelApi.DTOs
             return new Extra
             {
                 ExtraName = dto.ExtraName,
-                ExtraDescription = dto.ExtraDescription
+                ExtraDescription = dto.ExtraDescription,
+                ExtraPrice = dto.ExtraPrice
             };
         }
 
@@ -59,6 +66,7 @@ namespace BookHotelApi.DTOs
         {
             extra.ExtraName = dto.ExtraName;
             extra.ExtraDescription = dto.ExtraDescription;
+            extra.ExtraPrice = dto.ExtraPrice;
         }
     }
 }

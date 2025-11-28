@@ -6,8 +6,8 @@ namespace BookHotelApi.DTOs
         public class BookingDto
     {
         public int BookingId { get; set; }
-        public DateTime BookingStartDate { get; set; }
-        public DateTime BookingEndDate { get; set; }
+        public DateOnly BookingStartDate { get; set; }
+        public DateOnly BookingEndDate { get; set; }
         public string? BookingUserName { get; set; } = string.Empty;
         public string? BookingRoomName { get; set; } = string.Empty;
         public List<ExtraDto>? BookingExtras { get; set; }
@@ -16,8 +16,8 @@ namespace BookHotelApi.DTOs
     public class BookingDtoForList
     {
         public int BookingId { get; set; }
-        public DateTime BookingStartDate { get; set; }
-        public DateTime BookingEndDate { get; set; }
+        public DateOnly BookingStartDate { get; set; }
+        public DateOnly BookingEndDate { get; set; }
         public string? BookingUserName { get; set; } = string.Empty;
         public string? BookingRoomName { get; set; } = string.Empty;
         public int BookingExtrasNbr { get; set; } = 0;
@@ -26,12 +26,10 @@ namespace BookHotelApi.DTOs
     public class BookingCreateDto
     {
         [Required(ErrorMessage = "Une date et heure de début est obligatoire.")]
-        [DataType(DataType.DateTime)]
-        public required DateTime BookingStartDate { get; set; }
+        public required DateOnly BookingStartDate { get; set; }
 
         [Required(ErrorMessage = "Une date et heure de fin est obligatoire.")]
-        [DataType(DataType.DateTime)]
-        public required DateTime BookingEndDate { get; set; }
+        public required DateOnly BookingEndDate { get; set; }
 
         [Required(ErrorMessage = "Une salle doit être réservée.")]
         [Range(1, int.MaxValue, ErrorMessage = "Salle invalide.")]
@@ -45,7 +43,7 @@ namespace BookHotelApi.DTOs
                 throw new ValidationException(
                     "La date de début doit être avant la date de fin.");
 
-            if (BookingStartDate < DateTime.UtcNow)
+            if (BookingStartDate < DateOnly.FromDateTime(DateTime.UtcNow))
                 throw new ValidationException(
                     "La date de début ne peut pas être dans le passé."
                 );

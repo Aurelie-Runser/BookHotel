@@ -83,7 +83,7 @@ namespace BookHotelApi.Repository
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de la réservation.", ex);
             }
         }
-        public bool IsRoomBooked(int roomId, DateTime startDate, DateTime endDate, int? bookingId = null)
+        public bool IsRoomBooked(int roomId, DateOnly startDate, DateOnly endDate, int? bookingId = null)
         {
             return _context.Bookings.Any(b =>
                 b.BookingRoomId == roomId &&
