@@ -21,9 +21,13 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
 
         _context_api = new BookHotelApiContext(options);
 
-        _bookingService = new BookingService(new BookingRepo(_context_api), new RoomRepo(_context_api));
+        _bookingService = new BookingService(_context_api, new BookingRepo(_context_api), new RoomRepo(_context_api), new AssociateService(new AssociateRepo(_context_api), new ExtraRepo(_context_api)));
         _roomService = new RoomService(new RoomRepo(_context_api));
     }
+
+    // Helper : date lisible
+    private static DateOnly D(int daysFromNow)
+        => DateOnly.FromDateTime(DateTime.UtcNow.Date.AddDays(daysFromNow));
 
     // -------------------------------------------------------------------------
     // HELPERS (évite toute duplication)
@@ -58,14 +62,14 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
         return room;
     }
 
-    private Booking CreateBooking(int userId, int roomId, DateTime? start = null, DateTime? end = null)
+    private Booking CreateBooking(int userId, int roomId, DateOnly? start = null, DateOnly? end = null)
     {
         var booking = new Booking
         {
             BookingUserId = userId,
             BookingRoomId = roomId,
-            BookingStartDate = start ?? DateTime.UtcNow.AddDays(1),
-            BookingEndDate = end ?? DateTime.UtcNow.AddDays(2)
+            BookingStartDate = start ?? D(2),
+            BookingEndDate = end ?? D(3)
         };
         _context_api.Bookings.Add(booking);
         _context_api.SaveChanges();
@@ -119,8 +123,8 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
             new BookingCreateDto
             {
                 BookingRoomId = 999,
-                BookingStartDate = DateTime.UtcNow.AddDays(2),
-                BookingEndDate = DateTime.UtcNow.AddDays(3)
+                BookingStartDate = D(2),
+                BookingEndDate = D(3)
             },
             "Cette chambre n'existe pas ou est fermée."
         },
@@ -129,8 +133,8 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
         {
             new BookingCreateDto
             {
-                BookingStartDate = DateTime.UtcNow.AddDays(2),
-                BookingEndDate = DateTime.UtcNow.AddDays(3)
+                BookingStartDate = D(2),
+                BookingEndDate = D(3)
             },
             "Cette chambre n'existe pas ou est fermée."
         },
@@ -164,8 +168,8 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
         var dto = new BookingCreateDto
         {
             BookingRoomId = room.RoomId,
-            BookingStartDate = DateTime.UtcNow.AddDays(1),
-            BookingEndDate = DateTime.UtcNow.AddDays(2)
+                BookingStartDate = D(2),
+                BookingEndDate = D(4)
         };
 
         var ex = Assert.Throws<InvalidOperationException>(() =>
@@ -184,8 +188,7 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
     {
         new object[] { "NOT_EXIST", "Cette réservation n'existe pas." },
         new object[] { "NOT_OWNER", "Vous ne pouvez modifier que vos propres réservations." },
-        new object[] { "ALREADY_STARTED", "Impossible de modifier une réservation déjà commencée." },
-        new object[] { "ROOM_NOT_EXIST", "Cette chambre n'existe pas ou est fermée." },
+        new object[] { "ALREADY_STARTED", "Vous ne pouvez plus éditer cette réservation. Une réservation est éditable jusqu'à J-2." }
     };
 
     [Theory]
@@ -204,18 +207,12 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
         var dto = new BookingUpdateDto
         {
             BookingId = booking?.BookingId ?? 999,
-            BookingRoomId = room.RoomId,
-            BookingStartDate = DateTime.UtcNow.AddDays(5),
-            BookingEndDate = DateTime.UtcNow.AddDays(6)
         };
 
         int caller = scenario == "NOT_OWNER" ? user2.UserId : user1.UserId;
 
         if (scenario == "ALREADY_STARTED")
-            booking.BookingStartDate = DateTime.UtcNow.AddDays(-1);
-
-        if (scenario == "ROOM_NOT_EXIST")
-            dto.BookingRoomId = 999;
+            booking.BookingStartDate = D(-1);
 
         _context_api.SaveChanges();
 
@@ -234,7 +231,7 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
     {
         new object[] { "NOT_EXIST", "La réservation n'existe pas." },
         new object[] { "NOT_OWNER", "Vous ne pouvez supprimer que vos propres réservations." },
-        new object[] { "ENDED", "Impossible de supprimer une réservation terminée." },
+        new object[] { "ALREADY_STARTED", "Vous ne pouvez plus éditer cette réservation. Une réservation est éditable jusqu'à J-2." },
     };
 
     [Theory]
@@ -251,8 +248,8 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
 
         int caller = scenario == "NOT_OWNER" ? user2.UserId : user1.UserId;
 
-        if (scenario == "ENDED")
-            booking.BookingEndDate = DateTime.UtcNow.AddDays(-1);
+        if (scenario == "ALREADY_STARTED")
+            booking.BookingStartDate = D(1);
 
         _context_api.SaveChanges();
 

@@ -43,9 +43,9 @@ namespace BookHotelApi.DTOs
                 throw new ValidationException(
                     "La date de début doit être avant la date de fin.");
 
-            if (BookingStartDate < DateOnly.FromDateTime(DateTime.UtcNow))
+            if (BookingStartDate < DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)))
                 throw new ValidationException(
-                    "La date de début ne peut pas être dans le passé."
+                    "La date de début ne peut être que dans 2 jours."
                 );
         }
     }

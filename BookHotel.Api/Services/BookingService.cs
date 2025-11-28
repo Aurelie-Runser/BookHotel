@@ -95,7 +95,7 @@ namespace BookHotelApi.Services
                         throw new UnauthorizedAccessException("Vous ne pouvez modifier que vos propres réservations.");
 
                     if (oldBooking.BookingStartDate <= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)))
-                        throw new InvalidOperationException("Vous ne pouvez plus annuler cette réservation. Une réservation est annulable jusqu'à J-2.");
+                        throw new InvalidOperationException("Vous ne pouvez plus éditer cette réservation. Une réservation est éditable jusqu'à J-2.");
                                         
                     _associateService.UpdateAssociates(bookingUpdate.ExtrasId, bookingUpdate.BookingId);
 
@@ -122,8 +122,8 @@ namespace BookHotelApi.Services
                 if (userId != booking.BookingUserId)
                     throw new UnauthorizedAccessException("Vous ne pouvez supprimer que vos propres réservations.");
                 
-                if (booking.BookingEndDate <= DateOnly.FromDateTime(DateTime.UtcNow))
-                    throw new InvalidOperationException("Impossible de supprimer une réservation terminée.");
+                    if (booking.BookingStartDate <= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)))
+                        throw new InvalidOperationException("Vous ne pouvez plus éditer cette réservation. Une réservation est éditable jusqu'à J-2.");
                 
                 _bookingRepo.DeleteBooking(booking);
             }
