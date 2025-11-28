@@ -33,7 +33,7 @@ namespace BookHotel.Api.Migrations
                     b.Property<int>("AssociateBookingId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("AssociateExtraId")
+                    b.Property<int?>("AssociateExtraId")
                         .HasColumnType("integer");
 
                     b.HasKey("AssociateId");
@@ -221,8 +221,7 @@ namespace BookHotel.Api.Migrations
                     b.HasOne("BookHotelApi.Models.Extra", "Extra")
                         .WithMany("Associates")
                         .HasForeignKey("AssociateExtraId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Booking");
 

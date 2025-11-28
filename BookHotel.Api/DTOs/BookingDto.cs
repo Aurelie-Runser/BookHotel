@@ -66,37 +66,38 @@ namespace BookHotelApi.DTOs
                 .Select(booking => new BookingDtoForList
                 {
                     BookingId = booking.BookingId,
-                BookingStartDate = booking.BookingStartDate,
-                BookingEndDate = booking.BookingEndDate,
-                BookingUserName = booking.BookingUser != null 
-                    ? (booking.BookingUser.UserFirstname ?? "") + " " + (booking.BookingUser.UserLastname ?? "")
-                    : "Utilisateur inconnu",
-                BookingRoomName = booking.BookingRoom?.RoomName,
-                BookingExtrasNbr = booking.Associates.Count()
+                    BookingStartDate = booking.BookingStartDate,
+                    BookingEndDate = booking.BookingEndDate,
+                    BookingUserName = booking.BookingUser != null 
+                        ? (booking.BookingUser.UserFirstname ?? "") + " " + (booking.BookingUser.UserLastname ?? "")
+                        : "Utilisateur inconnu",
+                    BookingRoomName = booking.BookingRoom?.RoomName,
+                    BookingExtrasNbr = booking.Associates.Count()
                 })
                 .ToList();
         }
         public static BookingDto ToBookingDto(Booking booking)
         {
+            var extras = booking.Associates
+                .Select(a => new ExtraDto
+                {
+                    ExtraId = a.Extra != null ? a.Extra.ExtraId : null,
+                    ExtraName = a.Extra?.ExtraName ?? "Extra Supprimé",
+                    ExtraDescription = a.Extra?.ExtraDescription ?? "Cet extra a été supprimé depuis votre réservation.",
+                    ExtraPrice = a.Extra?.ExtraPrice ?? 0
+                })
+                .ToList();
+
             return new BookingDto
             {
                 BookingId = booking.BookingId,
                 BookingStartDate = booking.BookingStartDate,
                 BookingEndDate = booking.BookingEndDate,
                 BookingUserName = booking.BookingUser != null 
-                    ? (booking.BookingUser.UserFirstname ?? "") + " " + (booking.BookingUser.UserLastname ?? "")
+                    ? $"{booking.BookingUser.UserFirstname} {booking.BookingUser.UserLastname}"
                     : "Utilisateur inconnu",
                 BookingRoomName = booking.BookingRoom?.RoomName,
-                BookingExtras = booking.Associates.Any()
-                    ? booking.Associates
-                        .Select(a => new ExtraDto
-                        {
-                            ExtraId = a.Extra!.ExtraId,
-                            ExtraName = a.Extra.ExtraName,
-                            ExtraDescription = a.Extra.ExtraDescription
-                        })
-                        .ToList()
-                    : null
+                BookingExtras = extras.Count > 0 ? extras : null
             };
         }
 

@@ -7,10 +7,10 @@ namespace BookHotelApi.DTOs
 {
     public class ExtraDto
     {
-        public int ExtraId { get; set; }
-        public string ExtraName { get; set; } = string.Empty;
-        public string ExtraDescription { get; set; } = string.Empty;
-        public double ExtraPrice { get; set; } = 0.01;
+        public int? ExtraId { get; set; }
+        public string? ExtraName { get; set; } = string.Empty;
+        public string? ExtraDescription { get; set; } = string.Empty;
+        public double? ExtraPrice { get; set; } = 0.01;
     }
 
     public class ExtraReceiveDto

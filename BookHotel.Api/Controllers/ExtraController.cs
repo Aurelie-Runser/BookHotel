@@ -50,7 +50,7 @@ namespace BookHotelApi.Controllers
         {
             _extraService.UpdateExtra(extra_id, extraUpdate);
 
-            return NoContent();
+            return Created();
         }
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
