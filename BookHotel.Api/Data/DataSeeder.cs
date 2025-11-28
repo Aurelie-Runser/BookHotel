@@ -1,5 +1,6 @@
 using BookHotelApi.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotelApi.Data
 {
@@ -31,9 +32,18 @@ namespace BookHotelApi.Data
 
         public static void SeedAdminUser(BookHotelApiContext context)
         {
-            var adminEmail = "admin@bookhotel.com";
 
-            if (!context.Users.Any(u => u.UserEmail == adminEmail))
+            var admin_lastname = Environment.GetEnvironmentVariable("DEFAULT_USER_LASTNAME");
+            var admin_firstname = Environment.GetEnvironmentVariable("DEFAULT_USER_FIRSTNAME");
+            var admin_email = Environment.GetEnvironmentVariable("DEFAULT_USER_EMAIL");
+            var admin_password = Environment.GetEnvironmentVariable("DEFAULT_USER_PASSWORD");
+            
+            if (!context.Users.Any(u => u.UserEmail == admin_email) &&
+                !admin_lastname.IsNullOrEmpty() &&
+                !admin_firstname.IsNullOrEmpty() &&
+                !admin_email.IsNullOrEmpty() &&
+                !admin_password.IsNullOrEmpty()
+            )
             {
                 var adminRole = context.Roles.FirstOrDefault(r => r.RoleName == "Administrateur");
                 if (adminRole == null)
@@ -44,18 +54,17 @@ namespace BookHotelApi.Data
 
                 var adminUser = new User
                 {
-                    UserLastname = "Admin",
-                    UserFirstname = "Super",
-                    UserEmail = adminEmail,
-                    UserPassword = BCrypt.Net.BCrypt.HashPassword("Admin123!"),
+                    UserLastname = admin_lastname!,
+                    UserFirstname = admin_firstname!,
+                    UserEmail = admin_email!,
+                    UserPassword = BCrypt.Net.BCrypt.HashPassword(admin_password),
                     UserRoleId = adminRole.RoleId
                 };
 
                 context.Users.Add(adminUser);
                 context.SaveChanges();
 
-                Console.WriteLine($"Compte administrateur créé : {adminEmail}");
-                Console.WriteLine("Mot de passe par défaut : Admin123!");
+                Console.WriteLine($"Compte administrateur créé !");
             }
             else
             {

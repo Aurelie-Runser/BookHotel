@@ -53,11 +53,6 @@ namespace BookHotelApi.Services
                 var user = UserMapper.ToUserEntity(userAdd);
                 
                 user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
-
-                if( _userRepo.GetUsers().IsNullOrEmpty() )
-                {
-                    user.UserRoleId = 3;
-                }
                 
                 _userRepo.AddUser(user);
 
