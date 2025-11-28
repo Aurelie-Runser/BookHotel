@@ -22,8 +22,8 @@ namespace BookHotelApi.DTOs
         [DataType(DataType.DateTime)]
         public required DateTime BookingEndDate { get; set; }
 
-        [Required(ErrorMessage = "Une salle doit être réservée.")]
-        [Range(1, int.MaxValue, ErrorMessage = "Salle invalide.")]
+        [Required(ErrorMessage = "Une chambre doit être sélectionnée.")]
+        [Range(1, int.MaxValue, ErrorMessage = "Chambre invalide.")]
         public int BookingRoomId { get; set; }
 
         // public int[] ExtrasId { get; set; } = [];

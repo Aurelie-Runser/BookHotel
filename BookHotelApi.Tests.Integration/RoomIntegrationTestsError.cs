@@ -79,7 +79,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
         // Tests
         Assert.Equal("Une erreur a été rencontrée lors de la création de la chambre.", exception.Message);
         Assert.NotNull(exception.InnerException);
-        Assert.Contains("Une chambre avec le même nom existe déjà.", exception.InnerException.Message);
+        Assert.Contains("Une chambre avec ce nom existe déjà.", exception.InnerException.Message);
 
         var rooms = _context_api.Rooms.ToList();
         Assert.Single(rooms); // Une seule chambre doit exister
@@ -99,7 +99,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 3,
                 RoomIsOpen = true
             },
-            "Le nom doit contenir entre 3 et 20 caractères."
+            "Le nom doit contenir entre 3 et 50 caractères."
         },
         new object[]
         {
@@ -112,7 +112,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 3,
                 RoomIsOpen = true
             },
-            "Le nom doit contenir entre 3 et 20 caractères."
+            "Le nom doit contenir entre 3 et 50 caractères."
         },
         new object[]
         {
@@ -164,7 +164,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 3,
                 RoomIsOpen = true
             },
-            "Le prix doit être positif"
+            "Le prix doit être supérieur à 0."
         },
         new object[]
         {
@@ -177,7 +177,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 3,
                 RoomIsOpen = true
             },
-            "Le prix doit être positif"
+            "Le prix doit être supérieur à 0."
         },
         new object[]
         {
@@ -216,7 +216,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 0, // étoiles invalides (min 1)
                 RoomIsOpen = true
             },
-            "Une chambre ne peut avoir une note qu'entre 1 et 5 compris."
+            "Le nombre d'étoiles doit être entre 1 et 5."
         },
         new object[]
         {
@@ -229,7 +229,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 6, // étoiles invalides (max 5)
                 RoomIsOpen = true
             },
-            "Une chambre ne peut avoir une note qu'entre 1 et 5 compris."
+            "Le nombre d'étoiles doit être entre 1 et 5."
         },
     };
 
@@ -301,7 +301,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 3,
                 RoomIsOpen = true
             },
-            "Le nom doit contenir entre 3 et 20 caractères."
+            "Le nom doit contenir entre 3 et 50 caractères."
         },
         new object[]
         {
@@ -353,7 +353,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 3,
                 RoomIsOpen = true
             },
-            "Le prix doit être positif"
+            "Le prix doit être supérieur à 0."
         },
         new object[]
         {
@@ -366,7 +366,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 3,
                 RoomIsOpen = true
             },
-            "Le prix doit être positif"
+            "Le prix doit être supérieur à 0."
         },
         new object[]
         {
@@ -405,7 +405,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 0, // étoiles invalides (min 1)
                 RoomIsOpen = true
             },
-            "Une chambre ne peut avoir une note qu'entre 1 et 5 compris."
+            "Le nombre d'étoiles doit être entre 1 et 5."
         },
         new object[]
         {
@@ -418,7 +418,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomStar = 6, // étoiles invalides (max 5)
                 RoomIsOpen = true
             },
-            "Une chambre ne peut avoir une note qu'entre 1 et 5 compris."
+            "Le nombre d'étoiles doit être entre 1 et 5."
         },
     };
 

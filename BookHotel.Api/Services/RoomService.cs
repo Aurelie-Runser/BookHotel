@@ -60,7 +60,7 @@ namespace BookHotelApi.Services
             try
             {
                 if (_roomRepo.IsSameNameExists(roomAdd.RoomName))
-                    throw new ValidationException("Une chambre avec le même nom existe déjà.");
+                    throw new ValidationException("Une chambre avec ce nom existe déjà.");
 
                 var room = RoomMapper.ToRoomEntity(roomAdd);
 
@@ -81,7 +81,7 @@ namespace BookHotelApi.Services
                     throw new KeyNotFoundException("La chambre n'existe pas.");
 
                 if (_roomRepo.IsSameNameExists(roomUpdate.RoomName, roomId))
-                    throw new ValidationException("Une chambre avec le même nom existe déjà.");
+                    throw new ValidationException("Une chambre avec ce nom existe déjà.");
 
                 RoomMapper.UpdateRoomEntity(room, roomUpdate);
                 _roomRepo.UpdateRoom(room);

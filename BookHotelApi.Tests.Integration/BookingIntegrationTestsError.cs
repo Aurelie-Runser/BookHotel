@@ -122,7 +122,7 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
                 BookingStartDate = DateTime.UtcNow.AddDays(2),
                 BookingEndDate = DateTime.UtcNow.AddDays(3)
             },
-            "La chambre que vous voulez réserver n'existe pas ou est fermée."
+            "Cette chambre n'existe pas ou est fermée."
         },
 
         new object[]
@@ -132,7 +132,7 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
                 BookingStartDate = DateTime.UtcNow.AddDays(2),
                 BookingEndDate = DateTime.UtcNow.AddDays(3)
             },
-            "La chambre que vous voulez réserver n'existe pas ou est fermée."
+            "Cette chambre n'existe pas ou est fermée."
         },
     };
 
@@ -171,7 +171,7 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
         var ex = Assert.Throws<InvalidOperationException>(() =>
             _bookingService.AddBooking(dto, user.UserId));
 
-        Assert.Contains("La chambre est déjà réservée à ce créneau.", ex.InnerException.Message);
+        Assert.Contains("Cette chambre est déjà réservée pour ces dates.", ex.InnerException.Message);
         Assert.Equal(1, _context_api.Bookings.Count());
     }
 
@@ -182,10 +182,10 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
     public static IEnumerable<object[]> InvalidBookingsUpdate =>
     new List<object[]>
     {
-        new object[] { "NOT_EXIST", "La réservation que vous voulez modifier n'existe pas." },
-        new object[] { "NOT_OWNER", "Vous pouvez modifier seulement les réservations que vous avez faites." },
-        new object[] { "ALREADY_STARTED", "Vous ne pouvez pas modifier une réservation qui a déjà commencé." },
-        new object[] { "ROOM_NOT_EXIST", "La chambre que vous voulez réserver n'existe pas ou est fermée." },
+        new object[] { "NOT_EXIST", "Cette réservation n'existe pas." },
+        new object[] { "NOT_OWNER", "Vous ne pouvez modifier que vos propres réservations." },
+        new object[] { "ALREADY_STARTED", "Impossible de modifier une réservation déjà commencée." },
+        new object[] { "ROOM_NOT_EXIST", "Cette chambre n'existe pas ou est fermée." },
     };
 
     [Theory]
@@ -233,8 +233,8 @@ public class BookingIntegrationTestsError : IClassFixture<DatabaseFixture>, IDis
     new List<object[]>
     {
         new object[] { "NOT_EXIST", "La réservation n'existe pas." },
-        new object[] { "NOT_OWNER", "Vous pouvez supprimer seulement les réservations que vous avez faites." },
-        new object[] { "ENDED", "Vous ne pouvez pas supprimer une réservation qui est déjà terminée." },
+        new object[] { "NOT_OWNER", "Vous ne pouvez supprimer que vos propres réservations." },
+        new object[] { "ENDED", "Impossible de supprimer une réservation terminée." },
     };
 
     [Theory]

@@ -65,7 +65,7 @@ public class ExtraIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispo
 
         Assert.NotNull(exception.InnerException);
         Assert.IsType<ValidationException>(exception.InnerException);
-        Assert.Contains("un extra avec le même nom existe déjà", exception.InnerException.Message.ToLower());
+        Assert.Contains("un extra avec ce nom existe déjà", exception.InnerException.Message.ToLower());
     }
 
     [Fact]
