@@ -2,26 +2,32 @@ using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.IdentityModel.Tokens;
+using BookHotelApi.Data;
 
 namespace BookHotelApi.Services
 {
     public class BookingService
     {
+        private readonly BookHotelApiContext _context;
         private readonly BookingRepo _bookingRepo;
         private readonly RoomRepo _roomRepo;
+        private readonly AssociateService _associateService;
 
-        public BookingService(BookingRepo bookingRepo, RoomRepo roomRepo)
+        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, AssociateService associateService)
         {
+            _context = context;
             _bookingRepo = bookingRepo;
             _roomRepo = roomRepo;
+            _associateService = associateService;
         }
 
-        public List<BookingDto>? GetBookings()
+        public List<BookingDtoForList>? GetBookings()
         {
             var bookings = _bookingRepo.GetBookings();
             if (bookings == null) return null;
 
-            return bookings.Select(BookingMapper.ToBookingDto).ToList();
+            return BookingMapper.ToBookingDtoList(bookings);
         }
 
         public List<BookingDto>? GetBookingsByUserId(int userId)
@@ -42,22 +48,34 @@ namespace BookHotelApi.Services
 
         public int AddBooking(BookingCreateDto bookingAdd, int userId)
         {
-            try
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var room = _roomRepo.GetAvailableRoomById(bookingAdd.BookingRoomId);
-                if (room == null)
-                    throw new KeyNotFoundException("La chambre que vous voulez réserver n'existe pas ou est fermée.");
 
-                if (_bookingRepo.IsRoomBooked(bookingAdd.BookingRoomId, bookingAdd.BookingStartDate, bookingAdd.BookingEndDate))
-                    throw new ValidationException("La chambre est déjà réservée à ce créneau.");
-                
-                var booking = BookingMapper.ToBookingCreateDtoToEntity(bookingAdd, userId);
+                try
+                {
+                    var room = _roomRepo.GetAvailableRoomById(bookingAdd.BookingRoomId);
+                    if (room == null)
+                        throw new KeyNotFoundException("La chambre que vous voulez réserver n'existe pas ou est fermée.");
 
-                return _bookingRepo.AddBooking(booking);
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de la réservation.", ex);
+                    if (_bookingRepo.IsRoomBooked(bookingAdd.BookingRoomId, bookingAdd.BookingStartDate, bookingAdd.BookingEndDate))
+                        throw new ValidationException("La chambre est déjà réservée à ce créneau.");
+                    
+                    var booking = BookingMapper.ToBookingCreateDtoToEntity(bookingAdd, userId);
+
+                    var bookingCreatedId = _bookingRepo.AddBooking(booking);
+
+                    if(bookingAdd.ExtrasId != null)
+                        _associateService.AddAssociate(bookingAdd.ExtrasId, bookingCreatedId);
+                    
+                    transaction.Commit();   
+                    return bookingCreatedId;
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de la réservation.", ex);
+                }
+
             }
         }
 

@@ -30,12 +30,14 @@ namespace BookHotelApi.Init
             services.AddScoped<ExtraRepo>();
             services.AddScoped<RoomRepo>();
             services.AddScoped<BookingRepo>();
+            services.AddScoped<AssociateRepo>();
 
             services.AddScoped<RoleService>();
             services.AddScoped<UserService>();
             services.AddScoped<ExtraService>();
             services.AddScoped<RoomService>();
             services.AddScoped<BookingService>();
+            services.AddScoped<AssociateService>();
 
             // Rate Limite (100/minute/personne)
             services.AddRateLimiter(options =>

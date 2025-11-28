@@ -32,6 +32,18 @@ namespace BookHotelApi.Data
                 .WithMany( r => r.Bookings)
                 .HasForeignKey(b => b.BookingRoomId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Associate>()
+                .HasOne(a => a.Booking)
+                .WithMany(b => b.Associates)
+                .HasForeignKey(a => a.AssociateBookingId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Associate>()
+                .HasOne(a => a.Extra)
+                .WithMany(e => e.Associates)
+                .HasForeignKey(a => a.AssociateExtraId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

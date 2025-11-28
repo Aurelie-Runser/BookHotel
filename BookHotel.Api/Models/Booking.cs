@@ -32,5 +32,7 @@ namespace BookHotelApi.Models
 
         [ForeignKey(nameof(BookingRoomId))]
         public virtual Room? BookingRoom { get; set; }
+
+        public virtual ICollection<Associate> Associates { get; set; } = new List<Associate>();
     }
 }
