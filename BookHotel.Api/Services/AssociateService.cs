@@ -2,25 +2,31 @@ using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotelApi.Services
 {
     public class AssociateService
     {
         private readonly AssociateRepo _associateRepo;
+        private readonly ExtraRepo _extraRepo;
 
-        public AssociateService(AssociateRepo associateRepo)
+        public AssociateService(AssociateRepo associateRepo, ExtraRepo extraRepo)
         {
             _associateRepo = associateRepo;
+            _extraRepo = extraRepo;
         }
 
-        public void AddAssociate(List<int> extrasId, int bookingId)
+        public void AddAssociates(List<int> extrasId, int bookingId)
         {
             try
             {
+                if( !_extraRepo.IsExtrasValid(extrasId) )
+                    throw new ValidationException($"Des extras n'existent pas ou plus. Veuillez choisisir des extras actuellement valide.");
+
                 var associates = AssociateMapper.ToAssociateEntity(extrasId, bookingId);
                 
-                _associateRepo.AddAssociate(associates);
+                _associateRepo.AddAssociates(associates);
             }
             catch (Exception ex)
             {
@@ -28,51 +34,48 @@ namespace BookHotelApi.Services
             }
         }
 
-        // public void UpdateAssociates(List<AssociateBatchUpdateDto> extrasUpdate)
-        // {
-        //     var allAssociates = _associateRepo.GetAssociates();
-        //     if (allAssociates == null)
-        //         throw new KeyNotFoundException("Aucun extra trouvé.");
+        public void UpdateAssociates(List<int>? extrasId, int bookingId)
+        {
+            try
+            {
+                // Si tous les extras sont supprimés
+                var associatesCurrent = _associateRepo.GetAssociatesByBookingId(bookingId);
+                if (extrasId.IsNullOrEmpty() && !associatesCurrent.IsNullOrEmpty())
+                {
+                    _associateRepo.DeleteAssociates(associatesCurrent);
+                    return;
+                }
 
-        //     var extrasToUpdate = new List<Associate>();
+                if( !_extraRepo.IsExtrasValid(extrasId) )
+                    throw new ValidationException($"Des extras n'existent pas ou plus. Veuillez choisisir des extras actuellement valide.");
 
-        //     foreach (var extraDto in extrasUpdate)
-        //     {
-        //         var extra = allAssociates.FirstOrDefault(e => e.AssociateId == extraDto.AssociateId);
-        //         if (extra == null)
-        //             throw new KeyNotFoundException($"L'extra avec l'ID {extraDto.AssociateId} n'existe pas.");
+                // ExtraId actuels
+                var currentExtraIds = associatesCurrent.Select(a => a.AssociateExtraId).ToList();
 
-        //         extra.AssociateName = extraDto.AssociateName;
-        //         extra.AssociateDescription = extraDto.AssociateDescription;
-        //         extrasToUpdate.Add(extra);
-        //     }
+                // Les extras supprimés
+                var extrasToRemove = associatesCurrent
+                    .Where(a => !extrasId!.Contains(a.AssociateExtraId ?? 0))
+                    .ToList();
 
-        //     try
-        //     {
-        //         _associateRepo.UpdateAssociates(extrasToUpdate);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour des extras.", ex);
-        //     }
-        // }
+                if (extrasToRemove.Any())
+                    _associateRepo.DeleteAssociates(extrasToRemove);
+                
+                // les extras ajoutés
+                var extraToAdd = extrasId!.Where(id => !currentExtraIds.Contains(id)).ToList();
+                var newExtras = AssociateMapper.ToAssociateEntity(extraToAdd, bookingId);
 
-        // public void DeleteAssociate(int extraId)
-        // {
-        //     var extra = _associateRepo.GetAssociateById(extraId);
-        //     if (extra == null)
-        //         throw new KeyNotFoundException("L'extra n'existe pas.");
+                if (extraToAdd.Any())
+                    _associateRepo.AddAssociates(newExtras);
 
-        //     try
-        //     {
-        //         _associateRepo.DeleteAssociate(extra);
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de l'extra.", ex);
-        //     }
-        // }
+                _associateRepo.UpdateAssociates();
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour des extras.", ex);
+            }
+        }
 
+        // LA SUPPRESSION DES ASSOCIATES LORS DE LA SUPPRESSION D'UN BOOKING SE FAIT AUTOMATIQUEMENT VIA EF CORE
     }
 }
 

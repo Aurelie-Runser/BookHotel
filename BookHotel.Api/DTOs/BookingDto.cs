@@ -50,9 +50,10 @@ namespace BookHotelApi.DTOs
         }
     }
 
-    public class BookingUpdateDto : BookingCreateDto
+    public class BookingUpdateDto
     {
         public int BookingId { get; set; }
+        public List<int>? ExtrasId { get; set; }
     }
 
     public static class BookingMapper
@@ -112,15 +113,6 @@ namespace BookHotelApi.DTOs
                 BookingUserId = userId,
                 BookingRoomId = dto.BookingRoomId
             };
-        }
-
-        public static void ToBookingUpdateDtoToEntity(Booking oldBooking, BookingUpdateDto newBooking)
-        {
-            newBooking.Validate();
-            
-            oldBooking.BookingStartDate = newBooking.BookingStartDate;
-            oldBooking.BookingEndDate = newBooking.BookingEndDate;
-            oldBooking.BookingRoomId = newBooking.BookingRoomId;
         }
     }
 }

@@ -65,7 +65,7 @@ namespace BookHotelApi.Services
                     var bookingCreatedId = _bookingRepo.AddBooking(booking);
 
                     if(bookingAdd.ExtrasId != null)
-                        _associateService.AddAssociate(bookingAdd.ExtrasId, bookingCreatedId);
+                        _associateService.AddAssociates(bookingAdd.ExtrasId, bookingCreatedId);
                     
                     transaction.Commit();   
                     return bookingCreatedId;
@@ -81,33 +81,33 @@ namespace BookHotelApi.Services
 
         public void UpdateBooking(BookingUpdateDto bookingUpdate, int userId)
         {
-            try
+            using (var transaction = _context.Database.BeginTransaction())
             {
-                var oldBooking = _bookingRepo.GetBookingById(bookingUpdate.BookingId);
-                
-                if (oldBooking == null)
-                    throw new KeyNotFoundException("La réservation que vous voulez modifier n'existe pas.");
 
-                if(oldBooking.BookingUserId != userId)
-                    throw new UnauthorizedAccessException("Vous pouvez modifier seulement les réservations que vous avez faites.");
+                try
+                {
+                    var oldBooking = _bookingRepo.GetBookingById(bookingUpdate.BookingId);
+                    
+                    if (oldBooking == null)
+                        throw new KeyNotFoundException("La réservation que vous voulez modifier n'existe pas.");
 
-                if (oldBooking.BookingStartDate <= DateOnly.FromDateTime(DateTime.UtcNow))
-                    throw new InvalidOperationException("Vous ne pouvez pas modifier une réservation qui a déjà commencé.");
+                    if(oldBooking.BookingUserId != userId)
+                        throw new UnauthorizedAccessException("Vous pouvez modifier seulement les réservations que vous avez faites.");
 
-                var room = _roomRepo.GetAvailableRoomById(bookingUpdate.BookingRoomId);
-                if (room == null)
-                    throw new KeyNotFoundException("La chambre que vous voulez réserver n'existe pas ou est fermée.");
+                    if (oldBooking.BookingStartDate <= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)))
+                        throw new InvalidOperationException("Vous ne pouvez plus annuler cette réservation. Une réservation est annulable jusqu'à J-2.");
+                                        
+                    _associateService.UpdateAssociates(bookingUpdate.ExtrasId, bookingUpdate.BookingId);
 
-                if (_bookingRepo.IsRoomBooked(bookingUpdate.BookingRoomId, bookingUpdate.BookingStartDate, bookingUpdate.BookingEndDate, bookingUpdate.BookingId))
-                    throw new ValidationException("La chambre est déjà réservée à ce créneau.");
-                
-                BookingMapper.ToBookingUpdateDtoToEntity(oldBooking, bookingUpdate);
+                    transaction.Commit();
+                    _bookingRepo.UpdateBooking(oldBooking);
+                }
+                catch (Exception ex)
+                {
+                    transaction.Rollback();
+                    throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour de la réservation.", ex);
+                }
 
-                _bookingRepo.UpdateBooking(oldBooking);
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour de la réservation.", ex);
             }
         }
 

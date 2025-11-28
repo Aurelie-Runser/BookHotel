@@ -12,8 +12,14 @@ namespace BookHotelApi.Repository
             _context = context;
         }
 
+        public List<Associate>? GetAssociatesByBookingId(int bookingId)
+        {
+            return _context.Associates
+                .Where(a => a.AssociateBookingId == bookingId)
+                .ToList();
+        }
 
-        public void AddAssociate(List<Associate> associates)
+        public void AddAssociates(List<Associate> associates)
         {
             try
             {
@@ -22,49 +28,26 @@ namespace BookHotelApi.Repository
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException("Une erreur a été rencontrée lors de l'association des extras lors de la création de la réservation.", ex);
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de l'association des extras lors de la création/modification de la réservation.", ex);
             }
         }
 
-        // public void UpdateExtra(Extra extra)
-        // {
-        //     try
-        //     {
-        //         _context.Extras.Update(extra);
-        //         _context.SaveChanges();
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour de l'extra.", ex);
-        //     }
-        // }
+        public void UpdateAssociates()
+        {
+            _context.SaveChanges();
+        }
 
-        // public void UpdateExtras(List<Extra> extras)
-        // {
-        //     try
-        //     {
-        //         _context.Extras.UpdateRange(extras);
-        //         _context.SaveChanges();
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         throw new InvalidOperationException("Une erreur a été rencontrée lors de la mise à jour des extras.", ex);
-        //     }
-        // }
-
-        // public void DeleteExtra(Extra extra)
-        // {
-        //     try
-        //     {
-        //         _context.Extras.Remove(extra);
-        //         _context.SaveChanges();
-        //     }
-        //     catch (Exception ex)
-        //     {
-        //         throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de l'extra.", ex);
-        //     }
-        // }
-
+        public void DeleteAssociates(List<Associate> associates)
+        {
+            try
+            {
+                _context.Associates.RemoveRange(associates);
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression l'association des extras lors de la modification de la réservation.", ex);
+            }
+        }
     }
 }
 
