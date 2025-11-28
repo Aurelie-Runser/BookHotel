@@ -51,12 +51,12 @@ namespace BookHotelApi.Services
                     throw new InvalidOperationException("Un compte avec cet email existe déjà. Connectez-vous ou utilisez une autre adresse.");
 
                 var user = UserMapper.ToUserEntity(userAdd);
-                
                 user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
                 
-                _userRepo.AddUser(user);
+                var userCreated = _userRepo.AddUser(user);
 
-                return user;
+                var userCreatedWithRole = _userRepo.GetUserById(userCreated.UserId);
+                return userCreatedWithRole!;
             }
             catch (Exception ex)
             {
