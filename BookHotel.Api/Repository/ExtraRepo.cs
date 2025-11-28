@@ -82,6 +82,14 @@ namespace BookHotelApi.Repository
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de l'extra.", ex);
             }
         }
+
+        public bool IsExtrasValid(List<int>? extrasId)
+        {
+            return _context.Extras
+                .Where(e => extrasId.Contains(e.ExtraId))
+                .Select(e => e.ExtraId)
+                .Any();
+        }
     }
 }
 

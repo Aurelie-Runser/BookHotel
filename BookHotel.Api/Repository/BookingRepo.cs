@@ -18,6 +18,7 @@ namespace BookHotelApi.Repository
             return _context.Bookings
                 .Include(b => b.BookingUser)
                 .Include(b => b.BookingRoom)
+                .Include(b => b.Associates)
                 .ToList();
         }
 
@@ -26,6 +27,7 @@ namespace BookHotelApi.Repository
             return _context.Bookings
                 .Include(b => b.BookingUser)
                 .Include(b => b.BookingRoom)
+                .Include(b => b.Associates)
                 .Where(b => b.BookingUserId == userId)
                 .ToList();
         }
@@ -35,19 +37,11 @@ namespace BookHotelApi.Repository
             var booking = _context.Bookings
                 .Include(b => b.BookingUser)
                 .Include(b => b.BookingRoom)
+                .Include(b => b.Associates)
+                    .ThenInclude(a => a.Extra)
                 .FirstOrDefault(b => b.BookingId == bookingId);
 
             return booking;
-        }
-
-        public bool IsRoomBooked(int roomId, DateTime startDate, DateTime endDate, int? bookingId = null)
-        {
-            return _context.Bookings.Any(b =>
-                b.BookingRoomId == roomId &&
-                b.BookingStartDate < endDate &&
-                b.BookingEndDate > startDate &&
-                (!bookingId.HasValue || b.BookingId != bookingId.Value)
-            );
         }
 
         public int AddBooking(Booking bookingAdd)
@@ -89,5 +83,15 @@ namespace BookHotelApi.Repository
                 throw new InvalidOperationException("Une erreur a été rencontrée lors de la suppression de la réservation.", ex);
             }
         }
+        public bool IsRoomBooked(int roomId, DateOnly startDate, DateOnly endDate, int? bookingId = null)
+        {
+            return _context.Bookings.Any(b =>
+                b.BookingRoomId == roomId &&
+                b.BookingStartDate < endDate &&
+                b.BookingEndDate > startDate &&
+                (!bookingId.HasValue || b.BookingId != bookingId.Value)
+            );
+        }
+
     }
 }

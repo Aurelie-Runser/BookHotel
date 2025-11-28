@@ -1,8 +1,7 @@
-using System.ComponentModel.DataAnnotations;
 using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
-using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotelApi.Services
 {
@@ -54,6 +53,12 @@ namespace BookHotelApi.Services
                 var user = UserMapper.ToUserEntity(userAdd);
                 
                 user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
+
+                if( _userRepo.GetUsers().IsNullOrEmpty() )
+                {
+                    user.UserRoleId = 3;
+                }
+                
                 _userRepo.AddUser(user);
 
                 return user;
