@@ -31,6 +31,18 @@ namespace BookHotelApi.Controllers
             return Ok(bookings);
         }
 
+        [HttpGet("user")]
+        public IActionResult GetBookingsByUserId()
+        {
+            var userId = User.GetUserIdFromToken();
+
+            var bookings = _bookingService.GetBookingsByUserId(userId);
+            if (bookings.IsNullOrEmpty())
+                return NoContent();
+
+            return Ok(bookings);
+        }
+
         [HttpGet("{bookingId}")]
         public IActionResult GetBookingById(int bookingId)
         {

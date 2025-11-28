@@ -7,31 +7,14 @@ namespace BookHotelApi.DTOs
 {
     public class ExtraDto
     {
-        public int ExtraId { get; set; }
-        public string ExtraName { get; set; } = string.Empty;
-        public string ExtraDescription { get; set; } = string.Empty;
+        public int? ExtraId { get; set; }
+        public string? ExtraName { get; set; } = string.Empty;
+        public string? ExtraDescription { get; set; } = string.Empty;
+        public double? ExtraPrice { get; set; } = 0.01;
     }
 
     public class ExtraReceiveDto
     {
-        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
-        [Required(ErrorMessage = "Le nom est requis.")]
-        [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 50 caractères.")]
-        [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ0-9' -]+$", 
-            ErrorMessage = "Le nom de l'extra ne peut contenir que des lettres, des chiffres, des espaces, des tirets et des apostrophes.")]        public string ExtraName { get; set; } = string.Empty;
-
-        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
-        [Required(ErrorMessage = "La description est requise.")]
-        [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
-        [RegularExpression("^[^<>]+$", ErrorMessage = "Les caractères < et > ne sont pas autorisés.")]
-        public string ExtraDescription { get; set; } = string.Empty;
-    }
-
-    public class ExtraBatchUpdateDto
-    {
-        [Required(ErrorMessage = "L'ID est requis.")]
-        public int ExtraId { get; set; }
-
         [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "Le nom est requis.")]
         [StringLength(50, MinimumLength = 3, ErrorMessage = "Le nom doit contenir entre 3 et 50 caractères.")]
@@ -44,6 +27,16 @@ namespace BookHotelApi.DTOs
         [StringLength(100, MinimumLength = 5, ErrorMessage = "La description doit contenir entre 5 et 100 caractères.")]
         [RegularExpression("^[^<>]+$", ErrorMessage = "Les caractères < et > ne sont pas autorisés.")]
         public string ExtraDescription { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Le prix est requis.")]
+        [Range(0.01, double.MaxValue, ErrorMessage = "Le prix doit être positif")]
+        public double ExtraPrice { get; set; } = 0.01;
+    }
+
+    public class ExtraBatchUpdateDto : ExtraReceiveDto
+    {
+        [Required(ErrorMessage = "L'ID est requis.")]
+        public int ExtraId { get; set; }
     }
 
     public static class ExtraMapper
@@ -54,7 +47,8 @@ namespace BookHotelApi.DTOs
             {
                 ExtraId = extra.ExtraId,
                 ExtraName = extra.ExtraName,
-                ExtraDescription = extra.ExtraDescription
+                ExtraDescription = extra.ExtraDescription,
+                ExtraPrice = extra.ExtraPrice
             };
         }
 
@@ -63,7 +57,8 @@ namespace BookHotelApi.DTOs
             return new Extra
             {
                 ExtraName = dto.ExtraName,
-                ExtraDescription = dto.ExtraDescription
+                ExtraDescription = dto.ExtraDescription,
+                ExtraPrice = dto.ExtraPrice
             };
         }
 
@@ -71,6 +66,7 @@ namespace BookHotelApi.DTOs
         {
             extra.ExtraName = dto.ExtraName;
             extra.ExtraDescription = dto.ExtraDescription;
+            extra.ExtraPrice = dto.ExtraPrice;
         }
     }
 }

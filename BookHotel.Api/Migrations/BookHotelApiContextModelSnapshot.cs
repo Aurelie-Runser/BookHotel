@@ -33,7 +33,7 @@ namespace BookHotel.Api.Migrations
                     b.Property<int>("AssociateBookingId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("AssociateExtraId")
+                    b.Property<int?>("AssociateExtraId")
                         .HasColumnType("integer");
 
                     b.HasKey("AssociateId");
@@ -54,16 +54,16 @@ namespace BookHotel.Api.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("BookingId"));
 
-                    b.Property<DateTime>("BookingEndDate")
-                        .HasColumnType("timestamp with time zone")
+                    b.Property<DateOnly>("BookingEndDate")
+                        .HasColumnType("date")
                         .HasColumnName("BookingEndDate");
 
                     b.Property<int>("BookingRoomId")
                         .HasColumnType("integer")
                         .HasColumnName("BookingRoomId");
 
-                    b.Property<DateTime>("BookingStartDate")
-                        .HasColumnType("timestamp with time zone")
+                    b.Property<DateOnly>("BookingStartDate")
+                        .HasColumnType("date")
                         .HasColumnName("BookingStartDate");
 
                     b.Property<int>("BookingUserId")
@@ -96,6 +96,9 @@ namespace BookHotel.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<double>("ExtraPrice")
+                        .HasColumnType("double precision");
 
                     b.HasKey("ExtraId");
 
@@ -210,16 +213,15 @@ namespace BookHotel.Api.Migrations
             modelBuilder.Entity("BookHotelApi.Models.Associate", b =>
                 {
                     b.HasOne("BookHotelApi.Models.Booking", "Booking")
-                        .WithMany()
+                        .WithMany("Associates")
                         .HasForeignKey("AssociateBookingId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("BookHotelApi.Models.Extra", "Extra")
-                        .WithMany()
+                        .WithMany("Associates")
                         .HasForeignKey("AssociateExtraId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Booking");
 
@@ -254,6 +256,16 @@ namespace BookHotel.Api.Migrations
                         .IsRequired();
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("BookHotelApi.Models.Booking", b =>
+                {
+                    b.Navigation("Associates");
+                });
+
+            modelBuilder.Entity("BookHotelApi.Models.Extra", b =>
+                {
+                    b.Navigation("Associates");
                 });
 
             modelBuilder.Entity("BookHotelApi.Models.Room", b =>

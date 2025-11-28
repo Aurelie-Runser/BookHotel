@@ -83,6 +83,7 @@ namespace RoomBookingApi
                 {
                     var dbContext = scope.ServiceProvider.GetRequiredService<BookHotelApiContext>();
                     DataSeeder.SeedRoles(dbContext);
+                    DataSeeder.SeedAdminUser(dbContext);
                 }
 
                 app.Run();
