@@ -18,6 +18,7 @@ namespace BookHotelApi.Repository
             return _context.Bookings
                 .Include(b => b.BookingUser)
                 .Include(b => b.BookingRoom)
+                .Include(b => b.Associates)
                 .ToList();
         }
 
@@ -26,6 +27,7 @@ namespace BookHotelApi.Repository
             return _context.Bookings
                 .Include(b => b.BookingUser)
                 .Include(b => b.BookingRoom)
+                .Include(b => b.Associates)
                 .Where(b => b.BookingUserId == userId)
                 .ToList();
         }

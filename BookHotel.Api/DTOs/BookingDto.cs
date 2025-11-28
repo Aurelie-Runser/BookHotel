@@ -3,6 +3,16 @@ using System.ComponentModel.DataAnnotations;
 
 namespace BookHotelApi.DTOs
 {
+        public class BookingDto
+    {
+        public int BookingId { get; set; }
+        public DateTime BookingStartDate { get; set; }
+        public DateTime BookingEndDate { get; set; }
+        public string? BookingUserName { get; set; } = string.Empty;
+        public string? BookingRoomName { get; set; } = string.Empty;
+        public List<ExtraDto>? BookingExtras { get; set; }
+    }
+
     public class BookingDtoForList
     {
         public int BookingId { get; set; }
@@ -10,11 +20,7 @@ namespace BookHotelApi.DTOs
         public DateTime BookingEndDate { get; set; }
         public string? BookingUserName { get; set; } = string.Empty;
         public string? BookingRoomName { get; set; } = string.Empty;
-    }
-
-    public class BookingDto : BookingDtoForList
-    {
-        public List<ExtraDto>? BookingExtras { get; set; }
+        public int BookingExtrasNbr { get; set; } = 0;
     }
 
     public class BookingCreateDto
@@ -68,6 +74,7 @@ namespace BookHotelApi.DTOs
                     ? (booking.BookingUser.UserFirstname ?? "") + " " + (booking.BookingUser.UserLastname ?? "")
                     : "Utilisateur inconnu",
                 BookingRoomName = booking.BookingRoom?.RoomName,
+                BookingExtrasNbr = booking.Associates.Count()
                 })
                 .ToList();
         }
