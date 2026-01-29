@@ -3,7 +3,7 @@ import type { AdminDto, UserAdminDto } from '@/domain/models/adminModels'
 
 export async function GetUsersAdmin(): Promise<AdminDto> {
   try {
-    const response = await apiClient.get('/admin/users/')
+    const response = await apiClient.get('/api/admin/users/')
 
     return response.data
   } catch (error) {
@@ -19,7 +19,7 @@ export async function GetUsersAdmin(): Promise<AdminDto> {
 
 export async function UpdateUsersAdmin(users: UserAdminDto[]) {
   try {
-    const response = await apiClient.put('/admin/users', users)
+    const response = await apiClient.put('/api/admin/users', users)
     return response.data.message
   } catch (error) {
     console.error('Erreur lors de la modification des rôles :', error)
