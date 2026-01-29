@@ -1,0 +1,44 @@
+services:
+
+  book-hotel--back:
+    container_name: book-hotel--back
+    build: ./BookHotel.Api
+    ports:
+      - "5005:8080"
+    env_file:
+      - .env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - FRONTEND_URL=http://localhost:5173
+      - JWT_ISSUER=BookHotelApi
+      - JWT_AUDIENCE=http://localhost:5005
+      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
+    depends_on:
+      book-hotel--db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  book-hotel--db:
+    container_name: book-hotel--db
+    image: postgres:15
+    env_file:
+      - .env
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  # grafana-data:
+  pgdata:
+  
