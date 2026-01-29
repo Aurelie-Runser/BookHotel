@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
+import type { Room, RoomForm } from '@/domain/models/roomModels';
 import { roomService } from '@/domain/services/roomService';
-import type { Room } from '@/domain/models/roomModels';
 import { extractErrorMessage, extractSuccessMessage } from '@/infrastructure/utils/errorHandler';
+import { usePictureUpload } from '@/application/composables/usePictureUpload'
 
 const router = useRouter();
 const route = useRoute();
@@ -17,9 +18,12 @@ const showToast = ref(false);
 const toastMessage = ref('');
 const toastType = ref<'success' | 'error'>('success');
 
-const form = ref({
+const { pictureFile, pictureSrc, pictureByte, errorPicture, handlePictureChange, removePicture } = usePictureUpload()
+
+const form = ref(<RoomForm>{
   roomName: '',
   roomDescription: '',
+  roomPicture: undefined,
   roomPrice: 0,
   roomCapacity: 1,
   roomStar: 3,
@@ -29,6 +33,7 @@ const form = ref({
 const errors = ref({
   roomName: '',
   roomDescription: '',
+  roomPicture: '',
   roomPrice: '',
   roomCapacity: '',
   roomStar: ''
@@ -47,7 +52,8 @@ const isFormValid = computed(() => {
     form.value.roomCapacity >= 1 &&
     form.value.roomCapacity <= 20 &&
     form.value.roomStar >= 1 &&
-    form.value.roomStar <= 5
+    form.value.roomStar <= 5 &&
+    errorPicture.value == ''
   );
 });
 
@@ -60,11 +66,13 @@ const loadRoom = async () => {
     form.value = {
       roomName: room.roomName,
       roomDescription: room.roomDescription,
+      roomPicture: undefined,
       roomPrice: room.roomPrice,
       roomCapacity: room.roomCapacity,
       roomStar: room.roomStar,
       roomIsOpen: room.roomIsOpen ?? true
     };
+    pictureSrc.value = room.roomPictureUrl ? `data:image/png;base64,${room.roomPictureUrl}` : undefined;
   } catch (error) {
     showToastMessage(extractErrorMessage(error), 'error');
     console.error(error);
@@ -77,6 +85,7 @@ const validate = () => {
   errors.value = {
     roomName: '',
     roomDescription: '',
+    roomPicture: '',
     roomPrice: '',
     roomCapacity: '',
     roomStar: ''
@@ -102,6 +111,8 @@ const validate = () => {
     errors.value.roomStar = 'Entre 1 et 5';
   }
 
+  form.value.roomPicture = pictureByte.value
+
   return isFormValid.value;
 };
 
@@ -116,6 +127,7 @@ const save = async () => {
     const data = {
       roomName: form.value.roomName,
       roomDescription: form.value.roomDescription,
+      roomPicture: form.value.roomPicture,
       roomPrice: form.value.roomPrice,
       roomCapacity: form.value.roomCapacity,
       roomStar: form.value.roomStar,
@@ -258,36 +270,60 @@ onMounted(() => {
               </div>
             </div>
 
-            <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">Étoiles</label>
-              <select
-                v-model.number="form.roomStar"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
-              >
-                <option :value="1">1 ⭐</option>
-                <option :value="2">2 ⭐⭐</option>
-                <option :value="3">3 ⭐⭐⭐</option>
-                <option :value="4">4 ⭐⭐⭐⭐</option>
-                <option :value="5">5 ⭐⭐⭐⭐⭐</option>
-              </select>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Étoiles</label>
+                  <select
+                    v-model.number="form.roomStar"
+                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option :value="1">1 ⭐</option>
+                    <option :value="2">2 ⭐⭐</option>
+                    <option :value="3">3 ⭐⭐⭐</option>
+                    <option :value="4">4 ⭐⭐⭐⭐</option>
+                    <option :value="5">5 ⭐⭐⭐⭐⭐</option>
+                  </select>
+                </div>
+    
+                <div>
+                  <label class="flex items-center gap-3 cursor-pointer">
+                    <span class="text-sm font-medium text-gray-700">Statut</span>
+                    <div class="relative">
+                      <input
+                        v-model="form.roomIsOpen"
+                        type="checkbox"
+                        class="sr-only peer"
+                      >
+                      <div class="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
+                    </div>
+                    <span :class="form.roomIsOpen ? 'text-green-600' : 'text-red-600'" class="text-sm font-medium">
+                      {{ form.roomIsOpen ? 'Ouvert' : 'Fermé' }}
+                    </span>
+                  </label>
+                </div>
+  
+              </div>
+
+              <div>
+                <label class="flex-none w-full block text-sm font-medium text-gray-700 mb-1">
+                  Photo
+                  <span class="text-gray-500 text-xs ml-2">(2 Mo maximum)</span>
+                </label>
+                <input
+                  type="file"
+                  id="picture"
+                  accept="image/png, image/jpg, image/jpeg, image/webp"
+                  @change="handlePictureChange"
+                  class="w-full px-3 py-2 bg-blue-700 text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                />
+                <p v-if="errorPicture" class="text-xs text-red-600 mt-1">{{ errorPicture }}</p>
+
+                <button v-if="pictureFile || pictureSrc || errorPicture" class="btn btn-red mt-4" @click="removePicture()">Supprimer l'image</button>
+              </div>
+
             </div>
 
-            <div>
-              <label class="flex items-center gap-3 cursor-pointer">
-                <span class="text-sm font-medium text-gray-700">Statut</span>
-                <div class="relative">
-                  <input
-                    v-model="form.roomIsOpen"
-                    type="checkbox"
-                    class="sr-only peer"
-                  >
-                  <div class="w-11 h-6 bg-gray-200 peer-focus:ring-2 peer-focus:ring-blue-500 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-600"></div>
-                </div>
-                <span :class="form.roomIsOpen ? 'text-green-600' : 'text-red-600'" class="text-sm font-medium">
-                  {{ form.roomIsOpen ? 'Ouvert' : 'Fermé' }}
-                </span>
-              </label>
-            </div>
           </div>
 
           <div class="flex gap-3 mt-6 pt-6 border-t">
@@ -318,10 +354,16 @@ onMounted(() => {
       </div>
 
       <div class="lg:col-span-1">
-        <div class="bg-white rounded-lg shadow p-6 sticky top-6">
+        <div class="bg-white rounded-lg shadow p-6 sticky top-28 z-10">
           <h2 class="text-xl font-semibold mb-4">Aperçu</h2>
           
           <div class="border rounded-lg p-4 space-y-3">
+
+            <div class="h-48 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
+              <img v-if="pictureSrc" :src="pictureSrc" alt="Photo de la chambre" class="w-full h-full object-cover">
+              <span v-else class="text-6xl">🏨</span>
+            </div>
+
             <h3 class="text-lg font-bold text-gray-900">{{ form.roomName || 'Nom de la chambre' }}</h3>
             <p class="text-sm text-gray-600">{{ form.roomDescription || 'Description de la chambre' }}</p>
             
