@@ -237,8 +237,9 @@ onMounted(() => {
                 @click="goToDetail(room.roomId)"
               >
                 <!-- Image placeholder -->
-                <div class="h-48 bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
-                  <span class="text-6xl">🏨</span>
+                <div class="h-48 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+                  <img v-if="room.roomPictureUrl" :src="`data:image/png;base64,${room.roomPictureUrl}`" alt="photo de la chambre" class="w-full h-full object-cover">
+                  <span v-else class="text-9xl">🏨</span>
                 </div>
 
                 <div class="p-4">
