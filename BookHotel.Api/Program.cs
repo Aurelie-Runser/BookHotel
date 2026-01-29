@@ -30,8 +30,6 @@ namespace RoomBookingApi
                 
                 app.UseHttpMetrics(); 
 
-                app.UseExceptionMiddleware();
-
                 app.UseRateLimiter();
 
                 if (app.Environment.IsDevelopment())
@@ -39,8 +37,6 @@ namespace RoomBookingApi
                     app.UseSwagger();
                     app.UseSwaggerUI();
                 }
-
-                app.UseExceptionMiddleware();
 
                 app.Use(async (context, next) =>
                 {
@@ -58,7 +54,8 @@ namespace RoomBookingApi
 
                 app.UseAuthentication();
                 app.UseAuthorization();
-                app.UseUserExistenceMiddleware(); 
+                app.UseUserExistenceMiddleware();
+                app.UseExceptionMiddleware();
 
                 app.Use(async (context, next) =>
                 {
