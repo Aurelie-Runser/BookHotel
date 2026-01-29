@@ -10,7 +10,7 @@ namespace BookHotelApi.DTOs
         public int RoomId { get; set; }
         public string RoomName { get; set; } = string.Empty;
         public string RoomDescription { get; set; } = string.Empty;
-        public byte[]? RoomPicture { get; set; }
+        public string? RoomPictureUrl { get; set; }
         public decimal RoomPrice { get; set; }
         public int RoomCapacity { get; set; }
         public int RoomStar { get; set; }
@@ -22,6 +22,7 @@ namespace BookHotelApi.DTOs
         public int RoomId { get; set; }
         public string RoomName { get; set; } = string.Empty;
         public string RoomDescription { get; set; } = string.Empty;
+        public string? RoomPictureUrl { get; set; }
         public decimal RoomPrice { get; set; }
         public int RoomCapacity { get; set; }
         public int RoomStar { get; set; }
@@ -43,6 +44,7 @@ namespace BookHotelApi.DTOs
         [RegularExpression("^[^<>]+$", ErrorMessage = "Les caractères < et > ne sont pas autorisés.")]
         public string RoomDescription { get; set; } = string.Empty;
 
+        [ImageValidator]
         public byte[]? RoomPicture { get; set; }
 
         [Required(ErrorMessage = "Le prix est requis.")]
@@ -80,7 +82,7 @@ namespace BookHotelApi.DTOs
                 RoomId = room.RoomId,
                 RoomName = room.RoomName,
                 RoomDescription = room.RoomDescription,
-                RoomPicture = room.RoomPicture,
+                RoomPictureUrl = room.RoomPicture != null ? Convert.ToBase64String(room.RoomPicture) : null,
                 RoomPrice = room.RoomPrice,
                 RoomCapacity = room.RoomCapacity,
                 RoomStar = room.RoomStar,
@@ -95,6 +97,7 @@ namespace BookHotelApi.DTOs
                 RoomId = room.RoomId,
                 RoomName = room.RoomName,
                 RoomDescription = room.RoomDescription,
+                RoomPictureUrl = room.RoomPicture != null ? Convert.ToBase64String(room.RoomPicture) : null,
                 RoomPrice = room.RoomPrice,
                 RoomCapacity = room.RoomCapacity,
                 RoomStar = room.RoomStar,
@@ -117,7 +120,7 @@ namespace BookHotelApi.DTOs
         }
 
         public static void UpdateRoomEntity(Room room, RoomUpdateDto dto)
-        {
+        {            
             room.RoomName = dto.RoomName;
             room.RoomDescription = dto.RoomDescription;
             room.RoomPicture = dto.RoomPicture;
