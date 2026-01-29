@@ -1,0 +1,6 @@
+@BookHotel.Gateway_HostAddress = http://localhost:5031
+
+GET {{BookHotel.Gateway_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
