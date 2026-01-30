@@ -1,5 +1,4 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -16,8 +15,7 @@ namespace BookHotelApi.Init
     {
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
-            string connectionString,
-            string frontendUrl
+            string connectionString
         )
         {
             // DbContext
@@ -39,23 +37,12 @@ namespace BookHotelApi.Init
             services.AddScoped<BookingService>();
             services.AddScoped<AssociateService>();
 
+            services.AddHealthChecks();
+
             // Rate Limite (100/minute/personne)
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = 429;
-                
-                options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-                    RateLimitPartition.GetFixedWindowLimiter(
-                        partitionKey: httpContext.User.Identity?.Name
-                            ?? httpContext.Connection.RemoteIpAddress?.ToString()
-                            ?? "anonymous",
-                        factory: partition => new FixedWindowRateLimiterOptions
-                        {
-                            PermitLimit = 100,  // nbr de requètes autorisées
-                            Window = TimeSpan.FromMinutes(1),   // nbr de minutes
-                            QueueLimit = 0, // file d'attente ou none
-                            AutoReplenishment = true    // réinitialise passer le nbr de minutes
-                        }));
 
                 options.AddFixedWindowLimiter("authLimiter", opt =>
                     {
@@ -74,41 +61,7 @@ namespace BookHotelApi.Init
                     });
             });
 
-            // JWT
-            services.AddSingleton<JwtService>();
-
-            // Configuration du Token
-            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-                .AddJwtBearer(options =>
-                {
-                    options.TokenValidationParameters = new TokenValidationParameters
-                    {
-                        ValidateIssuer = true,
-                        ValidateAudience = true,
-                        ValidateLifetime = true,
-                        ValidateIssuerSigningKey = true,
-                        ValidAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE"),
-                        ValidIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER"),
-                        IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_KEY")!)
-                        ),
-                        ClockSkew = TimeSpan.Zero
-                    };
-                });
-
-
             services.AddAuthorization();
-
-            // CORS
-            services.AddCors(options =>
-            {
-                options.AddPolicy("AllowFrontend", policy =>
-                {
-                    policy.WithOrigins(frontendUrl)
-                          .AllowAnyMethod()
-                          .AllowAnyHeader();
-                });
-            });
 
             // Contrôleurs
             services.AddControllers();

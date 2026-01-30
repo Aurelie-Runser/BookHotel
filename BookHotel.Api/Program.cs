@@ -12,6 +12,8 @@ namespace RoomBookingApi
         private static void Main(string[] args)
         {
 
+            Console.Error.WriteLine("Api start");
+
             try
             {
                 // var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
@@ -23,19 +25,24 @@ namespace RoomBookingApi
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.FrontendUrl);
+                builder.Services.AddAppServices(appConfig.ConnectionString);
 
                 // --- Build app ---
                 var app = builder.Build();
-                
+
                 app.UseHttpMetrics(); 
 
                 app.UseRateLimiter();
+                
+                app.MapHealthChecks("/health");
 
                 if (app.Environment.IsDevelopment())
                 {
                     app.UseSwagger();
-                    app.UseSwaggerUI();
+                    app.UseSwaggerUI(setup =>
+                    {
+                        setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel Api V1");
+                    });
                 }
 
                 app.Use(async (context, next) =>
@@ -46,8 +53,6 @@ namespace RoomBookingApi
                     context.Response.Headers.Append("Referrer-Policy", "no-referrer");
                     await next();
                 });
-
-                app.UseCors("AllowFrontend");
                 
                 app.UseHttpsRedirection();
                 app.UseRouting();
@@ -86,7 +91,7 @@ namespace RoomBookingApi
             }
             catch (Exception ex)
             {
-                Console.Error.WriteLine("Application failed unexpectedly:");
+                Console.Error.WriteLine("Api failed unexpectedly:");
                 Console.Error.WriteLine(ex);
 
                 Environment.Exit(1);
