@@ -8,6 +8,7 @@ using BookHotelApi.Services;
 using BookHotelApi.Utils;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 
 namespace BookHotelApi.Init
 {
@@ -30,6 +31,8 @@ namespace BookHotelApi.Init
             services.AddScoped<RoomRepo>();
             services.AddScoped<BookingRepo>();
             services.AddScoped<AssociateRepo>();
+
+            services.AddScoped<JwtService>();
 
             services.AddScoped<RoleService>();
             services.AddScoped<UserService>();
@@ -73,6 +76,26 @@ namespace BookHotelApi.Init
                     });
             });
 
+            // Gestion Authentification via le token
+            services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters = new TokenValidationParameters
+                    {
+                        ValidateIssuer = true,
+                        ValidateAudience = true,
+                        ValidateLifetime = true,
+                        ValidateIssuerSigningKey = true,
+
+                        ValidIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER"),
+                        ValidAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE"),
+                        IssuerSigningKey = new SymmetricSecurityKey(
+                            Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_KEY")!)
+                        ),
+
+                        ClockSkew = TimeSpan.Zero
+                    };
+                });
             services.AddAuthorization();
 
             // Contrôleurs

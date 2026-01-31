@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using BookHotelApi.Data;
 using BookHotelApi.Init;
+using BookHotelApi.Utils;
 using BookHotelApi.Middlewares;
 using Microsoft.AspNetCore.Builder;
 using Prometheus;
@@ -38,8 +39,6 @@ namespace RoomBookingApi
                 
                 app.UseCors("AllowGateway");
 
-                app.UseHttpsRedirection();
-
                 app.UseRouting();
 
                 app.UseRateLimiter();
@@ -57,7 +56,7 @@ namespace RoomBookingApi
                 }
 
                 app.UseUserExistenceMiddleware();
-                app.UseExceptionMiddleware();
+                // app.UseExceptionMiddleware();
 
                 app.MapHealthChecks("/health");
 

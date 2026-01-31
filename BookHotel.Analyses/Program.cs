@@ -44,7 +44,6 @@ namespace BookHotelAnalyses
                     });
                 }
                 
-                app.UseHttpsRedirection();
                 app.UseRouting();
 
                 // app.UseAuthentication();

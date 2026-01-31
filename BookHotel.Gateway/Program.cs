@@ -121,9 +121,6 @@ namespace BookHotelGateway
                 // --- CORS ---
                 app.UseCors("AllowFrontend");
 
-                app.UseAuthentication();
-                app.UseAuthorization();
-
                 app.MapControllers();
                 // --- Swagger ---
                 if (app.Environment.IsDevelopment())

@@ -113,11 +113,12 @@ namespace BookHotelApi.Services
             var users = _userRepo.GetUsers();
             if (users == null) return null;
 
-            return users
+            var usersWithoutActuel = users
                 .Where(u => u.UserId != userId)
                 .Select(UserMapper.ToUserAdminDto)
                 .ToList();
-            // return users.ToList();
+
+            return usersWithoutActuel.Any() ? usersWithoutActuel : null;
         }
 
         public void UpdateUsersAdmin(UserAdminDto[] users, int connectedUserId)
