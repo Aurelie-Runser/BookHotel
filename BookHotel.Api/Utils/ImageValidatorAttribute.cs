@@ -14,16 +14,14 @@ namespace BookHotelApi.Utils
 
             if (bytes == null || bytes.Length == 0)
             {
-                return ValidationResult.Success; // autoriser null, use [Required] si nécessaire
+                return ValidationResult.Success; // autoriser null
             }
 
-            // Vérifier la taille
             if (bytes.Length > MaxSizeInBytes)
             {
                 return new ValidationResult("La photo est trop volumineuse (2 Mo maximum).");
             }
 
-            // Vérifier le type via magic numbers
             if (!IsAllowedImageType(bytes))
             {
                 return new ValidationResult("Format de fichier non autorisé (jpg, png, webp uniquement).");
