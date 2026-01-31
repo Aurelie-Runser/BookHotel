@@ -15,7 +15,8 @@ namespace BookHotelApi.Init
     {
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
-            string connectionString
+            string connectionString,
+            string gatewaydUrl
         )
         {
             // DbContext
@@ -36,6 +37,17 @@ namespace BookHotelApi.Init
             services.AddScoped<RoomService>();
             services.AddScoped<BookingService>();
             services.AddScoped<AssociateService>();
+
+            // CORS
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowGateway", policy =>
+                {
+                    policy.WithOrigins(gatewaydUrl)
+                          .AllowAnyMethod()
+                          .AllowAnyHeader();
+                });
+            });
 
             services.AddHealthChecks();
 
@@ -73,7 +85,12 @@ namespace BookHotelApi.Init
                     opt.SwaggerDoc("v1", new OpenApiInfo
                     {
                         Version = "v1",
-                        Title = "Book Hotel - Authentication"
+                        Title = "Book Hotel - API V1"
+                    });
+                    opt.AddServer(new OpenApiServer
+                    {
+                        Url = gatewaydUrl + "/api",
+                        Description = "Through API Gateway"
                     });
                     opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                     {

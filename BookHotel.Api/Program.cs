@@ -16,34 +16,16 @@ namespace RoomBookingApi
 
             try
             {
-                // var key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-                // Console.WriteLine(key);
-
                 var builder = WebApplication.CreateBuilder(args);
 
                 // --- Chargement des variables d'environnement ---
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.GatewayUrl);
 
                 // --- Build app ---
                 var app = builder.Build();
-
-                app.UseHttpMetrics(); 
-
-                app.UseRateLimiter();
-                
-                app.MapHealthChecks("/health");
-
-                if (app.Environment.IsDevelopment())
-                {
-                    app.UseSwagger();
-                    app.UseSwaggerUI(setup =>
-                    {
-                        setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel Api V1");
-                    });
-                }
 
                 app.Use(async (context, next) =>
                 {
@@ -54,14 +36,32 @@ namespace RoomBookingApi
                     await next();
                 });
                 
+                app.UseCors("AllowGateway");
+
                 app.UseHttpsRedirection();
+
                 app.UseRouting();
+
+                app.UseRateLimiter();
 
                 app.UseAuthentication();
                 app.UseAuthorization();
+
+                if (app.Environment.IsDevelopment())
+                {
+                    app.UseSwagger();
+                    app.UseSwaggerUI(setup =>
+                    {
+                        setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel - API V1");
+                    });
+                }
+
                 app.UseUserExistenceMiddleware();
                 app.UseExceptionMiddleware();
 
+                app.MapHealthChecks("/health");
+
+                app.UseHttpMetrics(); 
                 app.Use(async (context, next) =>
                 {
                     if (context.Request.Path.StartsWithSegments("/metrics"))
@@ -76,6 +76,7 @@ namespace RoomBookingApi
                     }
                     await next();
                 });
+                
                 app.MapMetrics();
 
                 app.MapControllers();
