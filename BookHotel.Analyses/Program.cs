@@ -22,10 +22,12 @@ namespace BookHotelAnalyses
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.GatewayUrl);
 
                 // --- Build app ---
                 var app = builder.Build();
+
+                app.UseCors("AllowGateway");
 
                 // app.UseHttpMetrics(); 
 
@@ -33,14 +35,14 @@ namespace BookHotelAnalyses
                 
                 app.MapHealthChecks("/health");
 
-                // if (app.Environment.IsDevelopment())
-                // {
-                //     app.UseSwagger();
-                //     app.UseSwaggerUI(setup =>
-                //     {
-                //         setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel Analyses V1");
-                //     });
-                // }
+                if (app.Environment.IsDevelopment())
+                {
+                    app.UseSwagger();
+                    app.UseSwaggerUI(setup =>
+                    {
+                        setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel - Analyses V1");
+                    });
+                }
                 
                 app.UseHttpsRedirection();
                 app.UseRouting();
