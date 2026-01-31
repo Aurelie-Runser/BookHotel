@@ -57,6 +57,39 @@ namespace BookHotelGateway
                     });
                 });
 
+                builder.Services.AddControllers();
+                builder.Services.AddEndpointsApiExplorer();
+                builder.Services.AddSwaggerGen(opt =>
+                {
+                    opt.SwaggerDoc("v1", new OpenApiInfo
+                    {
+                        Version = "v1",
+                        Title = "Book Hotel - Gateway V1"
+                    });
+                    opt.AddSecurityDefinition("Bearer", //Name the security scheme
+                        new OpenApiSecurityScheme
+                        {
+                            Name = "Authorization",
+                            Type = SecuritySchemeType.Http,
+                            Scheme = "bearer",
+                            BearerFormat = "JWT",
+                            In = ParameterLocation.Header,
+                            Description = "Entrez le token JWT obtenu grâce au endpoint POST api/user/login.",
+                        });
+                    opt.AddSecurityRequirement(new OpenApiSecurityRequirement {
+                    {
+                        new OpenApiSecurityScheme {
+                            Reference = new OpenApiReference{
+                                Id = "Bearer",      //The name of the previously defined security scheme.
+                                Type = ReferenceType.SecurityScheme
+                            }
+                        },
+                        new List<string>()
+                    }
+                    });
+                });
+
+
                 // CORS
                 builder.Services.AddCors(options =>
                 {
@@ -71,21 +104,6 @@ namespace BookHotelGateway
                 // --- Build app ---
                 var app = builder.Build();
 
-                // --- Rate Limiter ---
-                app.UseRateLimiter();
-
-                app.MapHealthChecks("/health");
-
-                // --- Swagger ---
-                if (app.Environment.IsDevelopment())
-                {
-                    app.UseSwagger();
-                    app.UseSwaggerUI(setup =>
-                    {
-                        setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel Gateway V1");
-                    });
-                }
-
                 // --- Security Headers ---
                 app.Use(async (context, next) =>
                 {
@@ -96,14 +114,35 @@ namespace BookHotelGateway
                     await next();
                 });
 
+                app.UseHttpsRedirection();
+
+                app.UseRouting();
+
                 // --- CORS ---
                 app.UseCors("AllowFrontend");
 
-                app.UseHttpsRedirection();
-                app.UseRouting();
+                app.UseAuthentication();
+                app.UseAuthorization();
+
+                app.MapControllers();
+                // --- Swagger ---
+                if (app.Environment.IsDevelopment())
+                {
+                    app.UseSwagger();
+                    app.UseSwaggerUI(setup =>
+                    {
+                        setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel - Gateway V1");
+                        setup.SwaggerEndpoint("/swagger/api/v1/swagger.json", "Book Hotel - API V1");
+                        setup.SwaggerEndpoint("/swagger/analyses/v1/swagger.json", "Book Hotel - Analyses V1");
+                    });
+                }
 
                 // --- Middleware ---
                 app.UseMiddleware<ExceptionMiddleware>();
+
+                app.UseRateLimiter();
+
+                app.MapHealthChecks("/health");
 
                 // --- Reverse Proxy ---
                 app.MapReverseProxy();
