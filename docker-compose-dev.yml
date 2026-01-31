@@ -6,6 +6,7 @@ services:
     ports:
       - "5005:8080"
     environment:
+      - ASPNETCORE_ENVIRONMENT=Development
       - FRONTEND_URL=http://localhost:5173
       - ASPNETCORE_URLS=http://+:8080
     depends_on:
@@ -30,6 +31,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8082
+      - BACKEND_GATEWAY_URL=http://localhost:5005
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - JWT_ISSUER=BookHotelApi
       - JWT_AUDIENCE=http://localhost:5005
@@ -54,6 +56,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8081
+      - BACKEND_GATEWAY_URL=http://localhost:5005
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - JWT_ISSUER=BookHotelApi
       - JWT_AUDIENCE=http://localhost:5005
