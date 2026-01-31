@@ -3,8 +3,7 @@ namespace BookHotelApi.Init
     public class AppConfiguration
     {
         public string ConnectionString { get; private set; } = string.Empty;
-        public string FrontendUrl { get; private set; } = string.Empty;
-
+        
         public static AppConfiguration LoadFromEnvironment()
         {
             var config = new AppConfiguration();
@@ -28,13 +27,6 @@ namespace BookHotelApi.Init
 
             if (string.IsNullOrWhiteSpace(config.ConnectionString))
                 throw new InvalidOperationException("La variable DEFAULT_CONNECTION ou SCALINGO_POSTGRESQL_URL est manquante.");
-
-            // --- Frontend ---
-            var frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL");
-            if (string.IsNullOrWhiteSpace(frontendUrl))
-                throw new InvalidOperationException("La variable FRONTEND_URL est manquante.");
-
-            config.FrontendUrl = frontendUrl;
 
             // Check variables JWT_???
             var jwt_issuer = Environment.GetEnvironmentVariable("JWT_ISSUER");

@@ -5,9 +5,6 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 # Définit le répertoire de travail à l’intérieur du conteneur
 WORKDIR /app
 
-# Expose le port 80 (le port HTTP utilisé par défaut pour ASP.NET)
-EXPOSE 80
-
 
 # Étape 2 : Image de build (avec le SDK complet)
 # On utilise ici le SDK .NET pour compiler et publier le projet

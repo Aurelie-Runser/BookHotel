@@ -1,16 +1,36 @@
 services:
 
-  book-hotel--back:
-    container_name: book-hotel--back
-    build: ./BookHotel.Api
+  book-hotel--back--gateway:
+    container_name: book-hotel--back--gateway
+    build: ./BookHotel.Gateway
     ports:
       - "5005:8080"
+    environment:
+      - FRONTEND_URL=http://localhost:5173
+      - ASPNETCORE_URLS=http://+:8080
+    depends_on:
+      - book-hotel--back--api
+        # condition: service_healthy
+      - book-hotel--back--analyses
+        # condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--gateway:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  book-hotel--back--analyses:
+    container_name: book-hotel--back--analyses
+    build: ./BookHotel.Analyses
+    ports:
+      - "5007:8082"
     env_file:
       - .env
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8082
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - FRONTEND_URL=http://localhost:5173
       - JWT_ISSUER=BookHotelApi
       - JWT_AUDIENCE=http://localhost:5005
       - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
@@ -18,10 +38,35 @@ services:
       book-hotel--db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail http://book-hotel--back:8080/health || exit 1"]
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--analyses:8082/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  book-hotel--back--api:
+    container_name: book-hotel--back--api
+    build: ./BookHotel.Api
+    ports:
+      - "5006:8081"
+    env_file:
+      - .env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8081
+      - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - JWT_ISSUER=BookHotelApi
+      - JWT_AUDIENCE=http://localhost:5005
+      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
+    depends_on:
+      book-hotel--db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--api:8081/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
+      start_period: 5s
 
   book-hotel--db:
     container_name: book-hotel--db
@@ -39,6 +84,5 @@ services:
       retries: 3
 
 volumes:
-  # grafana-data:
   pgdata:
   
