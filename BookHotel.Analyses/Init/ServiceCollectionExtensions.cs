@@ -4,8 +4,11 @@ using System.Text;
 using BookHotelAnalyses.Data;
 using BookHotelAnalyses.Repository;
 using BookHotelAnalyses.Services;
+using BookHotelAnalyses.SoapContracts;
+using BookHotelAnalyses.SoapServices;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using SoapCore;
 
 namespace BookHotelAnalyses.Init
 {
@@ -25,6 +28,8 @@ namespace BookHotelAnalyses.Init
             services.AddScoped<RevenueMonthlyRepo>();
 
             services.AddScoped<RevenueMonthlyService>();
+
+            services.AddScoped<IAnalysesService, AnalysesService>();
 
             // CORS
             services.AddCors(options =>
@@ -65,6 +70,8 @@ namespace BookHotelAnalyses.Init
 
             // Contrôleurs
             services.AddControllers();
+
+            services.AddSoapCore();
 
             // Swagger
             services.AddEndpointsApiExplorer();

@@ -2,7 +2,9 @@ using System.Security.Cryptography;
 using BookHotelAnalyses.Data;
 using BookHotelAnalyses.Init;
 using BookHotelAnalyses.Middlewares;
+using BookHotelAnalyses.SoapContracts;
 using Microsoft.AspNetCore.Builder;
+using SoapCore;
 // using Prometheus;
 
 namespace BookHotelAnalyses
@@ -67,7 +69,17 @@ namespace BookHotelAnalyses
                 // });
                 // app.MapMetrics();
 
-                app.MapControllers();
+
+                app.UseEndpoints(endpoints =>
+                {
+                    endpoints.MapControllers();
+                    endpoints.UseSoapEndpoint<IAnalysesService>(
+                        "/AnalysesService.svc",
+                        new SoapEncoderOptions(),
+                        SoapSerializer.DataContractSerializer
+                    );
+                });
+
 
                 app.Run();
             }

@@ -28,7 +28,6 @@ namespace BookHotelAnalyses.Repository
                 })
                 .Select(g => new RevenueMonthlyDto
                 {
-                    RoomId = g.Key.RoomId,
                     RoomName = g.Key.RoomName,
                     Year = g.Key.Year,
                     Month = g.Key.Month,
