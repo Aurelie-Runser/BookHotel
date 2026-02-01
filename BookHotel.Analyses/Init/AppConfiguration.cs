@@ -3,7 +3,7 @@ namespace BookHotelAnalyses.Init
     public class AppConfiguration
     {
         public string ConnectionString { get; private set; } = string.Empty;
-        public string GatewayUrl { get; private set; } = string.Empty;
+        public string corsUrlAuthorize { get; private set; } = string.Empty;
         
         public static AppConfiguration LoadFromEnvironment()
         {
@@ -29,12 +29,12 @@ namespace BookHotelAnalyses.Init
             if (string.IsNullOrWhiteSpace(config.ConnectionString))
                 throw new InvalidOperationException("La variable pour la Base De Donnée est manquante.");
 
-            // --- Gateway ---
-            var gatewaydUrl = Environment.GetEnvironmentVariable("BACKEND_GATEWAY_URL");
-            if (string.IsNullOrWhiteSpace(gatewaydUrl))
-                throw new InvalidOperationException("La variable pour le Gateway est manquante.");
+            // --- cors ---
+            var corsUrlAuthorize = Environment.GetEnvironmentVariable("CORS_URL_AUTHORIZE");
+            if (string.IsNullOrWhiteSpace(corsUrlAuthorize))
+                throw new InvalidOperationException("La variable pour le cors est manquante.");
 
-            config.GatewayUrl = gatewaydUrl;
+            config.corsUrlAuthorize = corsUrlAuthorize;
 
             return config;
         }

@@ -24,33 +24,28 @@ namespace BookHotelAnalyses
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.GatewayUrl);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.corsUrlAuthorize);
 
                 // --- Build app ---
                 var app = builder.Build();
 
-                app.UseCors("AllowGateway");
+                app.UseCors("AllowCors");
 
                 // app.UseHttpMetrics(); 
-
-                // app.UseRateLimiter();
                 
                 app.MapHealthChecks("/health");
 
-                if (app.Environment.IsDevelopment())
-                {
-                    app.UseSwagger();
-                    app.UseSwaggerUI(setup =>
-                    {
-                        setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel - Analyses V1");
-                    });
-                }
+                // if (app.Environment.IsDevelopment())
+                // {
+                //     app.UseSwagger();
+                //     app.UseSwaggerUI(setup =>
+                //     {
+                //         setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel - Analyses V1");
+                //     });
+                // }
                 
                 app.UseRouting();
 
-                // app.UseAuthentication();
-                // app.UseAuthorization();
-                // app.UseUserExistenceMiddleware();
                 app.UseExceptionMiddleware();
 
                 // app.Use(async (context, next) =>
@@ -72,7 +67,6 @@ namespace BookHotelAnalyses
 
                 app.UseEndpoints(endpoints =>
                 {
-                    endpoints.MapControllers();
                     endpoints.UseSoapEndpoint<IAnalysesService>(
                         "/AnalysesService.svc",
                         new SoapEncoderOptions(),
