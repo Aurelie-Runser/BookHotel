@@ -2,6 +2,7 @@ using BookHotelAnalyses.Models;
 using BookHotelAnalyses.Repository;
 using BookHotelAnalyses.DTOs;
 using System.ComponentModel.DataAnnotations;
+using System.Linq.Expressions;
 
 namespace BookHotelAnalyses.Services
 {
@@ -14,12 +15,20 @@ namespace BookHotelAnalyses.Services
             _revenueMonthlyRepo = revenueMonthlyRepo;
         }
 
-        public List<RevenueMonthlyDto> GetRevenueMonthly(int year, int month)
+        public RevenueMonthlyDto GetRevenueMonthly(int year, int month)
         {
-            return _revenueMonthlyRepo.GetRevenueMonthly()
-                .Where(r => r.Year == year && r.Month == month)
+            var rooms = _revenueMonthlyRepo.GetRevenueMonthly(year, month)
                 .Take(5)
                 .ToList();
+
+            var revenuMonthly = new RevenueMonthlyDto
+            {
+                Year = year,
+                Month = month,
+                Rooms = rooms
+            };
+
+            return revenuMonthly;
         }
 
     }

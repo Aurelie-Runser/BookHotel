@@ -7,6 +7,6 @@ namespace BookHotelAnalyses.SoapContracts
     public interface IAnalysesService
     {
         [OperationContract]
-        List<RevenueMonthlyDto> GetRevenueMonthly(int year, int month);
+        RevenueMonthlyDto GetRevenueMonthly(int year, int month);
     }
 }

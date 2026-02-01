@@ -13,10 +13,10 @@ namespace BookHotelAnalyses.SoapServices
             _revenueMonthlyService = revenueMonthlyService ?? throw new ArgumentNullException(nameof(revenueMonthlyService));
         }
 
-        public List<RevenueMonthlyDto> GetRevenueMonthly(int year, int month)
+        public RevenueMonthlyDto GetRevenueMonthly(int year, int month)
         {
             var result = _revenueMonthlyService.GetRevenueMonthly(year, month);
-            return result ?? new List<RevenueMonthlyDto>();
+            return result ?? new RevenueMonthlyDto();
         }
     }
 

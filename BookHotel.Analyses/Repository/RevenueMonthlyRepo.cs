@@ -14,31 +14,25 @@ namespace BookHotelAnalyses.Repository
             _context = context;
         }
 
-        public List<RevenueMonthlyDto>? GetRevenueMonthly()
+        public List<RoomRevenueDto>? GetRevenueMonthly(int year, int month)
         {
             return _context.Bookings
                 .Include(b => b.BookingRoom)
                 .AsEnumerable()
+                .Where(b => b.BookingStartDate.Year == year && b.BookingStartDate.Month == month)
                 .GroupBy(b => new
                 {
                     b.BookingRoom!.RoomId,
                     b.BookingRoom.RoomName,
-                    Year = b.BookingStartDate.Year,
-                    Month = b.BookingStartDate.Month
                 })
-                .Select(g => new RevenueMonthlyDto
+                .Select(g => new RoomRevenueDto
                 {
                     RoomName = g.Key.RoomName,
-                    Year = g.Key.Year,
-                    Month = g.Key.Month,
                     Revenue = g.Sum(b =>
                         (b.BookingEndDate.DayNumber - b.BookingStartDate.DayNumber)
                         * b.BookingRoom!.RoomPrice
                     )
                 })
-                .OrderBy(r => r.Year)
-                .ThenBy(r => r.Month)
-                .ThenByDescending(r => r.Revenue)
                 .ToList();
         }
 
