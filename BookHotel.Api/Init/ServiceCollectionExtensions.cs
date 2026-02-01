@@ -9,6 +9,7 @@ using BookHotelApi.Utils;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Security.Cryptography;
 
 namespace BookHotelApi.Init
 {
@@ -17,12 +18,26 @@ namespace BookHotelApi.Init
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
             string connectionString,
-            string gatewaydUrl
+            string corsUrlAuthorize,
+            string jwtIssuer,
+            string jwtAudience,
+            string jwtSecret,
+            string serviceAnalysesUrl
         )
         {
             // DbContext
             services.AddDbContext<BookHotelApiContext>(options =>
                 options.UseNpgsql(connectionString));
+
+            // Connection Service Analyses
+            services.AddHttpClient("AnalysesClient", client =>
+            {
+                client.BaseAddress = new Uri(serviceAnalysesUrl);
+                client.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddScoped<SoapHelper>();
+
+            services.AddScoped<JwtService>();
 
             // Dépendances métier (Repo & Services)
             services.AddScoped<RoleRepo>();
@@ -32,21 +47,20 @@ namespace BookHotelApi.Init
             services.AddScoped<BookingRepo>();
             services.AddScoped<AssociateRepo>();
 
-            services.AddScoped<JwtService>();
-
             services.AddScoped<RoleService>();
             services.AddScoped<UserService>();
             services.AddScoped<ExtraService>();
             services.AddScoped<RoomService>();
             services.AddScoped<BookingService>();
             services.AddScoped<AssociateService>();
+            services.AddScoped<AnalysesService>();
 
             // CORS
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowGateway", policy =>
                 {
-                    policy.WithOrigins(gatewaydUrl)
+                    policy.WithOrigins(corsUrlAuthorize)
                           .AllowAnyMethod()
                           .AllowAnyHeader();
                 });
@@ -58,6 +72,28 @@ namespace BookHotelApi.Init
             services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = 429;
+
+                options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+                {
+                    var userId = httpContext.User.Identity?.Name
+                            ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                            ?? "anonymous";
+
+                    // Hachage pour anonymiser userId/IP
+                    using var sha256 = SHA256.Create();
+                    var hash = Convert.ToBase64String(sha256.ComputeHash(Encoding.UTF8.GetBytes(userId)));
+                    var key = hash;
+
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey: key,
+                        factory: partition => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 100,            // 100 requêtes
+                            Window = TimeSpan.FromMinutes(1), // par minute
+                            QueueLimit = 0,
+                            AutoReplenishment = true
+                        });
+                });
 
                 options.AddFixedWindowLimiter("authLimiter", opt =>
                     {
@@ -87,10 +123,10 @@ namespace BookHotelApi.Init
                         ValidateLifetime = true,
                         ValidateIssuerSigningKey = true,
 
-                        ValidIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER"),
-                        ValidAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE"),
+                        ValidIssuer = jwtIssuer,
+                        ValidAudience = jwtAudience,
                         IssuerSigningKey = new SymmetricSecurityKey(
-                            Encoding.UTF8.GetBytes(Environment.GetEnvironmentVariable("JWT_KEY")!)
+                            Encoding.UTF8.GetBytes(jwtSecret!)
                         ),
 
                         ClockSkew = TimeSpan.Zero
@@ -109,11 +145,6 @@ namespace BookHotelApi.Init
                     {
                         Version = "v1",
                         Title = "Book Hotel - API V1"
-                    });
-                    opt.AddServer(new OpenApiServer
-                    {
-                        Url = gatewaydUrl + "/api",
-                        Description = "Through API Gateway"
                     });
                     opt.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                     {

@@ -23,7 +23,7 @@ namespace RoomBookingApi
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.GatewayUrl);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.corsUrlAuthorize, appConfig.jwtIssuer, appConfig.jwtAudience, appConfig.jwtSecret, appConfig.serviceAnalysesUrl);
 
                 // --- Build app ---
                 var app = builder.Build();
@@ -56,7 +56,7 @@ namespace RoomBookingApi
                 }
 
                 app.UseUserExistenceMiddleware();
-                // app.UseExceptionMiddleware();
+                app.UseExceptionMiddleware();
 
                 app.MapHealthChecks("/health");
 
