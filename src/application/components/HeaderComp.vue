@@ -15,7 +15,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="sticky top-4 p-4 max-w-7xl mx-auto bg-blue-50 rounded-lg shadow mt-4">
+  <header class="sticky z-50 top-4 p-4 max-w-7xl mx-auto bg-blue-50 rounded-lg shadow mt-4">
     <nav>
       <ul class="flex flex-wrap gap-3 items-center justify-end">
         <li>
@@ -44,6 +44,9 @@ onUnmounted(() => {
             </li>
             <li>
               <RouterLink to="/admin/extras" class="btn btn-invert">Gérer Extras</RouterLink>
+            </li>
+            <li>
+              <RouterLink to="/analyses/revenue-monthly" class="btn btn-invert">Vue CA</RouterLink>
             </li>
           </template>
 

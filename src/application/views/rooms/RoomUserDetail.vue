@@ -86,8 +86,9 @@ onMounted(() => {
 
       <div class="bg-white rounded-lg shadow-lg overflow-hidden">
         <!-- Image -->
-        <div class="h-96 bg-gradient-to-br from-blue-100 to-purple-100 flex items-center justify-center">
-          <span class="text-9xl">🏨</span>
+        <div class="h-96 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
+          <img v-if="room.roomPictureUrl" :src="`data:image/png;base64,${room.roomPictureUrl}`" alt="photo de la chambre" class="w-full h-full object-cover">
+          <span v-else class="text-9xl">🏨</span>
         </div>
 
         <!-- Contenu -->
