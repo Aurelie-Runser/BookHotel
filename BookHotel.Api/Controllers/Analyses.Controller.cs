@@ -21,7 +21,7 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet("revenue-monthly")]
-        public async Task<IActionResult> GetRevenueMonthly(int? year, int? month)
+        public async Task<IActionResult> GetRevenueMonthly([FromQuery] int? year, [FromQuery] int? month)
         {
             int currentYear = year ?? DateTime.Now.Year;
             int currentMonth = month ?? DateTime.Now.Month;
