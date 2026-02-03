@@ -9,7 +9,7 @@ function initStorage(token: string, role: string) {
 
 export async function GetProfil(): Promise<UserDto> {
   try {
-    const response = await apiClient.get('/api/user/profil/')
+    const response = await apiClient.get('/user/profil/')
 
     return response.data
   } catch (error) {
@@ -25,7 +25,7 @@ export async function GetProfil(): Promise<UserDto> {
 
 export async function AddUser(user: UserCreateDto) : Promise<boolean>{
   try {
-    const response = await apiClient.post('/api/user', user)
+    const response = await apiClient.post('/user', user)
 
     initStorage(response.data.token, response.data.role)
 
@@ -40,7 +40,7 @@ export async function AddUser(user: UserCreateDto) : Promise<boolean>{
 
 export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
   try {
-    const response = await apiClient.post('/api/user/login', user)
+    const response = await apiClient.post('/user/login', user)
 
     initStorage(response.data.token, response.data.role)
     
@@ -55,7 +55,7 @@ export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
 
 export async function UpdateUser(user: UserUpdateDto) {
   try {
-    const response = await apiClient.put('/api/user', user)
+    const response = await apiClient.put('/user', user)
     return response.data.message
   } catch (error) {
     console.error('Erreur lors de la modification de votre compte :', error)
@@ -67,7 +67,7 @@ export async function UpdateUser(user: UserUpdateDto) {
 
 export async function DeleteUser() {
   try {
-    const response = await apiClient.delete('/api/user')
+    const response = await apiClient.delete('/user')
     return response.data.message
   } catch (error) {
     console.error('Erreur lors de la suppression de votre compte :', error)
