@@ -13,9 +13,11 @@ import ProfilView from "@/application/views/user/ProfilView.vue";
 import RegisterView from "@/application/views/user/RegisterView.vue";
 import LoginView from "@/application/views/user/LoginView.vue";
 
-import UsersView from "@/application/views/admin/UsersView.vue";
 import AdminLayout from "@/application/views/admin/AdminLayout.vue";
+import UsersView from "@/application/views/admin/UsersView.vue";
 import { RolesEnum } from "../composables/roleEnum";
+
+import RevenueView from "@/application/views/analyses/RevenueView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -55,6 +57,19 @@ const router = createRouter({
       name: "profil",
       component: ProfilView,
       meta: { requiresAuth: true },
+    },
+
+    {
+      path: "/analyses",
+      component: AdminLayout,
+      meta: { requiresAuth: true, roles: [RolesEnum.Responsable, RolesEnum.Administrateur] },
+      children: [
+        {
+          path: "revenue-monthly",
+          name: "analyses-revenue-montrhly",
+          component: RevenueView,
+        },
+      ]
     },
 
     {
