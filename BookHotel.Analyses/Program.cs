@@ -2,7 +2,9 @@ using System.Security.Cryptography;
 using BookHotelAnalyses.Data;
 using BookHotelAnalyses.Init;
 using BookHotelAnalyses.Middlewares;
+using BookHotelAnalyses.SoapContracts;
 using Microsoft.AspNetCore.Builder;
+using SoapCore;
 // using Prometheus;
 
 namespace BookHotelAnalyses
@@ -22,14 +24,14 @@ namespace BookHotelAnalyses
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.corsUrlAuthorize);
 
                 // --- Build app ---
                 var app = builder.Build();
 
-                // app.UseHttpMetrics(); 
+                app.UseCors("AllowCors");
 
-                // app.UseRateLimiter();
+                // app.UseHttpMetrics(); 
                 
                 app.MapHealthChecks("/health");
 
@@ -38,16 +40,12 @@ namespace BookHotelAnalyses
                 //     app.UseSwagger();
                 //     app.UseSwaggerUI(setup =>
                 //     {
-                //         setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel Analyses V1");
+                //         setup.SwaggerEndpoint("/swagger/v1/swagger.json", "Book Hotel - Analyses V1");
                 //     });
                 // }
                 
-                app.UseHttpsRedirection();
                 app.UseRouting();
 
-                // app.UseAuthentication();
-                // app.UseAuthorization();
-                // app.UseUserExistenceMiddleware();
                 app.UseExceptionMiddleware();
 
                 // app.Use(async (context, next) =>
@@ -66,7 +64,16 @@ namespace BookHotelAnalyses
                 // });
                 // app.MapMetrics();
 
-                app.MapControllers();
+
+                app.UseEndpoints(endpoints =>
+                {
+                    endpoints.UseSoapEndpoint<IAnalysesService>(
+                        "/AnalysesService.svc",
+                        new SoapEncoderOptions(),
+                        SoapSerializer.DataContractSerializer
+                    );
+                });
+
 
                 app.Run();
             }

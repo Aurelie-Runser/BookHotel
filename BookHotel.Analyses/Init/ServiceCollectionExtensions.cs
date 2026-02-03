@@ -1,9 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-// using Microsoft.OpenAnalyses.Models;
+using Microsoft.OpenApi.Models;
 using System.Text;
 using BookHotelAnalyses.Data;
+using BookHotelAnalyses.Repository;
+using BookHotelAnalyses.Services;
+using BookHotelAnalyses.SoapContracts;
+using BookHotelAnalyses.SoapServices;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using SoapCore;
 
 namespace BookHotelAnalyses.Init
 {
@@ -11,7 +16,8 @@ namespace BookHotelAnalyses.Init
     {
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
-            string connectionString
+            string connectionString,
+            string corsUrlAuthorize
         )
         {
             // DbContext
@@ -19,78 +25,28 @@ namespace BookHotelAnalyses.Init
                 options.UseNpgsql(connectionString));
 
             // Dépendances métier (Repo & Services)
-            // services.AddScoped<RoleRepo>();
-            // services.AddScoped<UserRepo>();
-            // services.AddScoped<ExtraRepo>();
-            // services.AddScoped<RoomRepo>();
-            // services.AddScoped<BookingRepo>();
-            // services.AddScoped<AssociateRepo>();
+            services.AddScoped<RevenueMonthlyRepo>();
 
-            // services.AddScoped<RoleService>();
-            // services.AddScoped<UserService>();
-            // services.AddScoped<ExtraService>();
-            // services.AddScoped<RoomService>();
-            // services.AddScoped<BookingService>();
-            // services.AddScoped<AssociateService>();
+            services.AddScoped<RevenueMonthlyService>();
+
+            services.AddScoped<IAnalysesService, AnalysesService>();
+
+            // CORS
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowCors", policy =>
+                {
+                    policy.WithOrigins(corsUrlAuthorize)
+                          .AllowAnyMethod()
+                          .AllowAnyHeader();
+                });
+            });
 
             services.AddHealthChecks();
 
-            // Rate Limite (100/minute/personne)
-            // services.AddRateLimiter(options =>
-            // {
-            //     options.RejectionStatusCode = 429;
+            services.AddSoapCore();
 
-            //     options.AddFixedWindowLimiter("authLimiter", opt =>
-            //         {
-            //             opt.PermitLimit = 5;
-            //             opt.Window = TimeSpan.FromMinutes(1);
-            //             opt.QueueLimit = 0;
-            //             opt.AutoReplenishment = true;
-            //         });
-
-            //     options.AddFixedWindowLimiter("bookingLimiter", opt =>
-            //         {
-            //             opt.PermitLimit = 3;
-            //             opt.Window = TimeSpan.FromHours(1);
-            //             opt.QueueLimit = 0;
-            //             opt.AutoReplenishment = true;
-            //         });
-            // });
-
-            // services.AddAuthorization();
-
-            // Contrôleurs
-            services.AddControllers();
-
-            // Swagger
-            // services.AddEndpointsAnalysesExplorer();
-            // services.AddSwaggerGen(opt =>
-            //     {
-            //         opt.SwaggerDoc("v1", new OpenAnalysesInfo
-            //         {
-            //             Version = "v1",
-            //             Title = "Book Hotel - Analyses"
-            //         });
-            //         opt.AddSecurityDefinition("Bearer", new OpenAnalysesSecurityScheme
-            //         {
-            //             Name = "Authorization",
-            //             Type = SecuritySchemeType.Http,
-            //             Scheme = "bearer",
-            //             BearerFormat = "JWT",
-            //             In = ParameterLocation.Header,
-            //             Description = "Entrez le token JWT obtenu grâce au endpoint POST /user/login"
-            //         });
-            //         opt.AddSecurityRequirement(new OpenAnalysesSecurityRequirement
-            //         {
-            //             {
-            //                 new OpenAnalysesSecurityScheme
-            //                 {
-            //                     Reference = new OpenAnalysesReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
-            //                 },
-            //                 new List<string>()
-            //             }
-            //         });
-            //     });
+            services.AddEndpointsApiExplorer();
 
             return services;
         }

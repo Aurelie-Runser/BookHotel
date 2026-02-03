@@ -3,6 +3,7 @@ namespace BookHotelAnalyses.Init
     public class AppConfiguration
     {
         public string ConnectionString { get; private set; } = string.Empty;
+        public string corsUrlAuthorize { get; private set; } = string.Empty;
         
         public static AppConfiguration LoadFromEnvironment()
         {
@@ -26,7 +27,14 @@ namespace BookHotelAnalyses.Init
             }
 
             if (string.IsNullOrWhiteSpace(config.ConnectionString))
-                throw new InvalidOperationException("La variable DEFAULT_CONNECTION ou SCALINGO_POSTGRESQL_URL est manquante.");
+                throw new InvalidOperationException("La variable pour la Base De Donnée est manquante.");
+
+            // --- cors ---
+            var corsUrlAuthorize = Environment.GetEnvironmentVariable("CORS_URL_AUTHORIZE");
+            if (string.IsNullOrWhiteSpace(corsUrlAuthorize))
+                throw new InvalidOperationException("La variable pour le cors est manquante.");
+
+            config.corsUrlAuthorize = corsUrlAuthorize;
 
             return config;
         }

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace BookHotelApi.Controllers
 {
     [ApiController]
+    [Authorize(Roles = Roles.Administrateur)]
     [Route("/admin")]
     public class AdminController : ControllerBase
     {
@@ -19,7 +20,6 @@ namespace BookHotelApi.Controllers
             _userService = userService;
         }
 
-        [Authorize(Roles = Roles.Administrateur)]
         [HttpGet("users")]
         public ActionResult GetUsersAdmin()
         {
@@ -34,7 +34,6 @@ namespace BookHotelApi.Controllers
             return Ok(data);
         }
 
-        [Authorize(Roles = Roles.Administrateur)]
         [HttpPut("users")]
         public IActionResult UpdateUsersAdmin([FromBody] UserAdminDto[] users)
         {

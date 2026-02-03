@@ -13,6 +13,7 @@ namespace BookHotelApi.Data
             SeedAdminUser(context);
             SeedRooms(context);
             SeedExtras(context);
+            SeedBookings(context);
         }
 
         private static void SeedRoles(BookHotelApiContext context)
@@ -21,9 +22,9 @@ namespace BookHotelApi.Data
 
             context.Roles.AddRange(new[]
             {
-                new Role { RoleName = "Utilisateur" },
+                new Role { RoleName = "Administrateur" },
                 new Role { RoleName = "Responsable" },
-                new Role { RoleName = "Administrateur" }
+                new Role { RoleName = "Utilisateur" }
             });
 
             context.SaveChanges();
@@ -114,5 +115,45 @@ namespace BookHotelApi.Data
 
             context.SaveChanges();
         }
+
+        private static void SeedBookings(BookHotelApiContext context)
+        {
+            if (context.Bookings.Any()) return;
+
+            var user = context.Users.FirstOrDefault();
+            if (user == null) return;
+
+            var rooms = context.Rooms.ToList();
+            var extras = context.Extras.ToList();
+            var rand = new Random();
+
+            var bookings = new List<Booking>();
+
+            for (int i = 0; i < 10; i++)
+            {
+                var room = rooms[rand.Next(rooms.Count)];
+                var start = DateOnly.FromDateTime(DateTime.Today.AddDays(-rand.Next(30)));
+                var length = rand.Next(1, 5); // 1 à 4 nuits
+                var end = start.AddDays(length);
+
+                // Ajouter 0 à 2 extras aléatoires
+                var bookingExtras = extras.OrderBy(e => rand.Next()).Take(rand.Next(0, 3))
+                                          .Select(e => new Associate { AssociateExtraId = e.ExtraId })
+                                          .ToList();
+
+                bookings.Add(new Booking
+                {
+                    BookingUserId = user.UserId,
+                    BookingRoomId = room.RoomId,
+                    BookingStartDate = start,
+                    BookingEndDate = end,
+                    Associates = bookingExtras
+                });
+            }
+
+            context.Bookings.AddRange(bookings);
+            context.SaveChanges();
+        }
+
     }
 }
