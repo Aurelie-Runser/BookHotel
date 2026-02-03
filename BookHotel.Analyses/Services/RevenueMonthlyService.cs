@@ -18,7 +18,6 @@ namespace BookHotelAnalyses.Services
         public RevenueMonthlyDto GetRevenueMonthly(int year, int month)
         {
             var rooms = _revenueMonthlyRepo.GetRevenueMonthly(year, month)
-                .Take(5)
                 .ToList();
 
             var revenuMonthly = new RevenueMonthlyDto

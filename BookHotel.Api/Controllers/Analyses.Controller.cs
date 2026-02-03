@@ -4,12 +4,15 @@ using System.Xml.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using BookHotelApi.DTOs;
 using BookHotelApi.Services;
+using Microsoft.IdentityModel.Tokens;
+using BookHotelApi.Utils;
 
 namespace BookHotelApi.Controllers
 {
     [ApiController]
-    // [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
+    [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
     [Route("analyses")]
     public class AnalysesController : ControllerBase
     {
@@ -21,7 +24,7 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet("revenue-monthly")]
-        public async Task<IActionResult> GetRevenueMonthly([FromQuery] int? year, [FromQuery] int? month)
+        public async Task<ActionResult<RevenueMonthlyDto>> GetRevenueMonthly([FromQuery] int? year, [FromQuery] int? month)
         {
             int currentYear = year ?? DateTime.Now.Year;
             int currentMonth = month ?? DateTime.Now.Month;

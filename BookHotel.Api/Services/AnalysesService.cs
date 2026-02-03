@@ -1,6 +1,7 @@
 using System.Net.Http;
 using System.Text;
 using System.Xml.Linq;
+using BookHotelApi.DTOs;
 using BookHotelApi.Utils;
 using OpenTelemetry.Trace;
 
@@ -16,7 +17,7 @@ namespace BookHotelApi.Services
             _soapHelper = soapHelper;
         }
 
-        public async Task<object?> GetRevenueMonthly(int year, int month)
+        public async Task<RevenueMonthlyDto?> GetRevenueMonthly(int year, int month)
         {
             var parameters = new Dictionary<string, object>
             {
@@ -30,19 +31,21 @@ namespace BookHotelApi.Services
                 return null;
             
             var rooms = xdoc.Descendants(nsDto + "RoomRevenueDto")
-                .Select(x => new
+                .Select(x => new RoomRevenueDto
                 {
                     RoomName = (string?)x.Element(nsDto + "RoomName") ?? "",
-                    Revenue = (decimal?)x.Element(nsDto + "Revenue") ?? 0
+                    Revenue = (decimal?)x.Element(nsDto + "Revenue") ?? 0,
+                    Days = (int?)x.Element(nsDto + "Days") ?? 0
                 })
                 .ToList();
 
-            return new
+            return new RevenueMonthlyDto
             {
                 Year = year,
                 Month = month,
                 Rooms = rooms.Any() ? rooms : null
             };
         }
+
     }
 }

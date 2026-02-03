@@ -10,7 +10,7 @@ namespace BookHotelAnalyses.SoapServices
 
         public AnalysesService(RevenueMonthlyService revenueMonthlyService)
         {
-            _revenueMonthlyService = revenueMonthlyService ?? throw new ArgumentNullException(nameof(revenueMonthlyService));
+            _revenueMonthlyService = revenueMonthlyService;
         }
 
         public RevenueMonthlyDto GetRevenueMonthly(int year, int month)
@@ -18,6 +18,7 @@ namespace BookHotelAnalyses.SoapServices
             var result = _revenueMonthlyService.GetRevenueMonthly(year, month);
             return result ?? new RevenueMonthlyDto();
         }
+
     }
 
 }

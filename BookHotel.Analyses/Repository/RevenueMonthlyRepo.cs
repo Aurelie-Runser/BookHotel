@@ -31,6 +31,9 @@ namespace BookHotelAnalyses.Repository
                     Revenue = g.Sum(b =>
                         (b.BookingEndDate.DayNumber - b.BookingStartDate.DayNumber)
                         * b.BookingRoom!.RoomPrice
+                    ),
+                    Days = g.Sum(b =>
+                        b.BookingEndDate.DayNumber - b.BookingStartDate.DayNumber
                     )
                 })
                 .ToList();

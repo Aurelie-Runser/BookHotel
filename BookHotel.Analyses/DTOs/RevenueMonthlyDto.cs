@@ -26,6 +26,9 @@ namespace BookHotelAnalyses.DTOs
 
         [DataMember]
         public decimal Revenue { get; set; }
+
+        [DataMember]
+        public int Days { get; set; } = 0;
     }
 }
 
