@@ -60,8 +60,8 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 </script>
 
 <template>
-    <main>
-        <h1>Dashboard</h1>
+    <section>
+        <h1 class="title">C.A. & Jours Réservé / Chambre / Mois</h1>
 
         <form>
             <label for="year-select" class="sr-only">Année sélectionné&nbsp:</label>
@@ -110,5 +110,5 @@ const showToastMessage = (message: string, type: "success" | "error") => {
             :type="toastType"
             @close="showToast = false"
         />
-    </main>
+    </section>
 </template>

@@ -116,7 +116,7 @@ onMounted(() => {
             showFilters ? 'block' : 'hidden lg:block'
           ]"
         >
-          <div class="bg-white rounded-lg shadow p-6 sticky top-4">
+          <div class="bg-white rounded-lg shadow p-6 sticky top-28">
             <div class="flex items-center justify-between mb-6">
               <h2 class="text-xl font-bold">Filtres</h2>
               <button

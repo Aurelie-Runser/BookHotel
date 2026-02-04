@@ -19,18 +19,18 @@ onUnmounted(() => {
     <nav>
       <ul class="flex flex-wrap gap-3 items-center justify-end">
         <li>
-          <RouterLink to="/">Accueil</RouterLink>
+          <RouterLink to="/" active-class="nav-active">Accueil</RouterLink>
         </li>
         <li class="mr-auto">
-          <RouterLink to="/rooms">Les Chambres</RouterLink>
+          <RouterLink to="/rooms" active-class="nav-active">Les Chambres</RouterLink>
         </li>
 
         <template v-if="!isLogin">
           <li>
-            <RouterLink to="/login" class="btn btn-neutral">Connexion</RouterLink>
+            <RouterLink to="/login" class="btn btn-neutral" active-class="btn-nav-active">Connexion</RouterLink>
           </li>
           <li>
-            <RouterLink to="/register" class="btn btn-invert">Inscription</RouterLink>
+            <RouterLink to="/register" class="btn btn-invert" active-class="btn-nav-active">Inscription</RouterLink>
           </li>
         </template>
 
@@ -40,27 +40,24 @@ onUnmounted(() => {
                       ||  userRole === RolesEnum.Administrateur"
           >
             <li>
-              <RouterLink to="/admin/rooms" class="btn btn-invert">Gérer Chambres</RouterLink>
+              <RouterLink to="/analyses" class="btn btn-invert" active-class="btn-nav-active">Dashbord Analyses</RouterLink>
             </li>
             <li>
-              <RouterLink to="/admin/extras" class="btn btn-invert">Gérer Extras</RouterLink>
+              <RouterLink to="/admin/rooms" class="btn btn-invert" active-class="btn-nav-active">Gérer Chambres</RouterLink>
             </li>
             <li>
-              <RouterLink to="/analyses/revenue-monthly" class="btn btn-invert">Vue CA</RouterLink>
-            </li>
-            <li>
-              <RouterLink to="/analyses/when-booking" class="btn btn-invert">Quand ?</RouterLink>
+              <RouterLink to="/admin/extras" class="btn btn-invert" active-class="btn-nav-active">Gérer Extras</RouterLink>
             </li>
           </template>
 
           <template v-if="userRole === RolesEnum.Administrateur">
             <li>
-              <RouterLink to="/admin/users" class="btn btn-invert">Gérer les Rôles</RouterLink>
+              <RouterLink to="/admin/users" class="btn btn-invert" active-class="btn-nav-active">Gérer les Rôles</RouterLink>
             </li>
           </template>
 
           <li>
-            <RouterLink to="/profil" class="btn btn-neutral">Mon Compte</RouterLink>
+            <RouterLink to="/profil" class="btn btn-neutral" active-class="btn-nav-active">Mon Compte</RouterLink>
           </li>
         </template>
       </ul>
