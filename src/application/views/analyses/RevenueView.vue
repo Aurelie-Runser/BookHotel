@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue"
-import type { RevenueMonthly, RoomRevenueMonthly } from '@/domain/models/analysesModels'
+import type { RevenueMonthly, RoomRevenueMonthly } from '@/domain/models/Analyses/RevenueMonthlyModels'
 import { GetRevenueMonthly } from "@/domain/services/analysesService"
 import LoadIcon from "@/application/components/icons/LoadIcon.vue"
 import ToastComp from "@/application/components/ToastComp.vue"
