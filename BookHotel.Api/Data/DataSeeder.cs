@@ -66,30 +66,13 @@ namespace BookHotelApi.Data
 
             context.Rooms.AddRange(new[]
             {
-                new Room {
-                    RoomName = "Chambre 1",
-                    RoomDescription = "Description 1",
-                    RoomPrice = 100,
-                    RoomCapacity = 2,
-                    RoomStar = 2,
-                    RoomIsOpen = true
-                },
-                new Room {
-                    RoomName = "Chambre 2",
-                    RoomDescription = "Description 2",
-                    RoomPrice = 900,
-                    RoomCapacity = 3,
-                    RoomStar = 4,
-                    RoomIsOpen = true
-                },
-                new Room {
-                    RoomName = "Chambre 3",
-                    RoomDescription = "Description 3",
-                    RoomPrice = 1000,
-                    RoomCapacity = 5,
-                    RoomStar = 5,
-                    RoomIsOpen = false
-                }
+                new Room { RoomName = "Chambre 1", RoomDescription = "Chambre cosy pour 2 personnes", RoomPrice = 100, RoomCapacity = 2, RoomStar = 2, RoomIsOpen = true },
+                new Room { RoomName = "Chambre 2", RoomDescription = "Chambre double supérieure", RoomPrice = 200, RoomCapacity = 3, RoomStar = 3, RoomIsOpen = true },
+                new Room { RoomName = "Chambre 3", RoomDescription = "Suite familiale", RoomPrice = 350, RoomCapacity = 5, RoomStar = 4, RoomIsOpen = true },
+                new Room { RoomName = "Chambre 4", RoomDescription = "Chambre simple économique", RoomPrice = 80, RoomCapacity = 1, RoomStar = 2, RoomIsOpen = true },
+                new Room { RoomName = "Chambre 5", RoomDescription = "Suite romantique", RoomPrice = 400, RoomCapacity = 2, RoomStar = 5, RoomIsOpen = true },
+                new Room { RoomName = "Chambre 6", RoomDescription = "Suite luxe avec vue", RoomPrice = 500, RoomCapacity = 4, RoomStar = 5, RoomIsOpen = true },
+                new Room { RoomName = "Chambre 7", RoomDescription = "Suite familiale", RoomPrice = 400, RoomCapacity = 6, RoomStar = 5, RoomIsOpen = false }
             });
 
             context.SaveChanges();
@@ -120,8 +103,8 @@ namespace BookHotelApi.Data
         {
             if (context.Bookings.Any()) return;
 
-            var user = context.Users.FirstOrDefault();
-            if (user == null) return;
+            var users = context.Users.ToList();
+            if (!users.Any()) return;
 
             var rooms = context.Rooms.ToList();
             var extras = context.Extras.ToList();
@@ -129,17 +112,20 @@ namespace BookHotelApi.Data
 
             var bookings = new List<Booking>();
 
-            for (int i = 0; i < 10; i++)
+            for (int i = 0; i < 30; i++) // 30 réservations
             {
+                var user = users[rand.Next(users.Count)];
                 var room = rooms[rand.Next(rooms.Count)];
-                var start = DateOnly.FromDateTime(DateTime.Today.AddDays(-rand.Next(30)));
-                var length = rand.Next(1, 5); // 1 à 4 nuits
+
+                // Dates aléatoires sur les 90 derniers jours
+                var start = DateOnly.FromDateTime(DateTime.Today.AddDays(-rand.Next(90)));
+                var length = rand.Next(1, 7); // 1 à 6 nuits
                 var end = start.AddDays(length);
 
-                // Ajouter 0 à 2 extras aléatoires
-                var bookingExtras = extras.OrderBy(e => rand.Next()).Take(rand.Next(0, 3))
-                                          .Select(e => new Associate { AssociateExtraId = e.ExtraId })
-                                          .ToList();
+                // 0 à 3 extras aléatoires
+                var bookingExtras = extras.OrderBy(e => rand.Next()).Take(rand.Next(0, 4))
+                                        .Select(e => new Associate { AssociateExtraId = e.ExtraId })
+                                        .ToList();
 
                 bookings.Add(new Booking
                 {
