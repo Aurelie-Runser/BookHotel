@@ -12,5 +12,8 @@ services:
       # Monte ton code local dans /app
       - .:/app
       # Garde node_modules du conteneur (pour éviter conflit local)
-      - /app/node_modules
+      - node_modules:/app/node_modules
     command: ["npm", "run", "dev", "--", "--host"]
+
+volumes:
+  node_modules:
