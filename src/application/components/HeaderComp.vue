@@ -48,6 +48,9 @@ onUnmounted(() => {
             <li>
               <RouterLink to="/analyses/revenue-monthly" class="btn btn-invert">Vue CA</RouterLink>
             </li>
+            <li>
+              <RouterLink to="/analyses/when-booking" class="btn btn-invert">Quand ?</RouterLink>
+            </li>
           </template>
 
           <template v-if="userRole === RolesEnum.Administrateur">

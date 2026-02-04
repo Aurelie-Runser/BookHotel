@@ -18,6 +18,7 @@ import UsersView from "@/application/views/admin/UsersView.vue";
 import { RolesEnum } from "../composables/roleEnum";
 
 import RevenueView from "@/application/views/analyses/RevenueView.vue";
+import WhenBookingView from "@/application/views/analyses/WhenBookingView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -66,8 +67,13 @@ const router = createRouter({
       children: [
         {
           path: "revenue-monthly",
-          name: "analyses-revenue-montrhly",
+          name: "analyses-revenue-monthly",
           component: RevenueView,
+        },
+        {
+          path: "when-booking",
+          name: "analyses-when-booking",
+          component: WhenBookingView,
         },
       ]
     },
