@@ -5,11 +5,11 @@ export interface WhenBooking {
 }
 
 export interface RoomsBooked {
-  RoomName: string;
-  BookingsDates: BookingsOfRooms[];
+  roomName: string;
+  bookingsDates: BookingsOfRooms[];
 }
 
 export interface BookingsOfRooms {
-  BookingStartDate: Date;
-  BookingEndDate: Date;
+  bookingStartDate: Date;
+  bookingEndDate: Date;
 }
