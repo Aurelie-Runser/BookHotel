@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using BookHotelAnalyses.Data;
 using BookHotelAnalyses.Models;
 using BookHotelAnalyses.DTOs;
+using System.Globalization;
 
 namespace BookHotelAnalyses.Repository
 {
@@ -14,33 +15,65 @@ namespace BookHotelAnalyses.Repository
             _context = context;
         }
 
-        public List<RoomsBookedDto> GetWhenBooking(int year, int month)
+        public List<RoomsWeeksDto> GetWhenBooking(int year)
         {
-            var monthStart = new DateOnly(year, month, 1);
-            var monthEnd = monthStart.AddMonths(1).AddDays(-1);
+            var yearStart = new DateOnly(year, 1, 1);
+            var yearEnd = new DateOnly(year, 12, 31);
 
-            return _context.Bookings
+            var bookings = _context.Bookings
                 .Include(b => b.BookingRoom)
                 .Where(b =>
-                    b.BookingStartDate <= monthEnd &&
-                    b.BookingEndDate >= monthStart
+                    b.BookingStartDate <= yearEnd &&
+                    b.BookingEndDate >= yearStart
                 )
-                .GroupBy(b => new
+                .AsEnumerable();
+
+            var calendar = CultureInfo.InvariantCulture.Calendar;
+
+            return bookings
+                .SelectMany(b =>
                 {
-                    b.BookingRoom!.RoomId,
-                    b.BookingRoom.RoomName
+                    var start = b.BookingStartDate < yearStart ? yearStart : b.BookingStartDate;
+                    var end = b.BookingEndDate > yearEnd ? yearEnd : b.BookingEndDate;
+
+                    return Enumerable.Range(0, end.DayNumber - start.DayNumber + 1)
+                        .Select(offset =>
+                        {
+                            var day = start.AddDays(offset).ToDateTime(TimeOnly.MinValue);
+                            var week = calendar.GetWeekOfYear(
+                                day,
+                                CalendarWeekRule.FirstFourDayWeek,
+                                DayOfWeek.Monday
+                            );
+
+                            return new
+                            {
+                                b.BookingRoom!.RoomName,
+                                WeekNumber = week
+                            };
+                        });
                 })
-                .Select(g => new RoomsBookedDto
+                .GroupBy(x => new { x.RoomName, x.WeekNumber })
+                .Select(g => new
                 {
-                    RoomName = g.Key.RoomName,
-                    BookingsDates = g.Select(r => new BookingsOfRoomsDto
-                    {
-                        BookingStartDate = r.BookingStartDate.ToDateTime(TimeOnly.MinValue),
-                        BookingEndDate = r.BookingEndDate.ToDateTime(TimeOnly.MinValue)
-                    }).ToList()
+                    g.Key.RoomName,
+                    g.Key.WeekNumber,
+                    BookedDays = g.Count()
+                })
+                .GroupBy(x => x.RoomName)
+                .Select(room => new RoomsWeeksDto
+                {
+                    RoomName = room.Key,
+                    Weeks = room
+                        .OrderBy(w => w.WeekNumber)
+                        .Select(w => new WeekBookingDto
+                        {
+                            WeekNumber = w.WeekNumber,
+                            BookedDays = w.BookedDays
+                        })
+                        .ToList()
                 })
                 .ToList();
         }
-
     }
 }

@@ -15,16 +15,15 @@ namespace BookHotelAnalyses.Services
             _whenBookingRepo = whenBookingRepo;
         }
 
-        public WhenBookingDto GetWhenBooking(int year, int month)
+        public WhenBookingDto GetWhenBooking(int year)
         {
-            var roomsBooked = _whenBookingRepo.GetWhenBooking(year, month)
+            var roomsWeeks = _whenBookingRepo.GetWhenBooking(year)
                 .ToList();
 
             var whenBooking = new WhenBookingDto
             {
                 Year = year,
-                Month = month,
-                RoomsBooked = roomsBooked
+                RoomsWeeks = roomsWeeks
             };
 
             return whenBooking;

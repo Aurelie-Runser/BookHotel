@@ -47,12 +47,11 @@ namespace BookHotelApi.Services
             };
         }
 
-        public async Task<WhenBookingDto?> GetWhenBooking(int year, int month)
+        public async Task<WhenBookingDto?> GetWhenBooking(int year)
         {
             var parameters = new Dictionary<string, object>
             {
-                { "year", year },
-                { "month", month }
+                { "year", year }
             };
 
             var xdoc = await _soapHelper.RequeteSOAP("GetWhenBooking", parameters);
@@ -60,28 +59,18 @@ namespace BookHotelApi.Services
             if (xdoc == null)
                 return null;
 
-            var roomsBooked = xdoc
-                .Descendants(nsDto + "RoomsBookedDto")
-                .Select(room => new RoomsBookedDto
+            var roomsWeeks = xdoc
+                .Descendants(nsDto + "RoomsWeeksDto")
+                .Select(room => new RoomsWeeksDto
                 {
                     RoomName = (string?)room.Element(nsDto + "RoomName") ?? string.Empty,
 
-                    BookingsDates = room
-                        .Descendants(nsDto + "BookingsOfRoomsDto")
-                        .Select(booking => new BookingsOfRoomsDto
+                    Weeks = room
+                        .Descendants(nsDto + "WeekBookingDto")
+                        .Select(week => new WeekBookingDto
                         {
-                            BookingStartDate = DateOnly.FromDateTime(
-                                DateTime.Parse(
-                                    (string?)booking.Element(nsDto + "BookingStartDate") 
-                                    ?? throw new Exception("BookingStartDate manquante")
-                                )
-                            ),
-                            BookingEndDate = DateOnly.FromDateTime(
-                                DateTime.Parse(
-                                    (string?)booking.Element(nsDto + "BookingEndDate") 
-                                    ?? throw new Exception("BookingEndDate manquante")
-                                )
-                            )
+                            WeekNumber = (int?)week.Element(nsDto + "WeekNumber") ?? 0,
+                            BookedDays = (int?)week.Element(nsDto + "BookedDays") ?? 0,
                         })
                         .ToList()
                 })
@@ -91,8 +80,7 @@ namespace BookHotelApi.Services
             return new WhenBookingDto
             {
                 Year = year,
-                Month = month,
-                RoomsBooked = roomsBooked.Any() ? roomsBooked : null
+                RoomsWeeks = roomsWeeks.Any() ? roomsWeeks : null
             };
         }
 

@@ -23,9 +23,9 @@ namespace BookHotelAnalyses.SoapServices
             return result ?? new RevenueMonthlyDto();
         }
 
-        public WhenBookingDto GetWhenBooking(int year, int month)
+        public WhenBookingDto GetWhenBooking(int year)
         {
-            var result = _whenBookingService.GetWhenBooking(year, month);
+            var result = _whenBookingService.GetWhenBooking(year);
             return result ?? new WhenBookingDto();
         }
 

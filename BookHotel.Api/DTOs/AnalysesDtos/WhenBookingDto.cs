@@ -5,37 +5,24 @@ using System.Runtime.Serialization;
 
 namespace BookHotelApi.DTOs
 {
-    [DataContract]
     public class WhenBookingDto
     {
-        [DataMember]
         public int Year { get; set; }
 
-        [DataMember]
-        public int Month { get; set; }
-
-        [DataMember]
-        public List<RoomsBookedDto> RoomsBooked { get; set; } = new List<RoomsBookedDto>();
+        public List<RoomsWeeksDto>? RoomsWeeks { get; set; } = new List<RoomsWeeksDto>();
     }
 
-    [DataContract]
-    public class RoomsBookedDto
+    public class RoomsWeeksDto
     {
-        [DataMember]
         public string RoomName { get; set; } = string.Empty;
 
-        [DataMember]
-        public List<BookingsOfRoomsDto> BookingsDates { get; set; } = new List<BookingsOfRoomsDto>();
+        public List<WeekBookingDto> Weeks { get; set; } = new List<WeekBookingDto>();
     }
 
-    [DataContract]
-    public class BookingsOfRoomsDto
+    public class WeekBookingDto
     {
-        [DataMember]
-        public DateOnly? BookingStartDate { get; set; }
-
-        [DataMember]
-        public DateOnly? BookingEndDate { get; set; }
+        public int WeekNumber { get; set; } = 0;
+        public int BookedDays { get; set; } = 0;
     }
 
 }

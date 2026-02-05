@@ -12,30 +12,27 @@ namespace BookHotelAnalyses.DTOs
         public int Year { get; set; }
 
         [DataMember]
-        public int Month { get; set; }
-
-        [DataMember]
-        public List<RoomsBookedDto> RoomsBooked { get; set; } = new List<RoomsBookedDto>();
+        public List<RoomsWeeksDto>? RoomsWeeks { get; set; } = new List<RoomsWeeksDto>();
     }
 
     [DataContract]
-    public class RoomsBookedDto
+    public class RoomsWeeksDto
     {
         [DataMember]
         public string RoomName { get; set; } = string.Empty;
 
         [DataMember]
-        public List<BookingsOfRoomsDto> BookingsDates { get; set; } = new List<BookingsOfRoomsDto>();
+        public List<WeekBookingDto>? Weeks { get; set; } = new List<WeekBookingDto>();
     }
 
     [DataContract]
-    public class BookingsOfRoomsDto
+    public class WeekBookingDto
     {
         [DataMember]
-        public DateTime BookingStartDate { get; set; }
+        public int WeekNumber { get; set; } = 0;
 
         [DataMember]
-        public DateTime BookingEndDate { get; set; }
+        public int BookedDays { get; set; } = 0;
     }
 
 }

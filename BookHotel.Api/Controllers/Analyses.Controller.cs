@@ -37,12 +37,11 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet("when-booking")]
-        public async Task<ActionResult<WhenBookingDto>> GetWhenBooking([FromQuery] int? year, [FromQuery] int? month)
+        public async Task<ActionResult<WhenBookingDto>> GetWhenBooking([FromQuery] int? year)
         {
             int currentYear = year ?? DateTime.Now.Year;
-            int currentMonth = month ?? DateTime.Now.Month;
 
-            var whenBooking = await _analysesService.GetWhenBooking(currentYear, currentMonth);
+            var whenBooking = await _analysesService.GetWhenBooking(currentYear);
             if (whenBooking == null)
                 return NotFound();
 
