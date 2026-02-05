@@ -5,7 +5,7 @@ export interface RevenueMonthly {
 }
 
 export interface RoomRevenueMonthly {
-  RoomName: string;
-  Revenue: number;
-  Days: number;
+  roomName: string;
+  revenue: number;
+  days: number;
 }

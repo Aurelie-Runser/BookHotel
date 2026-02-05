@@ -17,9 +17,9 @@ export async function GetRevenueMonthly(year: number | null, month: number | nul
   }
 }
 
-export async function GetWhenBooking(year: number | null, month: number | null): Promise<WhenBooking> {
+export async function GetWhenBooking(year: number | null): Promise<WhenBooking> {
   try {
-    const response = await apiClient.get('/analyses/when-booking/', { params: {year, month} })
+    const response = await apiClient.get('/analyses/when-booking/', { params: {year} })
     return response.data
   } catch (error) {
     console.error(

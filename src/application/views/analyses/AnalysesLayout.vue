@@ -7,7 +7,7 @@ const links = [
 
 <template>
   <main class="content flex gap-5">
-    <aside class="sticky top-28 w-fit max-w-2xs h-[80vh] p-2 bg-blue-50 rounded-lg shadow overflow-hidden">
+    <aside class="flex-none sticky top-28 w-fit max-w-2xs h-[80vh] p-2 bg-blue-50 rounded-lg shadow overflow-hidden">
       <nav>
         <ul>  
           <li v-for="link in links" :key="link.label">

@@ -1,15 +1,14 @@
 export interface WhenBooking {
   year: number | null;
-  month: number | null;
-  roomsBooked: RoomsBooked[];
+  roomsWeeks: RoomsWeeks[];
 }
 
-export interface RoomsBooked {
-  RoomName: string;
-  BookingsDates: BookingsOfRooms[];
+export interface RoomsWeeks {
+  roomName: string;
+  weeks: WeekBooking[];
 }
 
-export interface BookingsOfRooms {
-  BookingStartDate: Date;
-  BookingEndDate: Date;
+export interface WeekBooking {
+  weekNumber: number;
+  bookedDays: number;
 }

@@ -1,18 +1,74 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue"
+import { ref, onMounted, watch } from "vue"
 import type { RevenueMonthly, RoomRevenueMonthly } from '@/domain/models/Analyses/RevenueMonthlyModels'
 import { GetRevenueMonthly } from "@/domain/services/analysesService"
 import LoadIcon from "@/application/components/icons/LoadIcon.vue"
 import ToastComp from "@/application/components/ToastComp.vue"
 
+import { Bar } from 'vue-chartjs'
+import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js'
+import type {ChartOptions, ChartData as ChartJSData } from 'chart.js'
+
+import { YEARS } from "@/application/composables/elementsChart"
+
 const loading = ref<boolean>(false)
 
 const dataAlreadyLoaded = ref<RevenueMonthly[]>([])
 
-const year = ref<number | null>(null)
-const month = ref<number | null>(null)
+const year = ref<number | null>(new Date().getFullYear())
+const month = ref<number | null>(new Date().getMonth())
 const rooms = ref<RoomRevenueMonthly[] | null>([])
 
+// ------- GESTION DU GRAPHIQUE
+ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
+
+// Données initiales
+const chartData = ref<ChartJSData<'bar', number[], string>>({
+  labels: [],
+  datasets: [
+    {
+      label: 'Revenue (€)',
+      data: [],
+      backgroundColor: 'oklch(71.5% 0.143 215.221)',
+      yAxisID: 'y'
+    },
+    {
+      label: 'Jours Réservés',
+      data: [],
+      backgroundColor: 'oklch(48.8% 0.243 264.376)',
+      yAxisID: 'y1'
+    }
+  ]
+})
+
+// Options du graphique
+const chartOptions = ref<ChartOptions<'bar'>>({
+  responsive: true,
+  plugins: {
+    legend: { display: true },
+    title: { display: true, text: `C.A & Jours Réservés par Chambre pour le mois sélectionné` }
+  },
+  scales: {
+    y: {
+      type: 'linear',
+      display: true,
+      position: 'left',
+      beginAtZero: true,
+      title: { display: true, text: 'Revenue (€)' }
+    },
+    y1: {
+      type: 'linear',
+      display: true,
+      position: 'right',
+      beginAtZero: true,
+      grid: { drawOnChartArea: false },
+      title: { display: true, text: 'Jours Réservés' }
+    }
+  }
+})
+
+
+// ------- RECUPERATION DES DONNEES
 const alreadyData = () => {
   return dataAlreadyLoaded.value.find(d => d.year == year.value && d.month == month.value)
 }
@@ -37,14 +93,24 @@ const fetchRevenueMonthly = async () => {
     }
   }
 
+  if (rooms.value) {
+    chartData.value.labels = rooms.value.map(r => r.roomName)
+    chartData.value.datasets[0]!.data = rooms.value.map(r => r.revenue)
+    chartData.value.datasets[1]!.data = rooms.value.map(r => r.days)
+  }
+
   loading.value = false
 }
 
+watch([year, month], () => {
+  fetchRevenueMonthly()
+})
 
 onMounted(fetchRevenueMonthly)
 
 
-// Gestion Notification
+
+// ------- GESTION NOTIFICATION
 const showToast = ref(false)
 const toastMessage = ref("")
 const toastType = ref<"success" | "error">("success")
@@ -60,49 +126,33 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 </script>
 
 <template>
-    <section>
-        <h1 class="title">C.A. & Jours Réservé / Chambre / Mois</h1>
+    <section class="w-full">
+        <h1 class="title">C.A & Jours Réservés par Chambre pour le Mois sélectionné</h1>
 
-        <form>
-            <label for="year-select" class="sr-only">Année sélectionné&nbsp:</label>
-            <select name="year" id="year-select" v-model="year" @change="fetchRevenueMonthly">
-                <option value="">--Année actuelle--</option>
-                <option value="2023">2023</option>
-                <option value="2024">2024</option>
-                <option value="2025">2025</option>
-                <option value="2026">2026</option>
-                <option value="2027">2027</option>
-                <option value="2028">2028</option>
-            </select>
-            
-            <label for="year-select" class="sr-only">Mois sélectionné&nbsp:</label>
-            <select name="month" id="month-select" v-model="month" @change="fetchRevenueMonthly">
-                <option value="">--Mois actuelle--</option>
-                <option value="1">Janvier</option>
-                <option value="2">Février</option>
-                <option value="3">Mars</option>
-                <option value="4">Avril</option>
-                <option value="5">Mai</option>
-                <option value="6">Juin</option>
-                <option value="7">Juillet</option>
-                <option value="8">Aout</option>
-                <option value="9">Septembre</option>
-                <option value="10">Octobre</option>
-                <option value="11">Novembre</option>
-                <option value="12">Décembre</option>
-            </select>
+        <form class="flex gap-2 mb-4">
+          <label for="year-select" class="sr-only">Année sélectionné :</label>
+          <select name="year" id="year-select" v-model="year">
+            <option v-for="y in YEARS" :key="y" :value="y">{{ y }}</option>
+          </select>
+          
+          <label for="month-select" class="sr-only">Mois sélectionné :</label>
+          <select name="month" id="month-select" v-model="month" class="capitalize">
+            <option v-for="m in 12" :key="m" :value="m">
+              {{ new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(2024, m - 1)) }}
+            </option>
+          </select>
         </form>
 
-        <div v-if="loading">
-            <LoadIcon/>
-        </div>
-    
-        <div v-else-if="year && month">
+        <LoadIcon v-if="loading"/>
 
-            <p>year :  {{ year }}</p>
-            <p>month :  {{ month }}</p>
-            <p>rooms : <pre>{{ rooms }}</pre></p>
-        </div>
+        <Bar v-else-if="rooms && chartData.datasets.length"
+          :key="`chart-${year}-${month}`"
+          :options="chartOptions"
+          :data="chartData"
+          :aria-label="`Graphique comparant les chiffres d'affaires et les jours réservés par chambre pour le mois de ${month}/${year}`"
+        />
+
+        <p v-else class="no-chart">Il n'y a aucune donnée pour ce mois.</p>
 
         <ToastComp
             :show="showToast"
