@@ -43,6 +43,11 @@ namespace BookHotelAnalyses.Repository
                     g => g.Sum(x => x.Price)
                 );
             
+            if ( !monthlyRevenue.Any() )
+            {
+                return null;
+            }
+
             return Enumerable.Range(1, 12)
                 .Select(month => new RevenueDto
                 {

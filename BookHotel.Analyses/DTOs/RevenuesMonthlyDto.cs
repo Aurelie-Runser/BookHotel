@@ -1,6 +1,3 @@
-using BookHotelAnalyses.Models;
-using Microsoft.AspNetCore.Mvc;
-using System.ComponentModel.DataAnnotations;
 using System.Runtime.Serialization;
 
 namespace BookHotelAnalyses.DTOs
