@@ -126,7 +126,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
 <template>
     <section class="w-full">
-        <h1 class="title">C.A & Jours Réservés par Chambre pour le mois sélectionné</h1>
+        <h1 class="title">C.A & Jours Réservés par Chambre pour le Mois sélectionné</h1>
 
         <form class="flex gap-2 mb-4">
           <label for="year-select" class="sr-only">Année sélectionné :</label>

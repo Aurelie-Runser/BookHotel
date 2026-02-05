@@ -1,20 +1,122 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue"
-import type { WhenBooking, RoomsBooked } from '@/domain/models/Analyses/WhenBookingModels'
+import type { WhenBooking, RoomsWeeks } from '@/domain/models/Analyses/WhenBookingModels'
 import { GetWhenBooking } from "@/domain/services/analysesService"
 import LoadIcon from "@/application/components/icons/LoadIcon.vue"
 import ToastComp from "@/application/components/ToastComp.vue"
+
+import { Line } from 'vue-chartjs'
+import { Chart as ChartJS,  CategoryScale,  LinearScale,  PointElement,  LineElement,  Title,  Tooltip,  Legend } from 'chart.js'
+import type {ChartOptions, ChartData as ChartJSData } from 'chart.js'
 
 const loading = ref<boolean>(false)
 
 const dataAlreadyLoaded = ref<WhenBooking[]>([])
 
 const year = ref<number | null>(null)
-const month = ref<number | null>(null)
-const roomsBooked = ref<RoomsBooked[] | null>([])
+const roomsWeeks = ref<RoomsWeeks[] | null>([])
 
+// ------- GESTION DU GRAPHIQUE
+const weeksLabels = Array.from({ length: 52 }, (_, i) => `S${i + 1}`)
+
+const TAILWIND_COLORS = [
+  { border: '#14b8a6', background: 'rgba(20, 184, 166, 0.2)' }, // teal-500
+  { border: '#06b6d4', background: 'rgba(6, 182, 212, 0.2)' },  // cyan-500
+  { border: '#0ea5e9', background: 'rgba(14, 165, 233, 0.2)' }, // sky-500
+  { border: '#3b82f6', background: 'rgba(59, 130, 246, 0.2)' }, // blue-500
+  { border: '#2dd4bf', background: 'rgba(45, 212, 191, 0.2)' }, // teal-400
+  { border: '#6366f1', background: 'rgba(99, 102, 241, 0.2)' }, // indigo-500
+  { border: '#22d3ee', background: 'rgba(34, 211, 238, 0.2)' }, // cyan-400
+  { border: '#38bdf8', background: 'rgba(56, 189, 248, 0.2)' }, // sky-400
+  { border: '#60a5fa', background: 'rgba(96, 165, 250, 0.2)' }, // blue-400
+  { border: '#818cf8', background: 'rgba(129, 140, 248, 0.2)' } // indigo-400
+]
+
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend
+)
+
+// Données initiales
+const chartData = ref<ChartJSData<'line', number[], string>>({
+  labels: [],
+  datasets: []
+})
+
+// Options du graphique
+const chartOptions = ref<ChartOptions<'line'>>({
+  responsive: true,
+  interaction: {
+    mode: 'nearest',
+    intersect: false
+  },
+  plugins: {
+    title: {
+      display: true,
+      text: 'Occupation hebdomadaire des chambres'
+    }
+  },
+  scales: {
+    y: {
+      beginAtZero: true,
+      ticks: {
+        precision: 0   // toujours entier (jours)
+      },
+      title: {
+        display: true,
+        text: 'Jours réservés'
+      }
+    },
+    x: {
+      title: {
+        display: true,
+        text: 'Semaines'
+      }
+    }
+  }
+})
+
+
+const buildChartData = () => {
+  if (!roomsWeeks.value) return
+
+  chartData.value.labels = weeksLabels
+
+  chartData.value.datasets = roomsWeeks.value.map((room, index) => {
+    // tableau de 52 semaines initialisé à 0
+    const data = Array(52).fill(0)
+
+    room.weeks.forEach(w => {
+      if (w.weekNumber >= 1 && w.weekNumber <= 52) {
+        data[w.weekNumber - 1] = w.bookedDays
+      }
+    })
+
+    const color = TAILWIND_COLORS[index % TAILWIND_COLORS.length]
+
+    return {
+      label: room.roomName,
+      data,
+      borderColor: color!.border,
+      backgroundColor: color!.background,
+      tension: 0.3,
+      fill: false,
+      borderWidth: 2,
+      pointBackgroundColor: color!.border,
+      pointRadius: 3
+    }
+  })
+}
+
+// ------- RECUPERATION DES DONNEES
 const alreadyData = () => {
-  return dataAlreadyLoaded.value.find(d => d.year == year.value && d.month == month.value)
+  return dataAlreadyLoaded.value.find(d => d.year == year.value)
 }
 
 const fetchWhenBooking = async () => {
@@ -23,20 +125,20 @@ const fetchWhenBooking = async () => {
   const cached = alreadyData()
 
   if (cached) {
-    roomsBooked.value = cached.roomsBooked
+    roomsWeeks.value = cached.roomsWeeks
   } else {
 
     try {
-      const response = await GetWhenBooking(year.value, month.value)
+      const response = await GetWhenBooking(year.value)
       dataAlreadyLoaded.value.push(response)
       year.value = response.year
-      month.value = response.month
-      roomsBooked.value = response.roomsBooked
+      roomsWeeks.value = response.roomsWeeks
     } catch (error) {
       showToastMessage("Échec de la récupération des données.", "error")
     }
   }
 
+  buildChartData()
   loading.value = false
 }
 
@@ -44,7 +146,7 @@ const fetchWhenBooking = async () => {
 onMounted(fetchWhenBooking)
 
 
-// Gestion Notification
+// ------- GESTION NOTIFICATION
 const showToast = ref(false)
 const toastMessage = ref("")
 const toastType = ref<"success" | "error">("success")
@@ -60,49 +162,28 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 </script>
 
 <template>
-    <section>
-        <h1 class="title">Liste des Jours Réservés / Chambre / Mois</h1>
+    <section class="w-full">
+        <h1 class="title">Occupation hebdomadaire des Chambres pour l'Année sélectionnée</h1>
 
         <form>
-            <label for="year-select" class="sr-only">Année sélectionné&nbsp:</label>
+            <label for="year-select" class="sr-only">Année sélectionné :</label>
             <select name="year" id="year-select" v-model="year" @change="fetchWhenBooking">
-                <option value="">--Année actuelle--</option>
-                <option value="2023">2023</option>
                 <option value="2024">2024</option>
                 <option value="2025">2025</option>
                 <option value="2026">2026</option>
-                <option value="2027">2027</option>
-                <option value="2028">2028</option>
-            </select>
-            
-            <label for="year-select" class="sr-only">Mois sélectionné&nbsp:</label>
-            <select name="month" id="month-select" v-model="month" @change="fetchWhenBooking">
-                <option value="">--Mois actuelle--</option>
-                <option value="1">Janvier</option>
-                <option value="2">Février</option>
-                <option value="3">Mars</option>
-                <option value="4">Avril</option>
-                <option value="5">Mai</option>
-                <option value="6">Juin</option>
-                <option value="7">Juillet</option>
-                <option value="8">Aout</option>
-                <option value="9">Septembre</option>
-                <option value="10">Octobre</option>
-                <option value="11">Novembre</option>
-                <option value="12">Décembre</option>
             </select>
         </form>
 
-        <div v-if="loading">
-            <LoadIcon/>
-        </div>
+        <LoadIcon v-if="loading"/>
     
-        <div v-else-if="year && month">
+        <Line v-else-if="roomsWeeks && chartData.datasets.length"
+          :key="`chart-${year}`"
+          :data="chartData"
+          :options="chartOptions"
+          :aria-label="`Occupation hebdomadaire des chambres pour l'année ${year}`"
+        />
 
-            <p>year :  {{ year }}</p>
-            <p>month :  {{ month }}</p>
-            <p>roomsBooked : <pre>{{ roomsBooked }}</pre></p>
-        </div>
+        <p v-else class="no-chart">Il n'y a aucune donnée pour cette année.</p>
 
         <ToastComp
             :show="showToast"
