@@ -37,6 +37,7 @@ namespace BookHotelApi.Services
                     Revenue = (decimal?)room.Element(nsDto + "Revenue") ?? 0,
                     Days = (int?)room.Element(nsDto + "Days") ?? 0
                 })
+                .OrderBy(room => room.RoomName)
                 .ToList();
 
             return new RevenueMonthlyDto
@@ -74,6 +75,7 @@ namespace BookHotelApi.Services
                         })
                         .ToList()
                 })
+                .OrderBy(room => room.RoomName)
                 .ToList();
 
 
