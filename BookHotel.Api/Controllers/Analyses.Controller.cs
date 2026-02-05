@@ -12,7 +12,7 @@ using BookHotelApi.Utils;
 namespace BookHotelApi.Controllers
 {
     [ApiController]
-    [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
+    // [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
     [Route("analyses")]
     public class AnalysesController : ControllerBase
     {
@@ -34,6 +34,18 @@ namespace BookHotelApi.Controllers
                 return NotFound();
 
             return Ok(revenueMonthly);
+        }
+
+        [HttpGet("when-booking")]
+        public async Task<ActionResult<WhenBookingDto>> GetWhenBooking([FromQuery] int? year)
+        {
+            int currentYear = year ?? DateTime.Now.Year;
+
+            var whenBooking = await _analysesService.GetWhenBooking(currentYear);
+            if (whenBooking == null)
+                return NotFound();
+
+            return Ok(whenBooking);
         }
 
     }

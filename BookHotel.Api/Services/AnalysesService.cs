@@ -29,14 +29,15 @@ namespace BookHotelApi.Services
 
             if (xdoc == null)
                 return null;
-            
+
             var rooms = xdoc.Descendants(nsDto + "RoomRevenueDto")
-                .Select(x => new RoomRevenueDto
+                .Select(room => new RoomRevenueDto
                 {
-                    RoomName = (string?)x.Element(nsDto + "RoomName") ?? "",
-                    Revenue = (decimal?)x.Element(nsDto + "Revenue") ?? 0,
-                    Days = (int?)x.Element(nsDto + "Days") ?? 0
+                    RoomName = (string?)room.Element(nsDto + "RoomName") ?? "",
+                    Revenue = (decimal?)room.Element(nsDto + "Revenue") ?? 0,
+                    Days = (int?)room.Element(nsDto + "Days") ?? 0
                 })
+                .OrderBy(room => room.RoomName)
                 .ToList();
 
             return new RevenueMonthlyDto
@@ -44,6 +45,44 @@ namespace BookHotelApi.Services
                 Year = year,
                 Month = month,
                 Rooms = rooms.Any() ? rooms : null
+            };
+        }
+
+        public async Task<WhenBookingDto?> GetWhenBooking(int year)
+        {
+            var parameters = new Dictionary<string, object>
+            {
+                { "year", year }
+            };
+
+            var xdoc = await _soapHelper.RequeteSOAP("GetWhenBooking", parameters);
+
+            if (xdoc == null)
+                return null;
+
+            var roomsWeeks = xdoc
+                .Descendants(nsDto + "RoomsWeeksDto")
+                .Select(room => new RoomsWeeksDto
+                {
+                    RoomName = (string?)room.Element(nsDto + "RoomName") ?? string.Empty,
+
+                    Weeks = room
+                        .Descendants(nsDto + "WeekBookingDto")
+                        .Select(week => new WeekBookingDto
+                        {
+                            WeekNumber = (int?)week.Element(nsDto + "WeekNumber") ?? 0,
+                            BookedDays = (int?)week.Element(nsDto + "BookedDays") ?? 0,
+                        })
+                        .ToList()
+                })
+                .OrderBy(room => room.RoomName)
+                .ToList();
+
+
+            return new WhenBookingDto
+            {
+                Year = year,
+                RoomsWeeks = roomsWeeks.Any() ? roomsWeeks : null
             };
         }
 

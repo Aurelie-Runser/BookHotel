@@ -26,8 +26,10 @@ namespace BookHotelAnalyses.Init
 
             // Dépendances métier (Repo & Services)
             services.AddScoped<RevenueMonthlyRepo>();
-
             services.AddScoped<RevenueMonthlyService>();
+
+            services.AddScoped<WhenBookingRepo>();
+            services.AddScoped<WhenBookingService>();
 
             services.AddScoped<IAnalysesService, AnalysesService>();
 
