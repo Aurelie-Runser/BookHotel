@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const links = [
-  { to: '/analyses/revenue-monthly', label: 'C.A & Res. / Chambres' },
-  { to: '/analyses/when-booking', label: 'Occup. Hebdo / Chambres ' },
+  { to: '/analyses/revenues-monthly', label: 'C.A Mensuel' },
+  { to: '/analyses/room-booked-monhtly', label: 'Res. Chambres / Mensuel' },
 ]
 </script>
 

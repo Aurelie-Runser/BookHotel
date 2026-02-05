@@ -1,10 +1,10 @@
 import apiClient from '@/infrastructure/utils/apiClient'
 import type { RevenueMonthly } from '@/domain/models/Analyses/RevenuesMonthlyModels'
-import type { WhenBooking } from '@/domain/models/Analyses/WhenBookingModels'
+import type { RoomsBookedMonthly } from '@/domain/models/Analyses/RoomsBookedMonthlyModels'
 
 export async function GetRevenuesMonthly(year: number | null): Promise<RevenueMonthly> {
   try {
-    const response = await apiClient.get('/analyses/revenue-monthly/', { params: {year} })
+    const response = await apiClient.get('/analyses/revenues-monthly/', { params: {year} })
     return response.data
   } catch (error) {
     console.error(
@@ -17,9 +17,9 @@ export async function GetRevenuesMonthly(year: number | null): Promise<RevenueMo
   }
 }
 
-export async function GetWhenBooking(year: number | null): Promise<WhenBooking> {
+export async function GetRoomsBookedMonthly(year: number | null): Promise<RoomsBookedMonthly> {
   try {
-    const response = await apiClient.get('/analyses/when-booking/', { params: {year} })
+    const response = await apiClient.get('/analyses/rooms-booked-monthly/', { params: {year} })
     return response.data
   } catch (error) {
     console.error(

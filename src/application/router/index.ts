@@ -18,8 +18,8 @@ import UsersView from "@/application/views/admin/UsersView.vue";
 import { RolesEnum } from "../composables/roleEnum";
 
 import AnalysesLayout from "@/application/views/analyses/AnalysesLayout.vue";
-import RevenueView from "@/application/views/analyses/RevenueView.vue";
-import WhenBookingView from "@/application/views/analyses/WhenBookingView.vue";
+import RevenuesView from "@/application/views/analyses/RevenuesView.vue";
+import RoomBookedMonhtlyView from "@/application/views/analyses/RoomBookedMonhtlyView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -65,17 +65,17 @@ const router = createRouter({
       path: "/analyses",
       component: AnalysesLayout,
       meta: { requiresAuth: true, roles: [RolesEnum.Responsable, RolesEnum.Administrateur] },
-      redirect: '/analyses/revenue-monthly',
+      redirect: '/analyses/revenues-monthly',
       children: [
         {
-          path: "revenue-monthly",
-          name: "analyses-revenue-monthly",
-          component: RevenueView,
+          path: "revenues-monthly",
+          name: "analyses-revenues-monthly",
+          component: RevenuesView,
         },
         {
-          path: "when-booking",
-          name: "analyses-when-booking",
-          component: WhenBookingView,
+          path: "room-booked-monhtly",
+          name: "analyses-room-booked-monhtly",
+          component: RoomBookedMonhtlyView,
         },
       ]
     },
