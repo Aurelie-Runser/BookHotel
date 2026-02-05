@@ -28,8 +28,8 @@ namespace BookHotelAnalyses.Init
             services.AddScoped<RevenuesMonthlyRepo>();
             services.AddScoped<RevenuesMonthlyService>();
 
-            services.AddScoped<WhenBookingRepo>();
-            services.AddScoped<WhenBookingService>();
+            services.AddScoped<RoomsBookedMonthlyRepo>();
+            services.AddScoped<RoomsBookedMonthlyService>();
 
             services.AddScoped<IAnalysesService, AnalysesService>();
 

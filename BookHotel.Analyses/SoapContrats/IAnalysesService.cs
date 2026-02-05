@@ -10,6 +10,6 @@ namespace BookHotelAnalyses.SoapContracts
         RevenuesMonthlyDto GetRevenuesMonthly(int year);
 
         [OperationContract]
-        WhenBookingDto GetWhenBooking(int year);
+        RoomsBookedMonthlyDto GetRoomsBookedMonthly(int year);
     }
 }

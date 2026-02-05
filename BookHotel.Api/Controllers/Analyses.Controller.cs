@@ -23,7 +23,7 @@ namespace BookHotelApi.Controllers
             _analysesService = analysesService;
         }
 
-        [HttpGet("revenue-monthly")]
+        [HttpGet("revenues-monthly")]
         public async Task<ActionResult<RevenuesMonthlyDto>> GetRevenuesMonthly([FromQuery] int? year)
         {
             int currentYear = year ?? DateTime.Now.Year;
@@ -35,16 +35,16 @@ namespace BookHotelApi.Controllers
             return Ok(RevenuesMonthly);
         }
 
-        [HttpGet("when-booking")]
-        public async Task<ActionResult<WhenBookingDto>> GetWhenBooking([FromQuery] int? year)
+        [HttpGet("rooms-booked-monthly")]
+        public async Task<ActionResult<RoomsBookedMonthlyDto>> GetRoomsBookedMonthly([FromQuery] int? year)
         {
             int currentYear = year ?? DateTime.Now.Year;
 
-            var whenBooking = await _analysesService.GetWhenBooking(currentYear);
-            if (whenBooking == null)
+            var roomsBookedMonthly = await _analysesService.GetRoomsBookedMonthly(currentYear);
+            if (roomsBookedMonthly == null)
                 return NotFound();
 
-            return Ok(whenBooking);
+            return Ok(roomsBookedMonthly);
         }
 
     }

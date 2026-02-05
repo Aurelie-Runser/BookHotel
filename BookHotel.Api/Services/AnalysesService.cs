@@ -45,30 +45,30 @@ namespace BookHotelApi.Services
             };
         }
 
-        public async Task<WhenBookingDto?> GetWhenBooking(int year)
+        public async Task<RoomsBookedMonthlyDto?> GetRoomsBookedMonthly(int year)
         {
             var parameters = new Dictionary<string, object>
             {
                 { "year", year }
             };
 
-            var xdoc = await _soapHelper.RequeteSOAP("GetWhenBooking", parameters);
+            var xdoc = await _soapHelper.RequeteSOAP("GetRoomsBookedMonthly", parameters);
 
             if (xdoc == null)
                 return null;
 
-            var roomsWeeks = xdoc
-                .Descendants(nsDto + "RoomsWeeksDto")
-                .Select(room => new RoomsWeeksDto
+            var roomsMonthly = xdoc
+                .Descendants(nsDto + "RoomMonthlyDto")
+                .Select(room => new RoomMonthlyDto
                 {
                     RoomName = (string?)room.Element(nsDto + "RoomName") ?? string.Empty,
 
-                    Weeks = room
-                        .Descendants(nsDto + "WeekBookingDto")
-                        .Select(week => new WeekBookingDto
+                    Months = room
+                        .Descendants(nsDto + "MonthBookingDto")
+                        .Select(month => new MonthBookingDto
                         {
-                            WeekNumber = (int?)week.Element(nsDto + "WeekNumber") ?? 0,
-                            BookedDays = (int?)week.Element(nsDto + "BookedDays") ?? 0,
+                            Month = (int?)month.Element(nsDto + "Month") ?? 0,
+                            BookedDays = (int?)month.Element(nsDto + "BookedDays") ?? 0,
                         })
                         .ToList()
                 })
@@ -76,10 +76,10 @@ namespace BookHotelApi.Services
                 .ToList();
 
 
-            return new WhenBookingDto
+            return new RoomsBookedMonthlyDto
             {
                 Year = year,
-                RoomsWeeks = roomsWeeks.Any() ? roomsWeeks : null
+                RoomsMonthly = roomsMonthly.Any() ? roomsMonthly : null
             };
         }
 
