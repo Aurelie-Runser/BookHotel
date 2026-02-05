@@ -9,6 +9,8 @@ import { Bar } from 'vue-chartjs'
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js'
 import type {ChartOptions, ChartData as ChartJSData } from 'chart.js'
 
+import { YEARS } from "@/application/composables/elementsChart"
+
 const loading = ref<boolean>(false)
 
 const dataAlreadyLoaded = ref<RevenueMonthly[]>([])
@@ -64,7 +66,6 @@ const chartOptions = ref<ChartOptions<'bar'>>({
     }
   }
 })
-
 
 
 // ------- RECUPERATION DES DONNEES
@@ -131,7 +132,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
         <form class="flex gap-2 mb-4">
           <label for="year-select" class="sr-only">Année sélectionné :</label>
           <select name="year" id="year-select" v-model="year">
-            <option v-for="y in [2023,2024,2025,2026,2027,2028]" :key="y" :value="y">{{ y }}</option>
+            <option v-for="y in YEARS" :key="y" :value="y">{{ y }}</option>
           </select>
           
           <label for="month-select" class="sr-only">Mois sélectionné :</label>
