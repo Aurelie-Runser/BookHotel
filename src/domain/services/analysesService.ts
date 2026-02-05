@@ -31,3 +31,18 @@ export async function GetRoomsBookedMonthly(year: number | null): Promise<RoomsB
     )
   }
 }
+
+export async function GetExtrasAveragedMonthly(year: number | null): Promise<ExtrasAveragedMonthly> {
+  try {
+    const response = await apiClient.get('/analyses/extras-selected-monthly/', { params: {year} })
+    return response.data
+  } catch (error) {
+    console.error(
+      "Erreur lors de la récupération des données :",
+      error,
+    )
+    throw (
+      "Erreur lors de la récupération des données"
+    )
+  }
+}

@@ -20,6 +20,7 @@ import { RolesEnum } from "../composables/roleEnum";
 import AnalysesLayout from "@/application/views/analyses/AnalysesLayout.vue";
 import RevenuesView from "@/application/views/analyses/RevenuesView.vue";
 import RoomBookedMonhtlyView from "@/application/views/analyses/RoomBookedMonhtlyView.vue";
+import ExtrasSelctedMonthlyView from "@/application/views/analyses/ExtrasSelctedMonthlyView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -76,6 +77,11 @@ const router = createRouter({
           path: "room-booked-monhtly",
           name: "analyses-room-booked-monhtly",
           component: RoomBookedMonhtlyView,
+        },
+        {
+          path: "extras-selected-monthly",
+          name: "analyses-extras-selected-monthly",
+          component: ExtrasSelctedMonthlyView,
         },
       ]
     },

@@ -30,7 +30,7 @@ const chartOptions = ref<ChartOptions<'bar'>>({
   responsive: true,
   plugins: {
     legend: { display: true },
-    title: { display: true, text: `Nombre de jours réservés par chambre par mois pour l'année sélectionnée` }
+    title: { display: true, text: `Nombre de Jours Réservés par Chambre par Mois pour l'Année selectionnée` }
   },
   scales: {
     x: { stacked: true },
@@ -117,7 +117,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
           :aria-label="`Graphique montrant le Nombre de Jour Réservés par Chambre par Mois pour l'Année ${year}`"
         />
 
-        <p v-else class="no-chart">Il n'y a aucune donnée pour ce mois.</p>
+        <p v-else class="no-chart">Il n'y a aucune donnée pour cette année.</p>
 
         <ToastComp
             :show="showToast"

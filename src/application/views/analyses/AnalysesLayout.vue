@@ -2,6 +2,7 @@
 const links = [
   { to: '/analyses/revenues-monthly', label: 'C.A Mensuel' },
   { to: '/analyses/room-booked-monhtly', label: 'Res. Chambres / Mensuel' },
+  { to: '/analyses/extras-selected-monthly', label: 'Select. Extras / Mensuel' },
 ]
 </script>
 

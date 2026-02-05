@@ -45,7 +45,7 @@ const chartOptions = ref<ChartOptions<'line'>>({
   responsive: true,
   plugins: {
     legend: { display: true },
-    title: { display: true, text: `Chiffre d'Affaire Total pour l'Année sélectionnée` }
+    title: { display: true, text: `Évolution du Chiffre d'Affaire total de chaque Mois pour l'Année sélectionnée` }
   },
   scales: {
     y: {
@@ -133,7 +133,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
           :aria-label="`Graphique montrant l'évolution du Chiffre d'Affaire total de chaque Mois pour l'Année ${year}`"
         />
 
-        <p v-else class="no-chart">Il n'y a aucune donnée pour ce mois.</p>
+        <p v-else class="no-chart">Il n'y a aucune donnée pour cette année.</p>
 
         <ToastComp
             :show="showToast"
