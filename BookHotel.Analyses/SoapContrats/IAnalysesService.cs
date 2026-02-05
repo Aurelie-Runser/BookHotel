@@ -11,5 +11,8 @@ namespace BookHotelAnalyses.SoapContracts
 
         [OperationContract]
         RoomsBookedMonthlyDto GetRoomsBookedMonthly(int year);
+
+        [OperationContract]
+        ExtrasSelectedMonthlyDto GetExtrasSelectedMonthly(int year);
     }
 }

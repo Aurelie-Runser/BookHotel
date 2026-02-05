@@ -83,5 +83,35 @@ namespace BookHotelApi.Services
             };
         }
 
+        public async Task<ExtrasSelectedMonthlyDto?> GetExtrasSelectedMonthly(int year)
+        {
+            var parameters = new Dictionary<string, object>
+            {
+                { "year", year }
+            };
+
+            var xdoc = await _soapHelper.RequeteSOAP("GetExtrasSelectedMonthly", parameters);
+
+            if (xdoc == null)
+                return null;
+
+            var extras = xdoc
+                .Descendants(nsDto + "ExtrasSelectedDto")
+                .Select(extra => new ExtrasSelectedDto
+                {
+                    Month = (int?)extra.Element(nsDto + "Month") ?? 0,
+                    NbrSelected = (int?)extra.Element(nsDto + "NbrSelected") ?? 0,
+                })
+                .OrderBy(extra => extra.Month)
+                .ToList();
+
+
+            return new ExtrasSelectedMonthlyDto
+            {
+                Year = year,
+                Extras = extras.Any() ? extras : null
+            };
+        }
+
     }
 }

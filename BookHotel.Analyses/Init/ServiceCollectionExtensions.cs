@@ -31,6 +31,9 @@ namespace BookHotelAnalyses.Init
             services.AddScoped<RoomsBookedMonthlyRepo>();
             services.AddScoped<RoomsBookedMonthlyService>();
 
+            services.AddScoped<ExtrasSelectedMonthlyRepo>();
+            services.AddScoped<ExtrasSelectedMonthlyService>();
+
             services.AddScoped<IAnalysesService, AnalysesService>();
 
             // CORS

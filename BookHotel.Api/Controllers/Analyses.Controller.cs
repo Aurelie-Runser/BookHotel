@@ -47,6 +47,18 @@ namespace BookHotelApi.Controllers
             return Ok(roomsBookedMonthly);
         }
 
+        [HttpGet("extras-selected-monthly")]
+        public async Task<ActionResult<ExtrasSelectedMonthlyDto?>> GetExtrasSelectedMonthly([FromQuery] int? year)
+        {
+            int currentYear = year ?? DateTime.Now.Year;
+
+            var extrasSelecteMonthly = await _analysesService.GetExtrasSelectedMonthly(currentYear);
+            if (extrasSelecteMonthly == null)
+                return NotFound();
+
+            return Ok(extrasSelecteMonthly);
+        }
+
     }
 
 }
