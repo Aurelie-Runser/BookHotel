@@ -7,7 +7,6 @@ import ToastComp from "@/application/components/ToastComp.vue"
 
 import { Bar } from 'vue-chartjs'
 import { Chart as ChartJS, Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale } from 'chart.js'
-  
 import type {ChartOptions, ChartData as ChartJSData } from 'chart.js'
 
 const loading = ref<boolean>(false)
@@ -15,10 +14,10 @@ const loading = ref<boolean>(false)
 const dataAlreadyLoaded = ref<RevenueMonthly[]>([])
 
 const year = ref<number | null>(new Date().getFullYear())
-const month = ref<number | null>(new Date().getMonth(+1))
+const month = ref<number | null>(new Date().getMonth())
 const rooms = ref<RoomRevenueMonthly[] | null>([])
 
-// Gestion du Graphique
+// ------- GESTION DU GRAPHIQUE
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 
 // Données initiales
@@ -67,7 +66,8 @@ const chartOptions = ref<ChartOptions<'bar'>>({
 })
 
 
-// Récupération des Données
+
+// ------- RECUPERATION DES DONNEES
 const alreadyData = () => {
   return dataAlreadyLoaded.value.find(d => d.year == year.value && d.month == month.value)
 }
@@ -108,7 +108,8 @@ watch([year, month], () => {
 onMounted(fetchRevenueMonthly)
 
 
-// Gestion Notification
+
+// ------- GESTION NOTIFICATION
 const showToast = ref(false)
 const toastMessage = ref("")
 const toastType = ref<"success" | "error">("success")
@@ -128,38 +129,29 @@ const showToastMessage = (message: string, type: "success" | "error") => {
         <h1 class="title">C.A & Jours Réservés par Chambre pour le mois sélectionné</h1>
 
         <form class="flex gap-2 mb-4">
-        <select v-model="year">
-          <option value="">--Année--</option>
-          <option v-for="y in [2023,2024,2025,2026,2027,2028]" :key="y" :value="y">{{ y }}</option>
-        </select>
+          <label for="year-select" class="sr-only">Année sélectionné :</label>
+          <select name="year" id="year-select" v-model="year">
+            <option v-for="y in [2023,2024,2025,2026,2027,2028]" :key="y" :value="y">{{ y }}</option>
+          </select>
+          
+          <label for="month-select" class="sr-only">Mois sélectionné :</label>
+          <select name="month" id="month-select" v-model="month" class="capitalize">
+            <option v-for="m in 12" :key="m" :value="m">
+              {{ new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(2024, m - 1)) }}
+            </option>
+          </select>
+        </form>
 
-        <select v-model="month" class="capitalize">
-          <option value="">--Mois--</option>
-          <option v-for="m in 12" :key="m" :value="m">
-            {{ new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(2024, m - 1)) }}
-          </option>
-        </select>
-      </form>
+        <LoadIcon v-if="loading"/>
 
-        <div v-if="loading">
-            <LoadIcon/>
-        </div>
-    
-        <div v-else-if="year && month" class="w-full">
+        <Bar v-else-if="rooms && chartData.datasets.length"
+          :key="`chart-${year}-${month}`"
+          :options="chartOptions"
+          :data="chartData"
+          :aria-label="`Graphique comparant les chiffres d'affaires et les jours réservés par chambre pour le mois de ${month}/${year}`"
+        />
 
-          <template v-if="rooms">
-            <Bar
-              :key="`chart-${year}-${month}`"
-              :options="chartOptions"
-              :data="chartData"
-              :aria-label="`Graphique comparant les chiffres d'affaires et les jours réservés par chambre pour le mois de ${month}/${year}`"
-            />
-          </template>
-
-          <template v-else>
-            <p class="no-chart">Il n'y a aucune donnée pour ce mois.</p>
-          </template>
-        </div>
+        <p v-else class="no-chart">Il n'y a aucune donnée pour ce mois.</p>
 
         <ToastComp
             :show="showToast"
