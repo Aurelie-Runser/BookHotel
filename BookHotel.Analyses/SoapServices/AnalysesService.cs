@@ -6,21 +6,21 @@ namespace BookHotelAnalyses.SoapServices
 {
     public class AnalysesService : IAnalysesService
     {
-        private readonly RevenueMonthlyService _revenueMonthlyService;
+        private readonly RevenuesMonthlyService _RevenuesMonthlyService;
         private readonly WhenBookingService _whenBookingService;
 
-        public AnalysesService(RevenueMonthlyService revenueMonthlyService
+        public AnalysesService(RevenuesMonthlyService RevenuesMonthlyService
             ,WhenBookingService whenBookingService
         )
         {
-            _revenueMonthlyService = revenueMonthlyService;
+            _RevenuesMonthlyService = RevenuesMonthlyService;
             _whenBookingService = whenBookingService;
         }
 
-        public RevenueMonthlyDto GetRevenueMonthly(int year, int month)
+        public RevenuesMonthlyDto GetRevenuesMonthly(int year)
         {
-            var result = _revenueMonthlyService.GetRevenueMonthly(year, month);
-            return result ?? new RevenueMonthlyDto();
+            var result = _RevenuesMonthlyService.GetRevenuesMonthly(year);
+            return result ?? new RevenuesMonthlyDto();
         }
 
         public WhenBookingDto GetWhenBooking(int year)

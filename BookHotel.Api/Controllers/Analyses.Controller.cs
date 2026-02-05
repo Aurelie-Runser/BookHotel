@@ -24,16 +24,15 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet("revenue-monthly")]
-        public async Task<ActionResult<RevenueMonthlyDto>> GetRevenueMonthly([FromQuery] int? year, [FromQuery] int? month)
+        public async Task<ActionResult<RevenuesMonthlyDto>> GetRevenuesMonthly([FromQuery] int? year)
         {
             int currentYear = year ?? DateTime.Now.Year;
-            int currentMonth = month ?? DateTime.Now.Month;
 
-            var revenueMonthly = await _analysesService.GetRevenueMonthly(currentYear, currentMonth);
-            if (revenueMonthly == null)
+            var RevenuesMonthly = await _analysesService.GetRevenuesMonthly(currentYear);
+            if (RevenuesMonthly == null)
                 return NotFound();
 
-            return Ok(revenueMonthly);
+            return Ok(RevenuesMonthly);
         }
 
         [HttpGet("when-booking")]

@@ -25,8 +25,8 @@ namespace BookHotelAnalyses.Init
                 options.UseNpgsql(connectionString));
 
             // Dépendances métier (Repo & Services)
-            services.AddScoped<RevenueMonthlyRepo>();
-            services.AddScoped<RevenueMonthlyService>();
+            services.AddScoped<RevenuesMonthlyRepo>();
+            services.AddScoped<RevenuesMonthlyService>();
 
             services.AddScoped<WhenBookingRepo>();
             services.AddScoped<WhenBookingService>();

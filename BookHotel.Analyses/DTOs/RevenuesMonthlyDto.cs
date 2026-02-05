@@ -6,29 +6,23 @@ using System.Runtime.Serialization;
 namespace BookHotelAnalyses.DTOs
 {
     [DataContract]
-    public class RevenueMonthlyDto
+    public class RevenuesMonthlyDto
     {
         [DataMember]
         public int Year { get; set; }
 
         [DataMember]
-        public int Month { get; set; }
-
-        [DataMember]
-        public List<RoomRevenueDto>? Rooms { get; set; } = new List<RoomRevenueDto>();
+        public List<RevenueDto>? Revenues { get; set; } = new List<RevenueDto>();
     }
 
     [DataContract]
-    public class RoomRevenueDto
+    public class RevenueDto
     {
         [DataMember]
-        public string RoomName { get; set; } = string.Empty;
+        public int Month { get; set; }
 
         [DataMember]
         public decimal Revenue { get; set; }
-
-        [DataMember]
-        public int Days { get; set; } = 0;
     }
 }
 

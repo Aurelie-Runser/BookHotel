@@ -17,34 +17,31 @@ namespace BookHotelApi.Services
             _soapHelper = soapHelper;
         }
 
-        public async Task<RevenueMonthlyDto?> GetRevenueMonthly(int year, int month)
+        public async Task<RevenuesMonthlyDto?> GetRevenuesMonthly(int year)
         {
             var parameters = new Dictionary<string, object>
             {
-                { "year", year },
-                { "month", month }
+                { "year", year }
             };
 
-            var xdoc = await _soapHelper.RequeteSOAP("GetRevenueMonthly", parameters);
+            var xdoc = await _soapHelper.RequeteSOAP("GetRevenuesMonthly", parameters);
 
             if (xdoc == null)
                 return null;
 
-            var rooms = xdoc.Descendants(nsDto + "RoomRevenueDto")
-                .Select(room => new RoomRevenueDto
+            var revenues = xdoc.Descendants(nsDto + "RevenueDto")
+                .Select(revenue => new RevenueDto
                 {
-                    RoomName = (string?)room.Element(nsDto + "RoomName") ?? "",
-                    Revenue = (decimal?)room.Element(nsDto + "Revenue") ?? 0,
-                    Days = (int?)room.Element(nsDto + "Days") ?? 0
+                    Month = (int?)revenue.Element(nsDto + "MonthDays") ?? 0,
+                    Revenue = (decimal?)revenue.Element(nsDto + "Revenue") ?? 0,
                 })
-                .OrderBy(room => room.RoomName)
+                .OrderBy(revenue => revenue.Month)
                 .ToList();
 
-            return new RevenueMonthlyDto
+            return new RevenuesMonthlyDto
             {
                 Year = year,
-                Month = month,
-                Rooms = rooms.Any() ? rooms : null
+                Revenues = revenues.Any() ? revenues : null
             };
         }
 
