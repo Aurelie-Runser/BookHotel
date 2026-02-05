@@ -23,12 +23,10 @@ namespace BookHotelAnalyses.Repository
             var bookings = _context.Bookings
                 .Include(b => b.BookingRoom)
                 .Where(b =>
-                    b.BookingStartDate <= yearEnd &&
-                    b.BookingEndDate >= yearStart
+                    b.BookingEndDate <= yearEnd &&
+                    yearStart <= b.BookingStartDate
                 )
                 .AsEnumerable();
-
-            var calendar = CultureInfo.InvariantCulture.Calendar;
 
             return bookings
                 .SelectMany(b =>
@@ -40,34 +38,35 @@ namespace BookHotelAnalyses.Repository
                         .Select(offset =>
                         {
                             var day = start.AddDays(offset).ToDateTime(TimeOnly.MinValue);
-                            var week = calendar.GetWeekOfYear(
-                                day,
-                                CalendarWeekRule.FirstFourDayWeek,
-                                DayOfWeek.Monday
-                            );
 
                             return new
                             {
                                 b.BookingRoom!.RoomName,
-                                WeekNumber = week
+                                IsoYear = ISOWeek.GetYear(day),
+                                WeekNumber = ISOWeek.GetWeekOfYear(day),
+                                Day = day.Date
                             };
                         });
                 })
-                .GroupBy(x => new { x.RoomName, x.WeekNumber })
+                .Where(x => x.IsoYear == year)
+                .GroupBy(x => new { x.RoomName, x.IsoYear, x.WeekNumber })
                 .Select(g => new
                 {
                     g.Key.RoomName,
+                    g.Key.IsoYear,
                     g.Key.WeekNumber,
-                    BookedDays = g.Count()
+                    BookedDays = g.Select(x => x.Day).Distinct().Count()
                 })
                 .GroupBy(x => x.RoomName)
                 .Select(room => new RoomsWeeksDto
                 {
                     RoomName = room.Key,
                     Weeks = room
-                        .OrderBy(w => w.WeekNumber)
+                        .OrderBy(w => w.IsoYear)
+                        .ThenBy(w => w.WeekNumber)
                         .Select(w => new WeekBookingDto
                         {
+                            IsoYear = w.IsoYear,
                             WeekNumber = w.WeekNumber,
                             BookedDays = w.BookedDays
                         })
@@ -75,5 +74,6 @@ namespace BookHotelAnalyses.Repository
                 })
                 .ToList();
         }
+
     }
 }

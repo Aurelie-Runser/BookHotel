@@ -29,6 +29,8 @@ namespace BookHotelAnalyses.DTOs
     public class WeekBookingDto
     {
         [DataMember]
+        public int IsoYear { get; set; } = 0;
+        [DataMember]
         public int WeekNumber { get; set; } = 0;
 
         [DataMember]

@@ -15,7 +15,7 @@ namespace BookHotelAnalyses.DTOs
         public int Month { get; set; }
 
         [DataMember]
-        public List<RoomRevenueDto> Rooms { get; set; } = new List<RoomRevenueDto>();
+        public List<RoomRevenueDto>? Rooms { get; set; } = new List<RoomRevenueDto>();
     }
 
     [DataContract]
