@@ -4,10 +4,11 @@ using System.Xml.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
-using BookHotelApi.DTOs;
+using ServiceReference;
 using BookHotelApi.Services;
 using Microsoft.IdentityModel.Tokens;
 using BookHotelApi.Utils;
+using BookHotelApi.DTOs;
 
 namespace BookHotelApi.Controllers
 {
@@ -26,9 +27,7 @@ namespace BookHotelApi.Controllers
         [HttpGet("revenues-monthly")]
         public async Task<ActionResult<RevenuesMonthlyDto>> GetRevenuesMonthly([FromQuery] int? year)
         {
-            int currentYear = year ?? DateTime.Now.Year;
-
-            var RevenuesMonthly = await _analysesService.GetRevenuesMonthly(currentYear);
+            var RevenuesMonthly = await _analysesService.GetRevenuesMonthly(year);
             if (RevenuesMonthly == null)
                 return NotFound();
 
@@ -38,9 +37,7 @@ namespace BookHotelApi.Controllers
         [HttpGet("rooms-booked-monthly")]
         public async Task<ActionResult<RoomsBookedMonthlyDto>> GetRoomsBookedMonthly([FromQuery] int? year)
         {
-            int currentYear = year ?? DateTime.Now.Year;
-
-            var roomsBookedMonthly = await _analysesService.GetRoomsBookedMonthly(currentYear);
+            var roomsBookedMonthly = await _analysesService.GetRoomsBookedMonthly(year);
             if (roomsBookedMonthly == null)
                 return NotFound();
 
@@ -48,11 +45,9 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet("extras-selected-monthly")]
-        public async Task<ActionResult<ExtrasSelectedMonthlyDto?>> GetExtrasSelectedMonthly([FromQuery] int? year)
+        public async Task<ActionResult<ExtrasSelectedMonthlyDto>> GetExtrasSelectedMonthly([FromQuery] int? year)
         {
-            int currentYear = year ?? DateTime.Now.Year;
-
-            var extrasSelecteMonthly = await _analysesService.GetExtrasSelectedMonthly(currentYear);
+            var extrasSelecteMonthly = await _analysesService.GetExtrasSelectedMonthly(year);
             if (extrasSelecteMonthly == null)
                 return NotFound();
 

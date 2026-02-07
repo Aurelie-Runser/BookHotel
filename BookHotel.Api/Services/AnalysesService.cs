@@ -2,116 +2,101 @@ using System.Net.Http;
 using System.Text;
 using System.Xml.Linq;
 using BookHotelApi.DTOs;
-using BookHotelApi.Utils;
+// using BookHotelApi.Utils;
 using OpenTelemetry.Trace;
+using ServiceReference;
 
 namespace BookHotelApi.Services
 {
     public class AnalysesService
     {
-        private readonly XNamespace nsDto = "http://schemas.datacontract.org/2004/07/BookHotelAnalyses.DTOs";
-        private readonly SoapHelper _soapHelper;
+        private readonly AnalysesServiceClient _client;
 
-        public AnalysesService(SoapHelper soapHelper)
+        public AnalysesService()
         {
-            _soapHelper = soapHelper;
+            _client = new AnalysesServiceClient(
+                AnalysesServiceClient.EndpointConfiguration.BasicHttpBinding_IAnalysesService,
+                Environment.GetEnvironmentVariable("SERVICE_ANALYSES_URL") + "AnalysesService.svc"
+            );
         }
 
-        public async Task<RevenuesMonthlyDto?> GetRevenuesMonthly(int year)
+        public async Task<RevenuesMonthlyDto> GetRevenuesMonthly(int? year)
         {
-            var parameters = new Dictionary<string, object>
+            try
             {
-                { "year", year }
-            };
+                int currentYear = year ?? DateTime.Now.Year;
 
-            var xdoc = await _soapHelper.RequeteSOAP("GetRevenuesMonthly", parameters);
+                var revenuesArray = await _client.GetRevenuesMonthlyAsync(currentYear);
 
-            if (xdoc == null)
-                return null;
+                List<RevenuesMonthlyResponse> revenues = (revenuesArray ?? Array.Empty<RevenuesMonthlyResponse>()).ToList();
 
-            var revenues = xdoc.Descendants(nsDto + "RevenueDto")
-                .Select(revenue => new RevenueDto
+                var revenuesMonthly =  new RevenuesMonthlyDto
                 {
-                    Month = (int?)revenue.Element(nsDto + "MonthDays") ?? 0,
-                    Revenue = (decimal?)revenue.Element(nsDto + "Revenue") ?? 0,
-                })
-                .OrderBy(revenue => revenue.Month)
-                .ToList();
+                    Year = currentYear,
+                    Revenues = revenues.Any() ? revenues : null
+                };
 
-            return new RevenuesMonthlyDto
+                return revenuesMonthly;
+            }
+            catch (Exception ex)
             {
-                Year = year,
-                Revenues = revenues.Any() ? revenues : null
-            };
+                // Console.WriteLine(ex.ToString());
+                throw;
+            }
         }
 
-        public async Task<RoomsBookedMonthlyDto?> GetRoomsBookedMonthly(int year)
+        public async Task<RoomsBookedMonthlyDto> GetRoomsBookedMonthly(int? year)
         {
-            var parameters = new Dictionary<string, object>
+            try
             {
-                { "year", year }
-            };
+                int currentYear = year ?? DateTime.Now.Year;
 
-            var xdoc = await _soapHelper.RequeteSOAP("GetRoomsBookedMonthly", parameters);
+                var roomsArray = await _client.GetRoomsBookedMonthlyAsync(currentYear);
 
-            if (xdoc == null)
-                return null;
+                List<RoomsBookedMonthlyResponse> rooms = (roomsArray ?? Array.Empty<RoomsBookedMonthlyResponse>()).ToList();
 
-            var roomsMonthly = xdoc
-                .Descendants(nsDto + "RoomMonthlyDto")
-                .Select(room => new RoomMonthlyDto
+                var roomsBookedMonthly =  new RoomsBookedMonthlyDto
                 {
-                    RoomName = (string?)room.Element(nsDto + "RoomName") ?? string.Empty,
+                    Year = currentYear,
+                    RoomsMonthly = rooms.Any() ? rooms : null
+                };
 
-                    Months = room
-                        .Descendants(nsDto + "MonthBookingDto")
-                        .Select(month => new MonthBookingDto
-                        {
-                            Month = (int?)month.Element(nsDto + "Month") ?? 0,
-                            BookedDays = (int?)month.Element(nsDto + "BookedDays") ?? 0,
-                        })
-                        .ToList()
-                })
-                .OrderBy(room => room.RoomName)
-                .ToList();
-
-
-            return new RoomsBookedMonthlyDto
+                return roomsBookedMonthly;
+            }
+            catch (Exception ex)
             {
-                Year = year,
-                RoomsMonthly = roomsMonthly.Any() ? roomsMonthly : null
-            };
+                // Console.WriteLine(ex.ToString());
+                throw;
+            }
         }
 
-        public async Task<ExtrasSelectedMonthlyDto?> GetExtrasSelectedMonthly(int year)
+        public async Task<ExtrasSelectedMonthlyDto> GetExtrasSelectedMonthly(int? year)
         {
-            var parameters = new Dictionary<string, object>
+           
+            try
             {
-                { "year", year }
-            };
+                int currentYear = year ?? DateTime.Now.Year;
 
-            var xdoc = await _soapHelper.RequeteSOAP("GetExtrasSelectedMonthly", parameters);
+                var extrasArray = await _client.GetExtrasSelectedMonthlyAsync(currentYear);
 
-            if (xdoc == null)
-                return null;
+                List<ExtrasSelectedMonthlyResponse> extras = (extrasArray ?? Array.Empty<ExtrasSelectedMonthlyResponse>()).ToList();
 
-            var extras = xdoc
-                .Descendants(nsDto + "ExtrasSelectedDto")
-                .Select(extra => new ExtrasSelectedDto
+                var extrasSelecteddMonthly =  new ExtrasSelectedMonthlyDto
                 {
-                    Month = (int?)extra.Element(nsDto + "Month") ?? 0,
-                    NbrSelected = (int?)extra.Element(nsDto + "NbrSelected") ?? 0,
-                })
-                .OrderBy(extra => extra.Month)
-                .ToList();
+                    Year = currentYear,
+                    Extras = extras.Any() ? extras : null
+                };
 
-
-            return new ExtrasSelectedMonthlyDto
+                return extrasSelecteddMonthly;
+            }
+            catch (Exception ex)
             {
-                Year = year,
-                Extras = extras.Any() ? extras : null
-            };
+                // Console.WriteLine(ex.ToString());
+                throw;
+            }
+
         }
 
     }
+
 }

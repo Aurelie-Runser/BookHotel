@@ -1,4 +1,5 @@
 using System.Runtime.Serialization;
+using ServiceReference;
 
 namespace BookHotelApi.DTOs
 {
@@ -6,14 +7,7 @@ namespace BookHotelApi.DTOs
     {
         public int Year { get; set; }
 
-        public List<RevenueDto>? Revenues { get; set; } = new List<RevenueDto>();
-    }
-
-    public class RevenueDto
-    {
-        public int Month { get; set; }
-
-        public decimal Revenue { get; set; }
+        public List<RevenuesMonthlyResponse>? Revenues { get; set; } = new List<RevenuesMonthlyResponse>();
     }
 }
 
