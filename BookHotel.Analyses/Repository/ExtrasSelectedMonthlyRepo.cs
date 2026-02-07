@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using BookHotelAnalyses.Data;
 using BookHotelAnalyses.Models;
-using BookHotelAnalyses.DTOs;
+using BookHotelAnalyses.Responses;
 
 namespace BookHotelAnalyses.Repository
 {
@@ -14,7 +14,7 @@ namespace BookHotelAnalyses.Repository
             _context = context;
         }
 
-        public List<ExtrasSelectedDto>? GetExtrasSelectedMonthly(int year)
+        public List<ExtrasSelectedMonthlyResponse> GetExtrasSelectedMonthly(int year)
         {
             var yearStart = new DateOnly(year, 1, 1);
             var yearEnd = new DateOnly(year, 12, 31);
@@ -58,7 +58,7 @@ namespace BookHotelAnalyses.Repository
 
             // Génération de la liste complète des 12 mois
             return Enumerable.Range(1, 12)
-                .Select(month => new ExtrasSelectedDto
+                .Select(month => new ExtrasSelectedMonthlyResponse
                 {
                     Month = month,
                     NbrSelected = extrasSelected.TryGetValue(month, out var count) ? count : 0

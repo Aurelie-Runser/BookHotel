@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using BookHotelAnalyses.Data;
 using BookHotelAnalyses.Models;
-using BookHotelAnalyses.DTOs;
+using BookHotelAnalyses.Responses;
 using System.Globalization;
 
 namespace BookHotelAnalyses.Repository
@@ -15,7 +15,7 @@ namespace BookHotelAnalyses.Repository
             _context = context;
         }
 
-        public List<RoomMonthlyDto>? GetRoomsBookedMonthly(int year)
+        public List<RoomsBookedMonthlyResponse>? GetRoomsBookedMonthly(int year)
         {
             var yearStart = new DateOnly(year, 1, 1);
             var yearEnd = new DateOnly(year, 12, 31);
@@ -71,11 +71,11 @@ namespace BookHotelAnalyses.Repository
                 .ToList();
 
             // Construction finale (12 mois garantis pour chaque chambre)
-            var result = rooms.Select(roomName => new RoomMonthlyDto
+            var result = rooms.Select(roomName => new RoomsBookedMonthlyResponse
             {
                 RoomName = roomName,
                 Months = Enumerable.Range(1, 12)
-                    .Select(month => new MonthBookingDto
+                    .Select(month => new MonthOfRoomsBookedResponses
                     {
                         Month = month,
                         BookedDays = grouped

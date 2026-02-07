@@ -1,4 +1,4 @@
-using BookHotelAnalyses.DTOs;
+using BookHotelAnalyses.Responses;
 using System.ServiceModel;
 
 namespace BookHotelAnalyses.SoapContracts
@@ -7,12 +7,12 @@ namespace BookHotelAnalyses.SoapContracts
     public interface IAnalysesService
     {
         [OperationContract]
-        RevenuesMonthlyDto GetRevenuesMonthly(int year);
+        List<RevenuesMonthlyResponse>? GetRevenuesMonthly(int year);
 
         [OperationContract]
-        RoomsBookedMonthlyDto GetRoomsBookedMonthly(int year);
+        List<RoomsBookedMonthlyResponse>? GetRoomsBookedMonthly(int year);
 
         [OperationContract]
-        ExtrasSelectedMonthlyDto GetExtrasSelectedMonthly(int year);
+        List<ExtrasSelectedMonthlyResponse>? GetExtrasSelectedMonthly(int year);
     }
 }

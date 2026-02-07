@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using BookHotelAnalyses.Data;
 using BookHotelAnalyses.Models;
-using BookHotelAnalyses.DTOs;
+using BookHotelAnalyses.Responses;
 
 namespace BookHotelAnalyses.Repository
 {
@@ -14,7 +14,7 @@ namespace BookHotelAnalyses.Repository
             _context = context;
         }
 
-        public List<RevenueDto> GetRevenuesMonthly(int year)
+        public List<RevenuesMonthlyResponse> GetRevenuesMonthly(int year)
         {
             var yearStart = new DateOnly(year, 1, 1);
             var yearEnd   = new DateOnly(year, 12, 31);
@@ -49,7 +49,7 @@ namespace BookHotelAnalyses.Repository
             }
 
             return Enumerable.Range(1, 12)
-                .Select(month => new RevenueDto
+                .Select(month => new RevenuesMonthlyResponse
                 {
                     Month = month,
                     Revenue = monthlyRevenue.TryGetValue(month, out var revenue)

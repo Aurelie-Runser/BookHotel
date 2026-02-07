@@ -1,4 +1,4 @@
-using BookHotelAnalyses.DTOs;
+using BookHotelAnalyses.Responses;
 using BookHotelAnalyses.Services;
 using BookHotelAnalyses.SoapContracts;
 
@@ -20,22 +20,22 @@ namespace BookHotelAnalyses.SoapServices
             _extrasSelectedMonthlyService = extrasSelectedMonthlyService;
         }
 
-        public RevenuesMonthlyDto GetRevenuesMonthly(int year)
+        public List<RevenuesMonthlyResponse>? GetRevenuesMonthly(int year)
         {
             var result = _revenuesMonthlyService.GetRevenuesMonthly(year);
-            return result ?? new RevenuesMonthlyDto();
+            return result ?? null;
         }
 
-        public RoomsBookedMonthlyDto GetRoomsBookedMonthly(int year)
+        public List<RoomsBookedMonthlyResponse>? GetRoomsBookedMonthly(int year)
         {
             var result = _roomsBookedMonthlyService.GetRoomsBookedMonthly(year);
-            return result ?? new RoomsBookedMonthlyDto();
+            return result ?? null;
         }
 
-        public ExtrasSelectedMonthlyDto GetExtrasSelectedMonthly(int year)
+        public List<ExtrasSelectedMonthlyResponse>? GetExtrasSelectedMonthly(int year)
         {
             var result = _extrasSelectedMonthlyService.GetExtrasSelectedMonthly(year);
-            return result ?? new ExtrasSelectedMonthlyDto();
+            return result ?? null;
         }
 
     }
