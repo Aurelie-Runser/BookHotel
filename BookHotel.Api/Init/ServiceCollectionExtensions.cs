@@ -35,7 +35,6 @@ namespace BookHotelApi.Init
                 client.BaseAddress = new Uri(serviceAnalysesUrl);
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
-            services.AddScoped<SoapHelper>();
 
             services.AddScoped<JwtService>();
 
