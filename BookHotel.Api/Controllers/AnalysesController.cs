@@ -54,6 +54,16 @@ namespace BookHotelApi.Controllers
             return Ok(extrasSelecteMonthly);
         }
 
+        [HttpGet("extras-booked-monthly")]
+        public async Task<ActionResult<ExtrasBookedMonthlyDto>> GetExtrasBookedMonthly([FromQuery] int? year)
+        {
+            var extrasBookedMonthly = await _analysesService.GetExtrasBookedMonthly(year);
+            if (extrasBookedMonthly == null)
+                return NotFound();
+
+            return Ok(extrasBookedMonthly);
+        }
+
     }
 
 }
