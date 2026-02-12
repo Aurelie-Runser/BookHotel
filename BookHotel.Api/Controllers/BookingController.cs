@@ -84,5 +84,14 @@ namespace BookHotelApi.Controllers
             _bookingService.DeleteBooking(bookingId, userId);
             return NoContent();
         }
+
+        [Authorize]
+        [HttpGet("dates-booked-by-room/roomId")]
+        public ActionResult<List<DateOnly>> DatesBookedByRoom([FromQuery] int roomId)
+        {
+            var datesBookedByRoom = _bookingService.DatesBookedByRoom(roomId);
+
+            return Ok(datesBookedByRoom);
+        }
     }
 }

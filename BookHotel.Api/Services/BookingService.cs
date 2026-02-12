@@ -133,5 +133,25 @@ namespace BookHotelApi.Services
             }
         }
 
+        public List<DateOnly>? DatesBookedByRoom(int roomId)
+        {
+            try
+            {
+                var roomExiste = _roomRepo.GetAvailableRoomById(roomId);
+                if (roomExiste == null)
+                    throw new KeyNotFoundException("La chambre n'existe pas.");
+                
+                var datesBookedByRoom = _bookingRepo.DatesBookedByRoom(roomId);
+                
+                return datesBookedByRoom.IsNullOrEmpty() ? null : datesBookedByRoom;
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException("Une erreur a été rencontrée lors de la récupération des dates réservées de la chambre.", ex);
+            }
+        }
+
+
+
     }
 }
