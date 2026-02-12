@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @layer components {
+    
     main {
         @apply p-6 max-w-7xl mx-auto
     }
@@ -65,6 +66,49 @@
         @apply px-3 py-2 border border-blue-600 rounded-md bg-blue-700 text-gray-100 cursor-pointer
          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
          shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .header-main {
+        @apply p-4 bg-blue-50 rounded-lg shadow w-full ml-auto mt-16 md:h-fit md:m-0;
+    }
+
+    .header-main.menu-close {
+        @apply hidden md:block;
+    }
+
+    .header-main-btn{
+        @apply fixed top-4 right-4 z-50 md:hidden bg-blue-600 rounded-lg h-10 p-2 text-white
+    }
+
+    .header-main--list {
+        @apply flex flex-col items-end md:flex-row flex-wrap gap-3 md:items-center justify-end
+        ;
+    }
+
+    .menu-dashbord {
+        @apply
+        absolute bottom-0 left-6 right-6 p-2 bg-blue-50 rounded-lg shadow overflow-hidden
+        md:flex-none md:sticky md:top-28 md:w-fit md:max-w-2xs md:h-[80vh];
+    }
+
+    .menu-dashbord-toggle{
+        @apply md:hidden mx-auto flex gap-1 align-middle bg-blue-600 rounded-4xl h-10 p-2 pr-4 text-white;
+    }
+
+    .menu-dashbord-toggle svg{
+        @apply h-full transition;
+    }
+
+    .menu-dashboard--open .menu-dashbord-toggle svg{
+        @apply  rotate-180;
+    }
+
+    .menu-dashboard--close nav{
+        @apply  hidden pointer-events-none md:block md:pointer-events-auto;
+    }
+
+    .chart-container{
+        @apply h-80 md:h-96;
     }
 
     .no-chart{
