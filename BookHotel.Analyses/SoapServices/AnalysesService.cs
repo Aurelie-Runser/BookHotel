@@ -9,15 +9,18 @@ namespace BookHotelAnalyses.SoapServices
         private readonly RevenuesMonthlyService _revenuesMonthlyService;
         private readonly RoomsBookedMonthlyService _roomsBookedMonthlyService;
         private readonly ExtrasSelectedMonthlyService _extrasSelectedMonthlyService;
+        private readonly ExtrasBookedMonthlyService _extrasBookedMonthlyService;
 
         public AnalysesService(RevenuesMonthlyService RevenuesMonthlyService
             ,RoomsBookedMonthlyService roomsBookedMonthlyService
             ,ExtrasSelectedMonthlyService extrasSelectedMonthlyService
+            ,ExtrasBookedMonthlyService extrasBookedMonthlyService
         )
         {
             _revenuesMonthlyService = RevenuesMonthlyService;
             _roomsBookedMonthlyService = roomsBookedMonthlyService;
             _extrasSelectedMonthlyService = extrasSelectedMonthlyService;
+            _extrasBookedMonthlyService = extrasBookedMonthlyService;
         }
 
         public List<RevenuesMonthlyResponse>? GetRevenuesMonthly(int year)
@@ -35,6 +38,12 @@ namespace BookHotelAnalyses.SoapServices
         public List<ExtrasSelectedMonthlyResponse>? GetExtrasSelectedMonthly(int year)
         {
             var result = _extrasSelectedMonthlyService.GetExtrasSelectedMonthly(year);
+            return result ?? null;
+        }
+
+        public List<ExtrasBookedMonthlyResponse>? GetExtrasBookedMonthly(int year)
+        {
+            var result = _extrasBookedMonthlyService.GetExtrasBookedMonthly(year);
             return result ?? null;
         }
 

@@ -14,5 +14,8 @@ namespace BookHotelAnalyses.SoapContracts
 
         [OperationContract]
         List<ExtrasSelectedMonthlyResponse>? GetExtrasSelectedMonthly(int year);
+
+        [OperationContract]
+        List<ExtrasBookedMonthlyResponse>? GetExtrasBookedMonthly(int year);
     }
 }

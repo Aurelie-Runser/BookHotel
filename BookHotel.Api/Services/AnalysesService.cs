@@ -97,6 +97,31 @@ namespace BookHotelApi.Services
 
         }
 
+        public async Task<ExtrasBookedMonthlyDto> GetExtrasBookedMonthly(int? year)
+        {
+            try
+            {
+                int currentYear = year ?? DateTime.Now.Year;
+
+                var extrasArray = await _client.GetExtrasBookedMonthlyAsync(currentYear);
+
+                List<ExtrasBookedMonthlyResponse> extras = (extrasArray ?? Array.Empty<ExtrasBookedMonthlyResponse>()).ToList();
+
+                var extrasBookedMonthly = new ExtrasBookedMonthlyDto
+                {
+                    Year = currentYear,
+                    ExtrasMonthly = extras.Any() ? extras : null
+                };
+
+                return extrasBookedMonthly;
+            }
+            catch (Exception ex)
+            {
+                // Console.WriteLine(ex.ToString());
+                throw;
+            }
+        }
+
     }
 
 }
