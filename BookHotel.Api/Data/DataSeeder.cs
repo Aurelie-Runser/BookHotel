@@ -117,8 +117,8 @@ namespace BookHotelApi.Data
                 var user = users[rand.Next(users.Count)];
                 var room = rooms[rand.Next(rooms.Count)];
 
-                // Dates aléatoires sur les 90 derniers jours
-                var start = DateOnly.FromDateTime(DateTime.Today.AddDays(-rand.Next(90)));
+                // Dates aléatoires sur les 90 prochains jours
+                var start = DateOnly.FromDateTime(DateTime.Today.AddDays(rand.Next(90)));
                 var length = rand.Next(1, 7); // 1 à 6 nuits
                 var end = start.AddDays(length);
 

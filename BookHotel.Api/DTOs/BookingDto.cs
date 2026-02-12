@@ -77,6 +77,7 @@ namespace BookHotelApi.DTOs
                 })
                 .ToList();
         }
+        
         public static BookingDto ToBookingDto(Booking booking)
         {
             var extras = booking.Associates
