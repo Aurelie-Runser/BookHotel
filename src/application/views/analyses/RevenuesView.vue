@@ -43,8 +43,9 @@ const chartData = ref<ChartJSData<'line', number[], string>>({
 // Options du graphique
 const chartOptions = ref<ChartOptions<'line'>>({
   responsive: true,
+  maintainAspectRatio: false,
   plugins: {
-    legend: { display: true },
+    legend: { display: true, position: 'bottom' },
     title: { display: true, text: `Évolution du Chiffre d'Affaire total de chaque Mois pour l'Année sélectionnée` }
   },
   scales: {
@@ -126,12 +127,14 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
         <LoadIcon v-if="loading"/>
 
-        <Line v-else-if="revenues && chartData.datasets.length"
-          :key="`chart-${year}`"
-          :options="chartOptions"
-          :data="chartData"
-          :aria-label="`Graphique montrant l'évolution du Chiffre d'Affaire total de chaque Mois pour l'Année ${year}`"
-        />
+        <div class="chart-container" v-else-if="revenues && chartData.datasets.length">
+          <Line 
+            :key="`chart-${year}`"
+            :options="chartOptions"
+            :data="chartData"
+            :aria-label="`Graphique montrant l'évolution du Chiffre d'Affaire total de chaque Mois pour l'Année ${year}`"
+          />
+        </div>
 
         <p v-else class="no-chart">Il n'y a aucune donnée pour cette année.</p>
 
