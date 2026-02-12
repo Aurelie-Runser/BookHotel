@@ -43,8 +43,9 @@ const chartData = ref<ChartJSData<'line', number[], string>>({
 // Options du graphique
 const chartOptions = ref<ChartOptions<'line'>>({
   responsive: true,
+  maintainAspectRatio: false,
   plugins: {
-    legend: { display: true },
+    legend: { display: true, position: 'bottom' },
     title: { display: true, text: `Évolution du Nombre d'Extras sélectionné par Mois pour l'Année sélectionnée` }
   },
   scales: {
@@ -53,6 +54,7 @@ const chartOptions = ref<ChartOptions<'line'>>({
       display: true,
       position: 'left',
       beginAtZero: true,
+      title: { display: true, text: 'Nbr d\'extras réservé' }
     }
   }
 })
@@ -125,12 +127,14 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
         <LoadIcon v-if="loading"/>
 
-        <Line v-else-if="extras && chartData.datasets.length"
-          :key="`chart-${year}`"
-          :options="chartOptions"
-          :data="chartData"
-          :aria-label="`Graphique montrant l'évolution du Chiffre d'Affaire total de chaque Mois pour l'Année ${year}`"
-        />
+        <div class="chart-container" v-else-if="extras && chartData.datasets.length">
+          <Line
+            :key="`chart-${year}`"
+            :options="chartOptions"
+            :data="chartData"
+            :aria-label="`Graphique montrant l'évolution du Chiffre d'Affaire total de chaque Mois pour l'Année ${year}`"
+          />
+        </div>
 
         <p v-else class="no-chart">Il n'y a aucune donnée pour cette année.</p>
 
