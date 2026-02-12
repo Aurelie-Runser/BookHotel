@@ -32,6 +32,10 @@ const loadRoom = async () => {
   }
 };
 
+const handleBookClick = () => {
+  router.push(`/bookings/${room.value?.roomId}`);
+};
+
 const goBack = () => {
   router.push('/rooms');
 };
@@ -167,6 +171,7 @@ onMounted(() => {
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
                   : 'bg-blue-600 text-white hover:bg-blue-700'
               ]"
+              @click="handleBookClick"
             >
               {{ room.roomIsOpen === false ? 'Indisponible' : 'Réserver cette chambre' }}
             </button>

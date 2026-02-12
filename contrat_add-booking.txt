@@ -1,0 +1,21 @@
+Endpoint: POST /booking
+
+Contrat (JSON):
+{
+  "bookingStartDate": "YYYY-MM-DD",
+  "bookingEndDate": "YYYY-MM-DD",
+  "bookingRoomId": 0,
+  "extrasId": [
+    0
+  ]
+}
+
+Description des champs:
+- bookingStartDate: Date de début de la réservation (Format: YYYY-MM-DD). Obligatoire.
+- bookingEndDate: Date de fin de la réservation (Format: YYYY-MM-DD). Obligatoire.
+- bookingRoomId: Identifiant de la chambre. Obligatoire.
+- extrasId: Liste des identifiants des extras (optionnel).
+
+Règles de validation:
+- La date de début doit être strictement antérieure à la date de fin.
+- La date de début doit être au moins 2 jours après la date actuelle (J+2).

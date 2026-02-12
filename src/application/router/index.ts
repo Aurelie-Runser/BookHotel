@@ -9,6 +9,8 @@ import RoomSearch from "@/application/views/rooms/RoomSearch.vue";
 import RoomUserDetail from "@/application/views/rooms/RoomUserDetail.vue";
 import ExtraList from "@/application/views/extras/ExtraList.vue";
 
+import BookingView from "@/application/views/bookings/BookingView.vue";
+
 import ProfilView from "@/application/views/user/ProfilView.vue";
 import RegisterView from "@/application/views/user/RegisterView.vue";
 import LoginView from "@/application/views/user/LoginView.vue";
@@ -41,6 +43,12 @@ const router = createRouter({
       path: "/rooms/:id",
       name: "room-detail-user",
       component: RoomUserDetail,
+    },
+
+    {
+      path: "/bookings/:id",
+      name: "bookings-room",
+      component: BookingView,
     },
 
     {
