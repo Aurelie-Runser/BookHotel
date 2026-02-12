@@ -58,7 +58,7 @@ const handleExportCsv = async () => {
       extrasSelected,
     })
 
-    downloadCsv(csv, `analyses-${selectedYear}.csv`)
+    downloadCsv(csv, `BookHotel-Analyses-${selectedYear}.csv`)
     showToastMessage("Export CSV termine.", "success")
   } catch (error) {
     showToastMessage("Echec de l'export CSV.", "error")
