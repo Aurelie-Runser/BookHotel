@@ -1,12 +1,14 @@
 import type { RevenueMonthly } from "@/domain/models/Analyses/RevenuesMonthlyModels"
 import type { RoomsBookedMonthly } from "@/domain/models/Analyses/RoomsBookedMonthlyModels"
 import type { ExtrasSelectedMonthly } from "@/domain/models/Analyses/ExtrasSelectedMonthlyModels"
+import type { ExtrasBookedMonthlyResponse } from "@/domain/models/Analyses/ExtrasBookedMonthlyModels"
 
 interface BuildAnalysesCsvParams {
   year: number
   revenues: RevenueMonthly
   roomsBooked: RoomsBookedMonthly
   extrasSelected: ExtrasSelectedMonthly
+  extrasBooked: ExtrasBookedMonthlyResponse
 }
 
 const SEPARATOR = ";"
@@ -65,6 +67,7 @@ export const buildAnalysesCsv = ({
   revenues,
   roomsBooked,
   extrasSelected,
+  extrasBooked,
 }: BuildAnalysesCsvParams): string => {
   const generatedAt = formatGeneratedAt(new Date())
   const lines: string[] = []
@@ -72,24 +75,22 @@ export const buildAnalysesCsv = ({
   let totalJoursReserves = 0
   let totalExtrasSelectionnes = 0
 
-  lines.push(toCsvLine([`### RevenusMensuels (${year}) ###`]))
-  lines.push(toCsvLine(["Mois", "MontantEUR"]))
-  revenues.revenues.forEach((item) => {
-    lines.push(toCsvLine([monthNumberToName(item.month), `${item.revenue} €`]))
-    totalRevenus += item.revenue
-  })
-  lines.push(toCsvLine(["Total", `${totalRevenus} €`]))
-
-  lines.push("")
-  lines.push(toCsvLine([`### ChambresReserveesMensuelles (${year}) ###`]))
-  const roomHeaders: string[] = ["Mois"]
+  lines.push(toCsvLine([`### RevenusEtReservationsMensuels (${year}) ###`]))
+  const roomHeaders: string[] = ["Mois", "RevenusMensuels"]
   roomsBooked.roomsMonthly.forEach((room) => {
     roomHeaders.push(room.roomName)
   })
   lines.push(toCsvLine(roomHeaders))
 
+  const revenueByMonth = new Map<number, number>()
+  revenues.revenues.forEach((item) => {
+    revenueByMonth.set(item.month, item.revenue)
+    totalRevenus += item.revenue
+  })
+
   for (let month = 1; month <= 12; month += 1) {
-    const row: Array<string | number> = [monthNumberToName(month)]
+    const monthRevenue = revenueByMonth.get(month) ?? 0
+    const row: Array<string | number> = [monthNumberToName(month), `${monthRevenue} €`]
 
     roomsBooked.roomsMonthly.forEach((room) => {
       const bookedDays = room.months.find((item) => item.month === month)?.bookedDays ?? 0
@@ -101,22 +102,50 @@ export const buildAnalysesCsv = ({
   }
 
   const totalsByRoom: Array<string | number> = ["TotalParChambre"]
+  totalsByRoom.push(`${totalRevenus} €`)
   roomsBooked.roomsMonthly.forEach((room) => {
     const roomTotal = room.months.reduce((sum, item) => sum + item.bookedDays, 0)
     totalsByRoom.push(`${roomTotal} j`)
   })
   lines.push(toCsvLine(totalsByRoom))
 
-  lines.push(toCsvLine(["TotalGlobal", `${totalJoursReserves} j`]))
+  lines.push(toCsvLine(["TotalReservationsGlobal", "", `${totalJoursReserves} j`]))
 
   lines.push("")
-  lines.push(toCsvLine([`### ExtrasSelectionnesMensuels (${year}) ###`]))
-  lines.push(toCsvLine(["Mois", "NombreExtrasSelectionnes"]))
+  lines.push(toCsvLine([`### ExtrasSelectionnesEtDetailMensuel (${year}) ###`]))
+  const extrasHeaders: string[] = ["Mois", "NombreExtrasSelectionnes"]
+  const extrasDetailed = extrasBooked.extrasMonthly ?? []
+  extrasDetailed.forEach((extra) => {
+    extrasHeaders.push(extra.extraName)
+  })
+  lines.push(toCsvLine(extrasHeaders))
+
+  const extrasSelectedByMonth = new Map<number, number>()
   extrasSelected.extras.forEach((item) => {
-    lines.push(toCsvLine([monthNumberToName(item.month), item.nbrSelected]))
+    extrasSelectedByMonth.set(item.month, item.nbrSelected)
     totalExtrasSelectionnes += item.nbrSelected
   })
-  lines.push(toCsvLine(["Total", totalExtrasSelectionnes]))
+
+  let totalExtrasDetailed = 0
+  for (let month = 1; month <= 12; month += 1) {
+    const monthTotalSelected = extrasSelectedByMonth.get(month) ?? 0
+    const row: Array<string | number> = [monthNumberToName(month), monthTotalSelected]
+
+    extrasDetailed.forEach((extra) => {
+      const selectedCount = extra.months.find((item) => item.month === month)?.selectedCount ?? 0
+      row.push(selectedCount)
+      totalExtrasDetailed += selectedCount
+    })
+
+    lines.push(toCsvLine(row))
+  }
+
+  const totalsByExtra: Array<string | number> = ["TotalParExtra", totalExtrasSelectionnes]
+  extrasDetailed.forEach((extra) => {
+    const extraTotal = extra.months.reduce((sum, item) => sum + item.selectedCount, 0)
+    totalsByExtra.push(extraTotal)
+  })
+  lines.push(toCsvLine(totalsByExtra))
 
   lines.push("")
   lines.push(toCsvLine(["GenereLe", generatedAt]))
