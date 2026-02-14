@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, toRaw } from "vue";
+import { onMounted, ref, toRaw, computed } from "vue";
 import { useRouter } from "vue-router";
 import type { UserUpdateDto } from "@/domain/models/userModels";
 import {
@@ -53,6 +53,9 @@ const bookingDetail = ref<BookingDetail | null>(null);
 const extras = ref<Array<{ extraId: number; extraName: string; extraDescription: string }>>([]);
 const editingExtras = ref<number[]>([]);
 const loadingEdit = ref<boolean>(false);
+const searchRoom = ref<string>('');
+const extrasCountFilter = ref<'all' | 'none' | 'one' | 'twoPlus'>('all');
+const sortOrder = ref<'recent' | 'oldest'>('recent');
 
 const formatDate = (s: string) => {
   try {
@@ -197,6 +200,38 @@ const canDelete = (b: BookingListItem) => {
   }
 };
 
+const dateValue = (s: string) => {
+  try {
+    return new Date(`${s}T00:00:00`).getTime();
+  } catch {
+    return 0;
+  }
+};
+
+const displayedBookings = computed(() => {
+  let arr = [...bookings.value];
+  const q = searchRoom.value.trim().toLowerCase();
+  if (q) {
+    arr = arr.filter(b => (b.bookingRoomName || '').toLowerCase().includes(q));
+  }
+  switch (extrasCountFilter.value) {
+    case 'none':
+      arr = arr.filter(b => b.bookingExtrasNbr === 0);
+      break;
+    case 'one':
+      arr = arr.filter(b => b.bookingExtrasNbr === 1);
+      break;
+    case 'twoPlus':
+      arr = arr.filter(b => b.bookingExtrasNbr >= 2);
+      break;
+    default:
+      break;
+  }
+  arr.sort((a, b) => dateValue(a.bookingStartDate) - dateValue(b.bookingStartDate));
+  if (sortOrder.value === 'recent') arr.reverse();
+  return arr;
+});
+
 const showToast = ref(false);
 const toastMessage = ref("");
 const toastType = ref<"success" | "error">("success");
@@ -290,9 +325,31 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               </button>
             </div>
             <div class="p-4">
-              <div v-if="!bookings.length" class="text-sm text-gray-500">Aucune réservation pour le moment.</div>
+              <div class="mb-3 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div>
+                  <label for="search-room" class="sr-only">Rechercher une chambre</label>
+                  <input id="search-room" v-model="searchRoom" type="text" placeholder="Rechercher une chambre" class="w-full text-xs border rounded px-2 py-1" />
+                </div>
+                <div>
+                  <label for="filter-extras" class="sr-only">Filtrer par extras</label>
+                  <select id="filter-extras" v-model="extrasCountFilter" class="w-full text-xs border rounded px-2 py-1">
+                    <option value="all">Tous</option>
+                    <option value="none">Aucun</option>
+                    <option value="one">1 extra</option>
+                    <option value="twoPlus">2+ extras</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="sort-order" class="sr-only">Ordre</label>
+                  <select id="sort-order" v-model="sortOrder" class="w-full text-xs border rounded px-2 py-1">
+                    <option value="recent">Récentes d'abord</option>
+                    <option value="oldest">Anciennes d'abord</option>
+                  </select>
+                </div>
+              </div>
+              <div v-if="!displayedBookings.length" class="text-sm text-gray-500">Aucune réservation pour le moment.</div>
               <ul v-else class="divide-y">
-                <li v-for="b in bookings" :key="b.bookingId" class="py-3 flex items-start justify-between gap-4">
+                <li v-for="b in displayedBookings" :key="b.bookingId" class="py-3 flex items-start justify-between gap-4">
                   <div class="space-y-1">
                     <div class="text-sm font-semibold text-gray-900">
                       {{ b.bookingRoomName || 'Chambre' }}
