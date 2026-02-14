@@ -1,0 +1,57 @@
+using System.Net.Http.Headers;
+using BookHotelApi.Data;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.EntityFrameworkCore;
+using RoomBookingApi;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+
+namespace BookHotel.IntegrationTests.Helpers;
+
+public static class TestClientHelper
+{
+    /// <summary>
+    /// Crée un HttpClient isolé pour un test, avec DbContext injecté et authentification de test.
+    /// </summary>
+    public static HttpClient CreateTestClient(BookHotelApiContext context)
+    {
+        // Variables d'environnement nécessaires pour le serveur
+        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Test");
+        Environment.SetEnvironmentVariable("CORS_URL_AUTHORIZE", "/");
+        Environment.SetEnvironmentVariable("SERVICE_ANALYSES_URL", "http://book-hotel--back--analyses:8081/");
+
+        // IMPORTANT : récupère la connection string depuis le DbContext du test
+        Environment.SetEnvironmentVariable("DEFAULT_CONNECTION", context.Database.GetConnectionString());
+
+        Environment.SetEnvironmentVariable("JWT_ISSUER", "BookHotel.Tests.Integration");
+        Environment.SetEnvironmentVariable("JWT_AUDIENCE", "JWT_AUDIENCE_TESTS");
+        Environment.SetEnvironmentVariable("JWT_KEY", "JWT_KEY_TESTS");
+
+        var factory = new WebApplicationFactory<Program>()
+            .WithWebHostBuilder(builder =>
+            {
+                builder.ConfigureServices(services =>
+                {
+                    // Supprime l'ancien DbContext si existant
+                    services.RemoveAll<BookHotelApiContext>();
+
+                    // Ajoute le DbContext du test
+                    services.AddDbContext<BookHotelApiContext>(options =>
+                        options.UseNpgsql(context.Database.GetConnectionString()));
+
+                    // Auth de test
+                    services.AddAuthentication("Test")
+                            .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
+                });
+            });
+
+        var client = factory.CreateClient();
+
+        // Fake du token
+        client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Test");
+
+        return client;
+    }
+}
