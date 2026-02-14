@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 using BookHotelApi.Data;
-using BookHotelApi.Models;
+using Microsoft.AspNetCore.Mvc.Testing;
+using RoomBookingApi;
 
 [CollectionDefinition("Database")]
 public class DatabaseCollection : ICollectionFixture<DatabaseFixture>
@@ -17,8 +18,11 @@ public class DatabaseFixture : IAsyncLifetime
 
     private PostgreSqlContainer? _postgresContainer;
 
+    public HttpClient _client { get; private set; } = null!;
+
     public async Task InitializeAsync()
     {
+        // Création BDD de Test
         var dbName = $"testdb_{Guid.NewGuid()}";
         var POSTGRES_USER = Environment.GetEnvironmentVariable("POSTGRES_USER");
         var POSTGRES_PASSWORD = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
@@ -50,18 +54,19 @@ public class DatabaseFixture : IAsyncLifetime
         await _bookHotelApiContext.Database.EnsureDeletedAsync();
         await _bookHotelApiContext.Database.EnsureCreatedAsync();
 
-        if (!await _bookHotelApiContext.Roles.AnyAsync())
-        {
-            var roles = new List<Role>
-            {
-                new Role { RoleName = "Utilisateur" },
-                new Role { RoleName = "Responsable" },
-                new Role { RoleName = "Administrateur" },
-            };
+        // Initialisation des variables
+        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Test");
+        Environment.SetEnvironmentVariable("CORS_URL_AUTHORIZE", "/");
+        Environment.SetEnvironmentVariable("SERVICE_ANALYSES_URL", "http://book-hotel--back--analyses:8081/");
+        Environment.SetEnvironmentVariable("DEFAULT_CONNECTION", _connectionString);
+        Environment.SetEnvironmentVariable("JWT_ISSUER", "BookHotel.Tests.Integration");
+        Environment.SetEnvironmentVariable("JWT_AUDIENCE", "JWT_AUDIENCE_TESTS");
+        Environment.SetEnvironmentVariable("JWT_KEY", "JWT_KEY_TESTS");
 
-            _bookHotelApiContext.Roles.AddRange(roles);
-            await _bookHotelApiContext.SaveChangesAsync();
-        }
+        // Initialisation du Serveur (lance BookHotel.Api/Programs.cs)
+        var factory = new WebApplicationFactory<Program>();
+
+        _client = factory.CreateClient();
     }
 
     public async Task DisposeAsync()
@@ -71,4 +76,5 @@ public class DatabaseFixture : IAsyncLifetime
             await _postgresContainer.StopAsync();
         }
     }
+
 }
