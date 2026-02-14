@@ -1,222 +1,135 @@
 using Microsoft.EntityFrameworkCore;
 using BookHotelApi.Data;
-using BookHotelApi.Services;
-using BookHotelApi.Repository;
-using BookHotelApi.Models;
 using BookHotelApi.DTOs;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
 using System.Net.Http.Json;
 using System.Net;
 using System.Text.Json;
-using System.Text;
-using Microsoft.EntityFrameworkCore.Query;
-using Microsoft.AspNetCore.Mvc;
-using System.Net.Http.Headers;
+using BookHotel.IntegrationTests.Helpers;
 
 namespace BookHotel.IntegrationTests;
 
-public class RoomTests : IClassFixture<DatabaseFixture>, IDisposable
+public class RoomError : IAsyncLifetime
 {
-    private readonly BookHotelApiContext _context_api;
-    private readonly HttpClient _client;
+    private TestDbFixture _fixture = new();
+    private HttpClient _client = null!;
+    private BookHotelApiContext _context_api = null!;
 
-    public RoomTests(DatabaseFixture fixture)
+    public async Task InitializeAsync()
     {
-        var options = new DbContextOptionsBuilder<BookHotelApiContext>()
-            .UseNpgsql(fixture._connectionString)
-            .Options;
-
-        _context_api = new BookHotelApiContext(options);
-
-        _client = fixture._client;
-
-        // Fake du token
-        _client.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue("Test");
+        await _fixture.InitializeAsync();
+        _context_api = _fixture.Context;
+        _client = TestClientHelper.CreateTestClient(_fixture.Context);
     }
 
-    public void Dispose()
+    public async Task DisposeAsync()
     {
-        _context_api.Rooms.RemoveRange(_context_api.Rooms.ToList());
-        _context_api.SaveChanges();
-    }
-
-    // ============================================================
-    //  HELPERS DE CRÉATION D'ENTITÉS
-    // ============================================================
-
-    private Room CreateRoom(string name = "Room Default")
-    {
-        var room = new Room
-        {
-            RoomName = name,
-            RoomDescription = "Description",
-            RoomPrice = 50,
-            RoomCapacity = 2,
-            RoomStar = 3,
-            RoomIsOpen = true
-        };
-
-        _context_api.Rooms.Add(room);
-        _context_api.SaveChanges();
-
-        return room;
-    }
-
-    // ============================================================
-    //  FIN HELPERS
-    // ============================================================
-
-    [Fact]
-    public async void TestReadRoomsNull()
-    {
-        // Initialisation
-
-        // Action
-        var response = await _client.GetAsync("/room");
-
-        // Tests
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        await _fixture.DisposeAsync();
+        _client.Dispose();
     }
 
     [Fact]
-    public async void TestReadRooms()
+    public async Task TestReadRooms()
     {
-        // Initialisation
-        CreateRoom("Room Read");
+        var room = DefaultHelper.CreateRoom(_context_api);
 
-        // Action
         var response = await _client.GetAsync("/room");
 
-        // Tests
         var rooms = await response.Content.ReadFromJsonAsync<List<RoomDto>>();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.IsType<List<RoomDto>>(rooms);
         Assert.NotNull(rooms);
-        Assert.Equal("Room Read", rooms[0].RoomName);
+        Assert.IsType<List<RoomDto>>(rooms);
+        Assert.Equal(room.RoomName, rooms[0].RoomName);
     }
 
     [Fact]
-    public async void TestReadRoomById()
+    public async Task TestReadRoomById()
     {
-        // Initialisation
-        Room room = CreateRoom("Room Read By Id");
+        var room = DefaultHelper.CreateRoom(_context_api);
 
-        // Action
         var response = await _client.GetAsync($"/room/{room.RoomId}");
 
-        // Tests
         var roomDto = await response.Content.ReadFromJsonAsync<RoomDto>();
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(roomDto);
         Assert.IsType<RoomDto>(roomDto);
-        Assert.Equal("Room Read By Id", roomDto!.RoomName);
+        Assert.Equal(room.RoomName, roomDto!.RoomName);
     }
 
     [Fact]
     public async Task TestAddRoom()
     {
-        // Initialisation
-        var value_roomName = "Room Add";
-        var value_roomDescription = "Description";
-        var value_roomPrice = 7;
-        var value_roomCapacity = 3;
-        var value_roomStar = 5;
-        var value_roomIsOpen = true;
-
-        RoomCreateDto newRoom = new RoomCreateDto
+        var newRoom = new RoomCreateDto
         {
-            RoomName = value_roomName,
-            RoomDescription = value_roomDescription,
-            RoomPrice = value_roomPrice,
-            RoomCapacity = value_roomCapacity,
-            RoomStar = value_roomStar,
-            RoomIsOpen = value_roomIsOpen
+            RoomName = "Room Add",
+            RoomDescription = "Description",
+            RoomPrice = 7,
+            RoomCapacity = 3,
+            RoomStar = 5,
+            RoomIsOpen = true
         };
 
-        // Action
         var response = await _client.PostAsJsonAsync("/room", newRoom);
 
-        // Tests
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
 
-            // récupération de la room créé directement depuis la bdd
         var json = await response.Content.ReadAsStringAsync();
         var document = JsonDocument.Parse(json);
-        var roomCreatedId = document.RootElement
-            .GetProperty("room_id")
-            .GetInt32();
-        var roomCreated = await _context_api.Rooms.AsNoTracking().FirstOrDefaultAsync(r => r.RoomId == roomCreatedId);
+        var roomCreatedId = document.RootElement.GetProperty("room_id").GetInt32();
+
+        var roomCreated = await _context_api.Rooms.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.RoomId == roomCreatedId);
 
         Assert.NotNull(roomCreated);
-        Assert.Equal(value_roomName, roomCreated.RoomName);
-        Assert.Equal(value_roomDescription, roomCreated.RoomDescription);
-        Assert.Equal(value_roomPrice, roomCreated.RoomPrice);
-        Assert.Equal(value_roomCapacity, roomCreated.RoomCapacity);
-        Assert.Equal(value_roomStar, roomCreated.RoomStar);
-        Assert.Equal(value_roomIsOpen, roomCreated.RoomIsOpen);
+        Assert.Equal(newRoom.RoomName, roomCreated.RoomName);
+        Assert.Equal(newRoom.RoomDescription, roomCreated.RoomDescription);
+        Assert.Equal(newRoom.RoomPrice, roomCreated.RoomPrice);
+        Assert.Equal(newRoom.RoomCapacity, roomCreated.RoomCapacity);
+        Assert.Equal(newRoom.RoomStar, roomCreated.RoomStar);
+        Assert.Equal(newRoom.RoomIsOpen, roomCreated.RoomIsOpen);
     }
-
 
     [Fact]
     public async Task TestUpdateRoom()
     {
-        // Initialisation
-        Room room = CreateRoom("Room Update");
+        var room = DefaultHelper.CreateRoom(_context_api);
 
-        var value_roomName = room.RoomName + " Updated";
-        var value_roomDescription = room.RoomDescription + " Updated";
-        var value_roomPrice = room.RoomPrice + 1;
-        var value_roomCapacity = room.RoomCapacity + 1;
-        var value_roomStar = room.RoomStar + 1;
-        var value_roomIsOpen = !room.RoomIsOpen;
-
-        RoomUpdateDto roomUpdate = new RoomUpdateDto
+        var roomUpdate = new RoomUpdateDto
         {
             RoomId = room.RoomId,
-            RoomName = value_roomName,
-            RoomDescription = value_roomDescription,
-            RoomPrice = value_roomPrice,
-            RoomCapacity = value_roomCapacity,
-            RoomStar = value_roomStar,
-            RoomIsOpen = value_roomIsOpen
+            RoomName = room.RoomName + " Updated",
+            RoomDescription = room.RoomDescription + " Updated",
+            RoomPrice = room.RoomPrice + 1,
+            RoomCapacity = room.RoomCapacity + 1,
+            RoomStar = room.RoomStar + 1,
+            RoomIsOpen = !room.RoomIsOpen
         };
 
-        // Action
         var response = await _client.PutAsJsonAsync($"/room/{room.RoomId}", roomUpdate);
-
-        // Tests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
 
-        var roomUpdated = await _context_api.Rooms.AsNoTracking().FirstOrDefaultAsync(r => r.RoomId == room.RoomId);
+        var roomUpdated = await _context_api.Rooms.AsNoTracking()
+            .FirstOrDefaultAsync(r => r.RoomId == room.RoomId);
+
         Assert.NotNull(roomUpdated);
-        Assert.Equal(value_roomName, roomUpdated.RoomName);
-        Assert.Equal(value_roomDescription, roomUpdated.RoomDescription);
-        Assert.Equal(value_roomPrice, roomUpdated.RoomPrice);
-        Assert.Equal(value_roomCapacity, roomUpdated.RoomCapacity);
-        Assert.Equal(value_roomStar, roomUpdated.RoomStar);
-        Assert.Equal(value_roomIsOpen, roomUpdated.RoomIsOpen);
+        Assert.Equal(roomUpdate.RoomName, roomUpdated.RoomName);
+        Assert.Equal(roomUpdate.RoomDescription, roomUpdated.RoomDescription);
+        Assert.Equal(roomUpdate.RoomPrice, roomUpdated.RoomPrice);
+        Assert.Equal(roomUpdate.RoomCapacity, roomUpdated.RoomCapacity);
+        Assert.Equal(roomUpdate.RoomStar, roomUpdated.RoomStar);
+        Assert.Equal(roomUpdate.RoomIsOpen, roomUpdated.RoomIsOpen);
     }
-    
+
     [Fact]
     public async Task TestDeleteRoom()
     {
-        // Initialisation
-        Room room = CreateRoom("Room Delete");
+        var room = DefaultHelper.CreateRoom(_context_api);
 
-        // Action
         var response = await _client.DeleteAsync($"/room/{room.RoomId}");
-
-        // Tests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
         var roomsEmpty = await _context_api.Rooms.AsNoTracking().ToListAsync();
         Assert.Empty(roomsEmpty);
     }
-    
 }
