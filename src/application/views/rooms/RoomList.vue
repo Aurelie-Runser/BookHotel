@@ -68,7 +68,7 @@ const toggleSelection = (id: number) => {
 
 const deleteSelected = async () => {
   if (selectedIds.value.size === 0) return;
-  
+
   if (!confirm(`Supprimer ${selectedIds.value.size} chambre(s) ?`)) return;
 
   try {

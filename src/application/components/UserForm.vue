@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineProps, defineEmits } from 'vue'
+import { computed } from 'vue'
 import type { UserCreateDto, UserUpdateDto } from '@/domain/models/userModels'
 
 interface Props {
@@ -25,46 +25,64 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <form @submit.prevent="handleSubmit" class="flex flex-col w-80 gap-2">
-    <div class="flex flex-col">
-      <label class="mb-1 font-medium">Prénom</label>
-      <input
-        type="text"
-        v-model="localModel.userFirstname"
-        required
-        minlength="2"
-        maxlength="20"
-      />
-    </div>
+  <form @submit.prevent="handleSubmit">
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <div class="px-4 py-3 border-b">
+        <h2 class="text-sm font-semibold text-gray-900">Mon profil</h2>
+        <p class="text-xs text-gray-500">Mettez à jour vos informations</p>
+      </div>
 
-    <div class="flex flex-col">
-      <label class="mb-1 font-medium">Nom de famille</label>
-      <input
-        type="text"
-        v-model="localModel.userLastname"
-        required
-        minlength="2"
-        maxlength="20"
-      />
-    </div>
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Prénom</label>
+            <input
+              type="text"
+              v-model="localModel.userFirstname"
+              required
+              minlength="2"
+              maxlength="20"
+              class="text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Nom de famille</label>
+            <input
+              type="text"
+              v-model="localModel.userLastname"
+              required
+              minlength="2"
+              maxlength="20"
+              class="text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Email</label>
+            <input
+              type="email"
+              v-model="localModel.userEmail"
+              required
+              class="text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Mot de passe</label>
+            <input
+              type="password"
+              v-model="localModel.userPassword"
+              minlength="3"
+              maxlength="20"
+              class="text-sm"
+            />
+          </div>
+        </div>
+      </div>
 
-    <div class="flex flex-col">
-      <label class="mb-1 font-medium">Email</label>
-      <input type="email" v-model="localModel.userEmail" required />
+      <div class="px-4 pb-3">
+        <button type="submit" class="btn btn-neutral w-full text-sm py-2" :disabled="props.loading">
+          {{ props.loading ? 'Enregistrement...' : props.submitText }}
+        </button>
+      </div>
     </div>
-
-    <div class="flex flex-col">
-      <label class="mb-1 font-medium">Mot de passe</label>
-      <input
-        type="password"
-        v-model="localModel.userPassword"
-        minlength="3"
-        maxlength="20"
-      />
-    </div>
-
-    <button type="submit" class="btn btn-neutral py-4 mt-2" :disabled="props.loading">
-      {{ props.loading ? 'Enregistrement...' : props.submitText }}
-    </button>
   </form>
 </template>
