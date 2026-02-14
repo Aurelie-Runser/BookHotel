@@ -41,7 +41,7 @@ namespace BookHotelApi.Controllers
 
             _extraService.AddExtra(extra);
 
-            return Created();
+            return Created(string.Empty, new { extra_id = extra.ExtraId });
         }
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
@@ -50,7 +50,7 @@ namespace BookHotelApi.Controllers
         {
             _extraService.UpdateExtra(extra_id, extraUpdate);
 
-            return Created();
+            return NoContent();
         }
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
@@ -68,7 +68,7 @@ namespace BookHotelApi.Controllers
         {
             _extraService.DeleteExtra(extra_id);
 
-            return Ok();
+            return NoContent();
         }
     }
 }
