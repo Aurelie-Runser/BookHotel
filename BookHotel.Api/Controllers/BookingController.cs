@@ -76,8 +76,8 @@ namespace BookHotelApi.Controllers
         }
 
         [Authorize]
-        [HttpDelete("bookingId")]
-        public IActionResult DeleteBooking([FromQuery] int bookingId)
+        [HttpDelete("{bookingId}")]
+        public IActionResult DeleteBooking(int bookingId)
         {
             var userId = User.GetUserIdFromToken();
 

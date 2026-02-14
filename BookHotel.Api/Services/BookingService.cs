@@ -121,10 +121,10 @@ namespace BookHotelApi.Services
 
                 if (userId != booking.BookingUserId)
                     throw new UnauthorizedAccessException("Vous ne pouvez supprimer que vos propres réservations.");
-                
-                    if (booking.BookingStartDate <= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1)))
+
+                    if (booking.BookingStartDate <= DateOnly.FromDateTime(DateTime.UtcNow.AddDays(2)))
                         throw new InvalidOperationException("Vous ne pouvez plus éditer cette réservation. Une réservation est éditable jusqu'à J-2.");
-                
+
                 _bookingRepo.DeleteBooking(booking);
             }
             catch (Exception ex)
