@@ -4,6 +4,7 @@ using BookHotelApi.DTOs;
 using BookHotelApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using BookHotelApi.Utils;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotelApi.Controllers
 {
@@ -27,7 +28,7 @@ namespace BookHotelApi.Controllers
             if (admin == true)
             {
                 var allRooms = _roomService.GetRooms();
-                if (allRooms == null)
+                if (allRooms.IsNullOrEmpty())
                     return NotFound();
 
                 return Ok(allRooms);
@@ -37,14 +38,14 @@ namespace BookHotelApi.Controllers
                 maxCapacity.HasValue || minStar.HasValue || maxStar.HasValue || !string.IsNullOrWhiteSpace(roomName))
             {
                 var filteredRooms = _roomService.GetRoomsWithFilters(minPrice, maxPrice, minCapacity, maxCapacity, minStar, maxStar, roomName);
-                if (filteredRooms == null)
+                if (filteredRooms.IsNullOrEmpty())
                     return NotFound();
 
                 return Ok(filteredRooms);
             }
 
             var rooms = _roomService.GetAvailableRooms();
-            if (rooms == null)
+            if (rooms.IsNullOrEmpty())
                 return NotFound();
 
             return Ok(rooms);
