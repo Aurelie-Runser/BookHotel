@@ -9,7 +9,7 @@ using BookHotelApi.Models;
 
 namespace BookHotel.IntegrationTests;
 
-public class RoomError : IAsyncLifetime
+public class RoomTests : IAsyncLifetime
 {
     private TestDbFixture _fixture = new();
     private HttpClient _client = null!;
