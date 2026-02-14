@@ -12,7 +12,7 @@ namespace BookHotel.IntegrationTests.Helpers
             {
                 RoomName = name,
                 RoomDescription = "Description",
-                RoomPrice = 50,
+                RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true

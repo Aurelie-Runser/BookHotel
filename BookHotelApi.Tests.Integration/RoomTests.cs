@@ -5,6 +5,7 @@ using System.Net.Http.Json;
 using System.Net;
 using System.Text.Json;
 using BookHotel.IntegrationTests.Helpers;
+using BookHotelApi.Models;
 
 namespace BookHotel.IntegrationTests;
 
@@ -30,7 +31,7 @@ public class RoomError : IAsyncLifetime
     [Fact]
     public async Task TestReadRooms()
     {
-        var room = DefaultHelper.CreateRoom(_context_api);
+        Room room = DefaultHelper.CreateRoom(_context_api);
 
         var response = await _client.GetAsync("/room");
 
@@ -45,7 +46,7 @@ public class RoomError : IAsyncLifetime
     [Fact]
     public async Task TestReadRoomById()
     {
-        var room = DefaultHelper.CreateRoom(_context_api);
+        Room room = DefaultHelper.CreateRoom(_context_api);
 
         var response = await _client.GetAsync($"/room/{room.RoomId}");
 
@@ -93,7 +94,7 @@ public class RoomError : IAsyncLifetime
     [Fact]
     public async Task TestUpdateRoom()
     {
-        var room = DefaultHelper.CreateRoom(_context_api);
+        Room room = DefaultHelper.CreateRoom(_context_api);
 
         var roomUpdate = new RoomUpdateDto
         {
@@ -124,7 +125,7 @@ public class RoomError : IAsyncLifetime
     [Fact]
     public async Task TestDeleteRoom()
     {
-        var room = DefaultHelper.CreateRoom(_context_api);
+        Room room = DefaultHelper.CreateRoom(_context_api);
 
         var response = await _client.DeleteAsync($"/room/{room.RoomId}");
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
