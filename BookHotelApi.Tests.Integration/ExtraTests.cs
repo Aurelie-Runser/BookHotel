@@ -5,7 +5,7 @@ using System.Net.Http.Json;
 using System.Net;
 using BookHotel.IntegrationTests.Helpers;
 
-namespace IntegrationTests;
+namespace BookHotel.IntegrationTests;
 
 public class ExtraTests : IAsyncLifetime
 {

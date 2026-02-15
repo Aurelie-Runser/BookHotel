@@ -29,7 +29,8 @@ namespace BookHotel.IntegrationTests.Helpers
             Extra extra = new Extra
             {
                 ExtraName = name,
-                ExtraDescription = "Description Default"
+                ExtraDescription = "Description Default",
+                ExtraPrice = 5
             };
 
             context.Extras.Add(extra);
