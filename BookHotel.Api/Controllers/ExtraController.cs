@@ -4,6 +4,7 @@ using BookHotelApi.DTOs;
 using BookHotelApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using BookHotelApi.Utils;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotelApi.Controllers
 {
@@ -22,8 +23,8 @@ namespace BookHotelApi.Controllers
         public IActionResult GetExtras()
         {
             var extras = _extraService.GetExtras();
-            if (extras == null)
-                return NoContent();
+            if (extras.IsNullOrEmpty())
+                return NotFound();
 
             return Ok(extras);
         }
