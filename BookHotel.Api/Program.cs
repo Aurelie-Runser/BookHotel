@@ -56,7 +56,7 @@ namespace RoomBookingApi
                 }
 
                 app.UseUserExistenceMiddleware();
-                // app.UseExceptionMiddleware();
+                app.UseExceptionMiddleware();
 
                 app.MapHealthChecks("/health");
 

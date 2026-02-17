@@ -4,6 +4,7 @@ using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.IdentityModel.Tokens;
 using BookHotelApi.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookHotelApi.Services
 {
@@ -64,8 +65,8 @@ namespace BookHotelApi.Services
 
                     var bookingCreatedId = _bookingRepo.AddBooking(booking);
 
-                    if(bookingAdd.ExtrasId != null)
-                        _associateService.AddAssociates(bookingAdd.ExtrasId, bookingCreatedId);
+                    if(!bookingAdd.ExtrasId.IsNullOrEmpty())
+                        _associateService.AddAssociates(bookingAdd.ExtrasId!, bookingCreatedId);
                     
                     transaction.Commit();   
                     return bookingCreatedId;

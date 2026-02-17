@@ -26,7 +26,7 @@ namespace BookHotelApi.Controllers
         {
             var bookings = _bookingService.GetBookings();
             if (bookings.IsNullOrEmpty())
-                return NoContent();
+                return NotFound();
 
             return Ok(bookings);
         }
@@ -38,7 +38,7 @@ namespace BookHotelApi.Controllers
 
             var bookings = _bookingService.GetBookingsByUserId(userId);
             if (bookings.IsNullOrEmpty())
-                return NoContent();
+                return NotFound();
 
             return Ok(bookings);
         }
@@ -76,8 +76,8 @@ namespace BookHotelApi.Controllers
         }
 
         [Authorize]
-        [HttpDelete("bookingId")]
-        public IActionResult DeleteBooking([FromQuery] int bookingId)
+        [HttpDelete("{bookingId}")]
+        public IActionResult DeleteBooking(int bookingId)
         {
             var userId = User.GetUserIdFromToken();
 
