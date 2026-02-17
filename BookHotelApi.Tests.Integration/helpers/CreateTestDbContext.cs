@@ -13,6 +13,9 @@ public class TestDbFixture : IAsyncDisposable
     private readonly PostgreSqlContainer _postgresContainer;
     public BookHotelApiContext Context { get; private set; } = null!;
 
+    public User TestUser { get; private set; } = null!;
+    public Role AdminRole { get; private set; } = null!;
+
 
     public TestDbFixture()
     {
@@ -36,22 +39,23 @@ public class TestDbFixture : IAsyncDisposable
         await Context.Database.EnsureCreatedAsync();
 
         // Seed minimal
-        Context.Roles.AddRange(new[]
-        {
-            new Role { RoleName = "Administrateur" },
-            new Role { RoleName = "Responsable" },
-            new Role { RoleName = "Utilisateur" }
-        });
+        AdminRole = new Role { RoleName = "Administrateur" };
+        var managerRole = new Role { RoleName = "Responsable" };
+        var userRole = new Role { RoleName = "Utilisateur" };
 
-        Context.Users.Add(new User
+        Context.Roles.AddRange(AdminRole, managerRole, userRole);
+        await Context.SaveChangesAsync();
+
+        TestUser = new User
         {
             UserLastname = "User Test Lastname",
             UserFirstname = "User Test Firstname",
             UserEmail = "user@test.fr",
             UserPassword = "testpassword",
-            UserRoleId = 1
-        });
+            UserRoleId = AdminRole.RoleId
+        };
 
+        Context.Users.Add(TestUser);
         await Context.SaveChangesAsync();
     }
 

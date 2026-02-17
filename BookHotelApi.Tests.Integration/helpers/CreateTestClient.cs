@@ -36,6 +36,12 @@ public static class TestClientHelper
                     // Supprime l'ancien DbContext si existant
                     services.RemoveAll<BookHotelApiContext>();
 
+                    services.AddSingleton(new TestUserContext
+                    {
+                        UserId = context.Users.First().UserId,
+                        RoleName = context.Roles.First(r => r.RoleId == context.Users.First().UserRoleId).RoleName
+                    });
+
                     // Ajoute le DbContext du test
                     services.AddDbContext<BookHotelApiContext>(options =>
                         options.UseNpgsql(context.Database.GetConnectionString()));
