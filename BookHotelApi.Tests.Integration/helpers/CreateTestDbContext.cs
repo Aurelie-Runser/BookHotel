@@ -51,7 +51,7 @@ public class TestDbFixture : IAsyncDisposable
             UserLastname = "User Test Lastname",
             UserFirstname = "User Test Firstname",
             UserEmail = "user@test.fr",
-            UserPassword = "testpassword",
+            UserPassword = BCrypt.Net.BCrypt.HashPassword("testpassword"),
             UserRoleId = AdminRole.RoleId
         };
 
