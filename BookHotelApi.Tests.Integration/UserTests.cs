@@ -48,6 +48,29 @@ public class UserTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task TestLoginUser()
+    {
+        // Initialisation
+        var userLogin = new UserLoginDto
+        {
+            Email = _user.UserEmail,
+            Password = "testpassword"
+        };
+
+        // Action
+        var response = await _client.PostAsJsonAsync("/user/login", userLogin);
+
+        // Test
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        
+        var json = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var roleReturn = json.GetProperty("role").GetString();
+
+        Assert.Equal(_user.Role!.RoleName, roleReturn);
+    }
+
+    [Fact]
     public async Task TestAddUser()
     {
         // Initialisation
@@ -80,7 +103,7 @@ public class UserTests : IAsyncLifetime
         );
     }
 
-    public static IEnumerable<object[]> InvalidExtrasUpdate =>
+    public static IEnumerable<object[]> ValidUsersUpdate =>
     new List<object[]>
     {
         new object[]
@@ -105,7 +128,7 @@ public class UserTests : IAsyncLifetime
         },
     };
     [Theory]
-    [MemberData(nameof(InvalidExtrasUpdate))]
+    [MemberData(nameof(ValidUsersUpdate))]
     public async void TestUpdateUser(UserUpdateDto userUpdate)
     {
         // Action
