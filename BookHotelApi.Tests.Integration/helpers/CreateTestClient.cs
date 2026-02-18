@@ -25,8 +25,8 @@ public static class TestClientHelper
         Environment.SetEnvironmentVariable("DEFAULT_CONNECTION", context.Database.GetConnectionString());
 
         Environment.SetEnvironmentVariable("JWT_ISSUER", "BookHotel.Tests.Integration");
-        Environment.SetEnvironmentVariable("JWT_AUDIENCE", "JWT_AUDIENCE_TESTS");
-        Environment.SetEnvironmentVariable("JWT_KEY", "JWT_KEY_TESTS");
+        Environment.SetEnvironmentVariable("JWT_AUDIENCE", "BookHotel.Tests");
+        Environment.SetEnvironmentVariable("JWT_KEY", "nB6upkuwSiXqeydsDVxGMERVMOD7VnBmbc0YXWyegyi");
 
         var factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
