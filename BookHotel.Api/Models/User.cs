@@ -1,10 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using BookHotelApi.Utils;
+using Microsoft.EntityFrameworkCore;
 
 namespace BookHotelApi.Models
 {
     [Table("Users")]
+    [Index(nameof(UserEmail), IsUnique = true)]
     public class User
     {
         [Key]

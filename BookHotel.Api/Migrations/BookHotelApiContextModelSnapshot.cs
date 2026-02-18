@@ -205,6 +205,9 @@ namespace BookHotel.Api.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("UserEmail")
+                        .IsUnique();
+
                     b.HasIndex("UserRoleId");
 
                     b.ToTable("Users");
