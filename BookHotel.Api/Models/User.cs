@@ -35,7 +35,7 @@ namespace BookHotelApi.Models
 
         [Required]
         [Column("UserRoleId")]
-        public int UserRoleId { get; set; } = 1;
+        public int UserRoleId { get; set; }
 
         [ForeignKey("UserRoleId")]
         public Role? Role { get; set; }

@@ -2,6 +2,7 @@ using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
 using Microsoft.IdentityModel.Tokens;
+using BookHotelApi.Utils;
 
 namespace BookHotelApi.Services
 {
@@ -51,8 +52,8 @@ namespace BookHotelApi.Services
                     throw new InvalidOperationException("Un compte avec cet email existe déjà. Connectez-vous ou utilisez une autre adresse.");
 
                 var user = UserMapper.ToUserEntity(userAdd);
-                user.UserPassword = BCrypt.Net.BCrypt.HashPassword(userAdd.UserPassword);
-                
+                user.UserRoleId = _roleRepo.GetRoleIdByName(Roles.Utilisateur);
+
                 var userCreated = _userRepo.AddUser(user);
 
                 var userCreatedWithRole = _userRepo.GetUserById(userCreated.UserId);

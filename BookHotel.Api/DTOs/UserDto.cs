@@ -102,8 +102,7 @@ namespace BookHotelApi.DTOs
                 UserLastname = dto.UserLastname,
                 UserFirstname = dto.UserFirstname,
                 UserEmail = dto.UserEmail,
-                UserPassword = dto.UserPassword,
-                UserRoleId = 1 
+                UserPassword = BCrypt.Net.BCrypt.HashPassword(dto.UserPassword),
             };
         }
     }
