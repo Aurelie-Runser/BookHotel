@@ -21,7 +21,7 @@ RUN if [ -n "$WSDL_URL" ]; then \
         dotnet tool install --global dotnet-svcutil \
         && export PATH="$PATH:/root/.dotnet/tools" \
         && rm -rf ServiceReference \
-        && dotnet-svcutil "$WSDL_URL" \
+        && dotnet-svcutil "$WSDL_URL" -n "*,ServiceReference" -d ServiceReference --noLogo; \
     else \
         echo "WSDL_URL not set, skipping generation"; \
     fi
