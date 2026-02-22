@@ -15,8 +15,8 @@ COPY . .
 # Installer dotnet-svcutil et générer le WSDL
 RUN dotnet tool install --global dotnet-svcutil \
     && export PATH="$PATH:/root/.dotnet/tools" \
-    && rm -rf BookHotel.Api/ServiceReferences \
-    && dotnet-svcutil "$WSDL_URL" -n "*,AnalysesServiceReference" -d BookHotel.Api/ServiceReferences --noLogo
+    && rm -rf ServiceReferences \
+    && dotnet-svcutil "$WSDL_URL" -n "*,AnalysesServiceReference" -d ServiceReferences --noLogo
 
 # Build et publish
 RUN dotnet publish -c Release -o /app/publish
