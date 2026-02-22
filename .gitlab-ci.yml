@@ -51,7 +51,7 @@ pull_wsdl:
     - rm -rf BookHotel.Api/ServiceReferences
     - dotnet tool install --global dotnet-svcutil
     - export PATH="$PATH:/root/.dotnet/tools"
-    - dotnet-svcutil "$WSDL_URL"
+    - dotnet-svcutil "$WSDL_URL" -n "*,AnalysesServiceReference" -d BookHotel.Api/ServiceReferences --noLogo
     - dotnet build
   only:
     - main
