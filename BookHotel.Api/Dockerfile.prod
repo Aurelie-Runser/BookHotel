@@ -1,0 +1,53 @@
+# --------------------------------------------------
+# Étape 1 : Image de base légère pour exécuter l’application (runtime)
+# --------------------------------------------------
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+
+# --------------------------------------------------
+# Étape 2 : Image de build (avec SDK complet)
+# --------------------------------------------------
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
+
+# Copie uniquement le fichier projet pour tirer parti du cache Docker
+COPY ["BookHotel.Api.csproj", "./"]
+
+# Restaure les dépendances NuGet
+RUN dotnet restore
+
+# Copie le reste du code source
+COPY . .
+
+# --------------------------------------------------
+# Étape 2b : Installer dotnet-svcutil et générer le WSDL
+# --------------------------------------------------
+# Installer le tool global
+RUN dotnet tool install --global dotnet-svcutil \
+    && export PATH="$PATH:/root/.dotnet/tools" \
+    # Supprimer l'ancien dossier de références
+    && rm -rf BookHotel.Api/ServiceReferences \
+    # Générer les classes WSDL depuis l'URL distante
+    && dotnet-svcutil "$WSDL_URL" -n "*,AnalysesServiceReference" -d BookHotel.Api/ServiceReferences --noLogo
+
+# --------------------------------------------------
+# Étape 3 : Build et publication du projet
+# --------------------------------------------------
+# Compiler le projet en Release
+RUN dotnet build -c Release -o /app/build
+
+# Publier le projet dans un dossier optimisé pour la production
+FROM build AS publish
+RUN dotnet publish -c Release -o /app/publish
+
+# --------------------------------------------------
+# Étape 4 : Image finale (runtime uniquement)
+# --------------------------------------------------
+FROM base AS final
+WORKDIR /app
+
+# Copier les fichiers publiés depuis l'étape précédente
+COPY --from=publish /app/publish .
+
+# Commande d’entrée : lance l’application
+ENTRYPOINT ["dotnet", "BookHotel.Api.dll"]

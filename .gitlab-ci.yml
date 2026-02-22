@@ -1,7 +1,6 @@
 stages:
   - build
   - tests
-  - pull_wsdl
 
 build-backend:
   stage: build
@@ -42,19 +41,4 @@ tests-backend:
     - build-backend
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  allow_failure: false
-
-pull_wsdl:
-  stage: pull_wsdl
-  image: mcr.microsoft.com/dotnet/sdk:8.0
-  script:
-    - rm -rf BookHotel.Api/ServiceReferences
-    - dotnet tool install --global dotnet-svcutil
-    - export PATH="$PATH:/root/.dotnet/tools"
-    - dotnet-svcutil "$WSDL_URL" -n "*,AnalysesServiceReference" -d BookHotel.Api/ServiceReferences --noLogo
-    - dotnet build
-  only:
-    - main
-  dependencies:
-    - tests-backend
   allow_failure: false
