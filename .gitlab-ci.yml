@@ -2,14 +2,12 @@ stages:
   - lint
   - build
   - tests
-  - docker-build
-  - docker-push
   
 lint-backend:
   stage: lint
   image: mcr.microsoft.com/dotnet/sdk:8.0
   script:
-    - dotnet format RoomBookingApi.sln --verify-no-changes
+    - dotnet format back.sln --verify-no-changes
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
@@ -56,72 +54,4 @@ tests:
     - build-backend
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  allow_failure: false
-
-docker-build:
-  stage: docker-build
-  image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      alias: docker
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-  script:
-    - docker build -t roombooking-backend_auth ./auth
-    - docker save -o roombooking-backend_auth.tar roombooking-backend_auth
-    - docker build -t roombooking-backend_gateway ./gateway
-    - docker save -o roombooking-backend_gateway.tar roombooking-backend_gateway
-    - docker build -t roombooking-backend_src ./src
-    - docker save -o roombooking-backend_src.tar roombooking-backend_src
-  artifacts:
-    paths:
-      - roombooking-backend_auth.tar
-      - roombooking-backend_gateway.tar
-      - roombooking-backend_src.tar
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-  dependencies:
-    - build-backend
-  allow_failure: false
-
-docker-push:
-  stage: docker-push
-  image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
-  variables:
-    IMAGE_NAME: "registry.gitlab.com/aurelierunser/roombooking-backend"
-    IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-  script:
-    - set -e
-    - docker load -i roombooking-backend_auth.tar
-    - docker tag roombooking-backend_auth $IMAGE_NAME/backend_auth:$IMAGE_TAG
-    - docker tag roombooking-backend_auth $IMAGE_NAME/backend_auth:latest
-    - docker push $IMAGE_NAME/backend_auth:$IMAGE_TAG
-    - docker push $IMAGE_NAME/backend_auth:latest
-
-    - docker load -i roombooking-backend_gateway.tar
-    - docker tag roombooking-backend_gateway $IMAGE_NAME/backend_gateway:$IMAGE_TAG
-    - docker tag roombooking-backend_gateway $IMAGE_NAME/backend_gateway:latest
-    - docker push $IMAGE_NAME/backend_gateway:$IMAGE_TAG
-    - docker push $IMAGE_NAME/backend_gateway:latest
-
-    - docker load -i roombooking-backend_src.tar
-    - docker tag roombooking-backend_src $IMAGE_NAME/backend_src:$IMAGE_TAG
-    - docker tag roombooking-backend_src $IMAGE_NAME/backend_src:latest
-    - docker push $IMAGE_NAME/backend_src:$IMAGE_TAG
-    - docker push $IMAGE_NAME/backend_src:latest
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-  dependencies:
-    - docker-build
   allow_failure: false
