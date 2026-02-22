@@ -8,8 +8,6 @@ build-backend:
   script:
     - dotnet restore
     - dotnet build
-  dependencies:
-    - lint-backend
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
