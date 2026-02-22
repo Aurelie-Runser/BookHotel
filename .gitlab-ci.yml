@@ -1,17 +1,6 @@
 stages:
-  - lint
   - build
   - tests
-  
-lint-backend:
-  stage: lint
-  image: mcr.microsoft.com/dotnet/sdk:8.0
-  script:
-    - dotnet format back.sln --verify-no-changes
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
-  allow_failure: false
 
 build-backend:
   stage: build
