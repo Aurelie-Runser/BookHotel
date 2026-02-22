@@ -3,7 +3,7 @@
   "version": "8.0.0",
   "options": {
     "inputs": [
-      "http://localhost:5006/AnalysesService.svc?wsdl"
+      "https://bookhotel-back-analyses.onrender.com/AnalysesService.svc?wsdl"
     ],
     "namespaceMappings": [
       "*, ServiceReference"
