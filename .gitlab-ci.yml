@@ -36,7 +36,7 @@ tests:
     - docker info
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - dotnet test tests
+    - dotnet test
   dependencies:
     - build-backend
   rules:
