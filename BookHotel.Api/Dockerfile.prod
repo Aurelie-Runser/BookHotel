@@ -38,8 +38,5 @@ WORKDIR /app
 # Copier les fichiers publiés
 COPY --from=build /app/publish .
 
-# Port dynamique pour Render
-ENV ASPNETCORE_URLS=http://*:${PORT:-5000}
-
 # Entrypoint pour démarrer l'application
 ENTRYPOINT ["dotnet", "BookHotel.Api.dll"]
