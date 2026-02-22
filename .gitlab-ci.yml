@@ -1,6 +1,7 @@
 stages:
   - build
   - tests
+  - pull_wsdl
 
 build-backend:
   stage: build
@@ -19,7 +20,7 @@ build-backend:
     expire_in: 1h
   allow_failure: false
 
-tests:
+tests-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
   services:
@@ -41,4 +42,15 @@ tests:
     - build-backend
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+
+pull_wsdl:
+  stage: pull_wsdl
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  script:
+    - dotnet-svcutil $WSDL_URL
+  only:
+    - main
+  dependencies:
+    - tests-backend
   allow_failure: false
