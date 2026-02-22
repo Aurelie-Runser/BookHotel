@@ -1,4 +1,5 @@
 using System.Net.Http;
+using System.ServiceModel;
 using System.Text;
 using System.Xml.Linq;
 using BookHotelApi.DTOs;
@@ -12,14 +13,28 @@ namespace BookHotelApi.Services
     {
         private readonly AnalysesServiceClient _client;
 
-        public AnalysesService()
+        public AnalysesService(IWebHostEnvironment env)
         {
-            _client = new AnalysesServiceClient(
-                AnalysesServiceClient.EndpointConfiguration.BasicHttpBinding_IAnalysesService,
-                Environment.GetEnvironmentVariable("SERVICE_ANALYSES_URL") + "AnalysesService.svc"
-            );
-        }
+            var baseUrl = Environment.GetEnvironmentVariable("SERVICE_ANALYSES_URL");
 
+            if (env.IsDevelopment())
+            {
+                _client = new AnalysesServiceClient(
+                    AnalysesServiceClient.EndpointConfiguration.BasicHttpBinding_IAnalysesService,
+                    baseUrl + "AnalysesService.svc"
+                );
+            }
+            else
+            {
+                var binding = new BasicHttpsBinding();
+                binding.MaxReceivedMessageSize = int.MaxValue;
+                binding.ReaderQuotas = System.Xml.XmlDictionaryReaderQuotas.Max;
+
+                var endpoint = new EndpointAddress(baseUrl + "AnalysesService.svc");
+
+                _client = new AnalysesServiceClient(binding, endpoint);
+            }
+        }
         public async Task<RevenuesMonthlyDto> GetRevenuesMonthly(int? year)
         {
             try
@@ -30,7 +45,7 @@ namespace BookHotelApi.Services
 
                 List<RevenuesMonthlyResponse> revenues = (revenuesArray ?? Array.Empty<RevenuesMonthlyResponse>()).ToList();
 
-                var revenuesMonthly =  new RevenuesMonthlyDto
+                var revenuesMonthly = new RevenuesMonthlyDto
                 {
                     Year = currentYear,
                     Revenues = revenues.Any() ? revenues : null
@@ -55,7 +70,7 @@ namespace BookHotelApi.Services
 
                 List<RoomsBookedMonthlyResponse> rooms = (roomsArray ?? Array.Empty<RoomsBookedMonthlyResponse>()).ToList();
 
-                var roomsBookedMonthly =  new RoomsBookedMonthlyDto
+                var roomsBookedMonthly = new RoomsBookedMonthlyDto
                 {
                     Year = currentYear,
                     RoomsMonthly = rooms.Any() ? rooms : null
@@ -72,7 +87,7 @@ namespace BookHotelApi.Services
 
         public async Task<ExtrasSelectedMonthlyDto> GetExtrasSelectedMonthly(int? year)
         {
-           
+
             try
             {
                 int currentYear = year ?? DateTime.Now.Year;
@@ -81,7 +96,7 @@ namespace BookHotelApi.Services
 
                 List<ExtrasSelectedMonthlyResponse> extras = (extrasArray ?? Array.Empty<ExtrasSelectedMonthlyResponse>()).ToList();
 
-                var extrasSelecteddMonthly =  new ExtrasSelectedMonthlyDto
+                var extrasSelecteddMonthly = new ExtrasSelectedMonthlyDto
                 {
                     Year = currentYear,
                     Extras = extras.Any() ? extras : null
