@@ -4,6 +4,7 @@ using BookHotelApi.DTOs;
 using BookHotelApi.Services;
 using Microsoft.AspNetCore.Authorization;
 using BookHotelApi.Utils;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotelApi.Controllers
 {
@@ -22,8 +23,8 @@ namespace BookHotelApi.Controllers
         public IActionResult GetExtras()
         {
             var extras = _extraService.GetExtras();
-            if (extras == null)
-                return NoContent();
+            if (extras.IsNullOrEmpty())
+                return NotFound();
 
             return Ok(extras);
         }
@@ -41,7 +42,7 @@ namespace BookHotelApi.Controllers
 
             _extraService.AddExtra(extra);
 
-            return Created();
+            return Created(string.Empty, new { extra_id = extra.ExtraId });
         }
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
@@ -50,7 +51,7 @@ namespace BookHotelApi.Controllers
         {
             _extraService.UpdateExtra(extra_id, extraUpdate);
 
-            return Created();
+            return NoContent();
         }
 
         [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
@@ -68,7 +69,7 @@ namespace BookHotelApi.Controllers
         {
             _extraService.DeleteExtra(extra_id);
 
-            return Ok();
+            return NoContent();
         }
     }
 }

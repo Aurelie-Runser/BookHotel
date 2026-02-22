@@ -8,9 +8,9 @@ using Prometheus;
 
 namespace RoomBookingApi
 {
-    internal class Program
+    public partial class Program
     {
-        private static void Main(string[] args)
+        public static void Main(string[] args)
         {
 
             Console.Error.WriteLine("Api start");
@@ -81,10 +81,13 @@ namespace RoomBookingApi
                 app.MapControllers();
 
                 // --- Effectue les migrations s'il y en a ---
-                using (var scope = app.Services.CreateScope())
+                if (!app.Environment.IsEnvironment("Test"))
                 {
-                    var dbContext = scope.ServiceProvider.GetRequiredService<BookHotelApiContext>();
-                    DataSeeder.SeedAll(dbContext);
+                    using (var scope = app.Services.CreateScope())
+                    {
+                        var dbContext = scope.ServiceProvider.GetRequiredService<BookHotelApiContext>();
+                        DataSeeder.SeedAll(dbContext);
+                    }
                 }
 
                 app.Run();

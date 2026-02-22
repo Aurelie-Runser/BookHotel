@@ -26,7 +26,7 @@ namespace BookHotelApi.Controllers
         {
             var bookings = _bookingService.GetBookings();
             if (bookings.IsNullOrEmpty())
-                return NoContent();
+                return NotFound();
 
             return Ok(bookings);
         }
@@ -38,7 +38,7 @@ namespace BookHotelApi.Controllers
 
             var bookings = _bookingService.GetBookingsByUserId(userId);
             if (bookings.IsNullOrEmpty())
-                return NoContent();
+                return NotFound();
 
             return Ok(bookings);
         }

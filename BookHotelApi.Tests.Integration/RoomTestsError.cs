@@ -1,69 +1,72 @@
 using Microsoft.EntityFrameworkCore;
 using BookHotelApi.Data;
-using BookHotelApi.Services;
-using BookHotelApi.Repository;
-using BookHotelApi.Models;
 using BookHotelApi.DTOs;
-using System.ComponentModel.DataAnnotations;
+using System.Net.Http.Json;
+using System.Net;
+using System.Text.Json;
+using BookHotel.IntegrationTests.Helpers;
+using BookHotelApi.Models;
 
-namespace IntegrationTests;
+namespace BookHotel.IntegrationTests;
 
-public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDisposable
+public class RoomTestsError : IAsyncLifetime
 {
-    private readonly BookHotelApiContext _context_api;
-    private readonly RoomService _roomService;
+    private TestDbFixture _fixture = new();
+    private HttpClient _client = null!;
+    private BookHotelApiContext _context_api = null!;
 
-    public RoomIntegrationTestsError(DatabaseFixture fixture)
+    public async Task InitializeAsync()
     {
-
-        var options = new DbContextOptionsBuilder<BookHotelApiContext>()
-            .UseNpgsql(fixture._connectionString)
-            .Options;
-
-        _context_api = new BookHotelApiContext(options);
-
-        _roomService = new RoomService(new RoomRepo(_context_api));
+        await _fixture.InitializeAsync();
+        _context_api = _fixture.Context;
+        _client = TestClientHelper.CreateTestClient(_fixture.Context);
     }
 
-    public void Dispose()
+    public async Task DisposeAsync()
     {
-        _context_api.Rooms.RemoveRange(_context_api.Rooms.ToList());
-        _context_api.SaveChanges();
+        await _fixture.DisposeAsync();
+        _client.Dispose();
     }
 
     [Fact]
-    public void TestReadOneRoomNotExist()
+    public async void TestReadRoomsNull()
+    {
+        // Initialisation
+
+        // Action
+        var response = await _client.GetAsync("/room");
+
+        // Tests
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async void TestReadRoomByIdNotExist()
     {
         // Initialisation  
 
         // Action
-        var room = _roomService.GetRoomById(999);
+        var response = await _client.GetAsync("/room/999");
 
         // Tests
-        Assert.Null(room);
+        var roomDto = await response.Content.ReadFromJsonAsync<RoomDto>();
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.NotNull(roomDto);
     }
 
     [Fact]
-    public void TestAddRoomWithSameName()
+    public async void TestAddRoomWithSameName()
     {
         // Initialisation
-        var room1 = new Room
-        {
-            RoomName = "Chambre Duplicate",
-            RoomDescription = "Description 1",
-            RoomPicture = null,
-            RoomPrice = 100,
-            RoomCapacity = 2,
-            RoomStar = 3,
-            RoomIsOpen = true
-        };
-        _context_api.Rooms.Add(room1);
-        _context_api.SaveChanges();
+        string room_name = "Room With Same Name";
+        
+        Room room1 = DefaultHelper.CreateRoom(_context_api, room_name);
 
         // Action
-        var newRoom = new RoomCreateDto
+        RoomCreateDto newRoom = new RoomCreateDto
         {
-            RoomName = "Chambre Duplicate", // même nom
+            RoomName = room_name, // même nom
             RoomDescription = "Description 2",
             RoomPrice = 150,
             RoomCapacity = 3,
@@ -71,18 +74,13 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
             RoomIsOpen = true
         };
 
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-        {
-            _roomService.AddRoom(newRoom);
-        });
+        var response = await _client.PostAsJsonAsync("/room", newRoom);
 
         // Tests
-        Assert.Equal("Une erreur a été rencontrée lors de la création de la chambre.", exception.Message);
-        Assert.NotNull(exception.InnerException);
-        Assert.Contains("Une chambre avec ce nom existe déjà.", exception.InnerException.Message);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var rooms = _context_api.Rooms.ToList();
-        Assert.Single(rooms); // Une seule chambre doit exister
+        var rooms = _context_api.Rooms.AsNoTracking().ToList();
+        Assert.Single(rooms);
     }
 
     public static IEnumerable<object[]> InvalidRoomsCreate =>
@@ -98,8 +96,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le nom doit contenir entre 3 et 50 caractères."
+            }
         },
         new object[]
         {
@@ -111,8 +108,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le nom doit contenir entre 3 et 50 caractères."
+            }
         },
         new object[]
         {
@@ -124,8 +120,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le nom est requis."
+            }
         },
         new object[]
         {
@@ -137,8 +132,20 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La description doit contenir entre 5 et 100 caractères."
+            }
+        },
+        new object[]
+        {
+            new RoomCreateDto
+            {
+                RoomName = "Nom valide",
+                RoomDescription = "Desciption !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!",
+                    // description trop longue (max 100)
+                RoomPrice = 100,
+                RoomCapacity = 2,
+                RoomStar = 3,
+                RoomIsOpen = true
+            }
         },
         new object[]
         {
@@ -150,8 +157,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La description est requise."
+            }
         },
         new object[]
         {
@@ -163,8 +169,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le prix doit être supérieur à 0."
+            }
         },
         new object[]
         {
@@ -176,8 +181,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le prix doit être supérieur à 0."
+            }
         },
         new object[]
         {
@@ -189,8 +193,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 0, // capacité invalide (min 1)
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La capacité doit être entre 1 et 20"
+            }
         },
         new object[]
         {
@@ -202,8 +205,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 25, // capacité trop grande (max 20)
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La capacité doit être entre 1 et 20"
+            }
         },
         new object[]
         {
@@ -215,8 +217,7 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 0, // étoiles invalides (min 1)
                 RoomIsOpen = true
-            },
-            "Le nombre d'étoiles doit être entre 1 et 5."
+            }
         },
         new object[]
         {
@@ -228,43 +229,30 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
                 RoomCapacity = 2,
                 RoomStar = 6, // étoiles invalides (max 5)
                 RoomIsOpen = true
-            },
-            "Le nombre d'étoiles doit être entre 1 et 5."
+            }
         },
     };
-
     [Theory]
     [MemberData(nameof(InvalidRoomsCreate))]
-    public void TestAddRoomBadFormat(RoomCreateDto invalidRoom, string expectedErrorMessage)
+    public async Task TestAddRoomBadFormat(RoomCreateDto invalidRoom)
     {
-        // Initialisation
-        var validationContext = new ValidationContext(invalidRoom);
-        var validationResults = new List<ValidationResult>();
-
         // Action
-        var isValid = Validator.TryValidateObject(invalidRoom, validationContext, validationResults, true);
+        var response = await _client.PostAsJsonAsync("/room", invalidRoom);
 
         // Tests
-        Assert.False(isValid, "La validation devrait échouer");
-        Assert.NotEmpty(validationResults);
-        
-        var errorMessage = validationResults.First().ErrorMessage;
-        Assert.NotNull(errorMessage);
-        Assert.Contains(expectedErrorMessage, errorMessage);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        // Vérifier qu'aucune chambre n'a été créée
-        var rooms = _context_api.Rooms.ToList();
+        var rooms = _context_api.Rooms.AsNoTracking().ToList();
         Assert.Empty(rooms);
     }
-
+    
     [Fact]
-    public void TestUpdateRoomNotExist()
+    public async void TestUpdateRoomNotExist()
     {
         // Initialisation
-
-        // Action
-        var roomUpdate = new RoomUpdateDto
+        RoomUpdateDto roomUpdate = new RoomUpdateDto
         {
+            RoomId = 999,
             RoomName = "Room inexistante",
             RoomDescription = "Description",
             RoomPrice = 100,
@@ -273,17 +261,13 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
             RoomIsOpen = true
         };
 
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-        {
-            _roomService.UpdateRoom(999, roomUpdate);
-        });
+        // Action
+        var response = await _client.PutAsJsonAsync("/room/999", roomUpdate);
 
         // Tests
-        Assert.Equal("Une erreur a été rencontrée lors de la mise à jour de la chambre.", exception.Message);
-        Assert.NotNull(exception.InnerException);
-        Assert.Contains("La chambre n'existe pas.", exception.InnerException.Message);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var rooms = _context_api.Rooms.ToList();
+        var rooms = _context_api.Rooms.AsNoTracking().ToList();
         Assert.Empty(rooms);
     }
 
@@ -294,169 +278,173 @@ public class RoomIntegrationTestsError : IClassFixture<DatabaseFixture>, IDispos
         {
             new RoomUpdateDto
             {
+                RoomId = 1,
                 RoomName = "AB", // nom trop court (min 3)
-                RoomDescription = "Description valide",
+                RoomDescription = "Description",
                 RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le nom doit contenir entre 3 et 50 caractères."
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
+                RoomId = 1,
                 RoomName = "", // nom vide
-                RoomDescription = "Description valide",
+                RoomDescription = "Description",
                 RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le nom est requis."
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
+                RoomId = 1,
+                RoomName = "Room Default",
                 RoomDescription = "Desc", // description trop courte (min 5)
                 RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La description doit contenir entre 5 et 100 caractères."
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
+                RoomId = 1,
+                RoomName = "Room Default",
                 RoomDescription = "", // description vide
                 RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La description est requise."
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
-                RoomDescription = "Description valide",
+                RoomId = 1,
+                RoomName = "Room Default",
+                RoomDescription = "Description",
                 RoomPrice = 0, // prix invalide
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le prix doit être supérieur à 0."
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
-                RoomDescription = "Description valide",
+                RoomId = 1,
+                RoomName = "Room Default",
+                RoomDescription = "Description",
                 RoomPrice = -50, // prix négatif
                 RoomCapacity = 2,
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "Le prix doit être supérieur à 0."
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
-                RoomDescription = "Description valide",
+                RoomId = 1,
+                RoomName = "Room Default",
+                RoomDescription = "Description",
                 RoomPrice = 100,
                 RoomCapacity = 0, // capacité invalide
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La capacité doit être entre 1 et 20"
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
-                RoomDescription = "Description valide",
+                RoomId = 1,
+                RoomName = "Room Default",
+                RoomDescription = "Description",
                 RoomPrice = 100,
                 RoomCapacity = 25, // capacité trop grande (max 20)
                 RoomStar = 3,
                 RoomIsOpen = true
-            },
-            "La capacité doit être entre 1 et 20"
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
-                RoomDescription = "Description valide",
+                RoomId = 1,
+                RoomName = "Room Default",
+                RoomDescription = "Description",
                 RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 0, // étoiles invalides (min 1)
                 RoomIsOpen = true
-            },
-            "Le nombre d'étoiles doit être entre 1 et 5."
+            }
         },
         new object[]
         {
             new RoomUpdateDto
             {
-                RoomName = "Nom valide",
-                RoomDescription = "Description valide",
+                RoomId = 1,
+                RoomName = "Room Default",
+                RoomDescription = "Description",
                 RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 6, // étoiles invalides (max 5)
                 RoomIsOpen = true
-            },
-            "Le nombre d'étoiles doit être entre 1 et 5."
+            }
         },
     };
 
     [Theory]
     [MemberData(nameof(InvalidRoomsUpdate))]
-    public void TestUpdateRoomBadFormat(RoomUpdateDto invalidRoom, string expectedErrorMessage)
+    public async void TestUpdateRoomBadFormat(RoomUpdateDto invalidRoom)
     {
         // Initialisation
-        var validationContext = new ValidationContext(invalidRoom);
-        var validationResults = new List<ValidationResult>();
+        var room1 = DefaultHelper.CreateRoom(_context_api);
 
         // Action
-        var isValid = Validator.TryValidateObject(invalidRoom, validationContext, validationResults, true);
+        var response = await _client.PutAsJsonAsync("/room/1", invalidRoom);
 
         // Tests
-        Assert.False(isValid, "La validation devrait échouer");
-        Assert.NotEmpty(validationResults);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var roomNotUpdated = _context_api.Rooms.AsNoTracking().FirstOrDefault(r => r.RoomId == room1.RoomId);
         
-        var errorMessage = validationResults.First().ErrorMessage;
-        Assert.NotNull(errorMessage);
-        Assert.Contains(expectedErrorMessage, errorMessage);
+        Assert.NotNull(roomNotUpdated);
+        Assert.Equal("Room Default", roomNotUpdated.RoomName);
+        Assert.Equal("Description", roomNotUpdated.RoomDescription);
+        Assert.Equal(100, roomNotUpdated.RoomPrice);
+        Assert.Equal(2, roomNotUpdated.RoomCapacity);
+        Assert.Equal(3, roomNotUpdated.RoomStar);
+        Assert.True(roomNotUpdated.RoomIsOpen);
     }
 
+
     [Fact]
-    public void TestDeleteRoomNotExist()
+    public async void TestDeleteRoomNotExist()
     {
         // Initialisation
+        DefaultHelper.CreateRoom(_context_api);
 
         // Action
-        var exception = Assert.Throws<InvalidOperationException>(() =>
-        {
-            _roomService.DeleteRoom(999);
-        });
+        var response = await _client.DeleteAsync($"/room/999");
 
         // Tests
-        Assert.Equal("Une erreur a été rencontrée lors de la suppression de la chambre.", exception.Message);
-        Assert.NotNull(exception.InnerException);
-        Assert.Contains("La chambre n'existe pas.", exception.InnerException.Message);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var roomsSingle = await _context_api.Rooms.AsNoTracking().ToListAsync();
+        Assert.Single(roomsSingle);
     }
 
 }
