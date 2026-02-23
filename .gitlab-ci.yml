@@ -21,7 +21,7 @@ test-frontend:
   stage: test
   image: node:20-alpine
   script:
-    - npm run test
+    - npx vitest run
   dependencies:
     - build-frontend
   cache:
