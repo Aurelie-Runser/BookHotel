@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 const props = defineProps<{
   show: boolean
   message: string
