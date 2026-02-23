@@ -2,11 +2,11 @@ stages:
   - build
   - test
 
-
 build-frontend:
   stage: build
   image: node:18-alpine
   script:
+    - npm i
     - npm run build
   cache:
     key: ${CI_COMMIT_REF_SLUG}
