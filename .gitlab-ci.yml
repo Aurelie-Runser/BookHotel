@@ -1,0 +1,35 @@
+stages:
+  - build
+  - test
+
+
+build-frontend:
+  stage: build
+  image: node:18-alpine
+  script:
+    - npm run build
+  dependencies:
+    - lint-frontend
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+
+test-frontend:
+  stage: test
+  image: node:18-alpine
+  script:
+    - npm run test
+  dependencies:
+    - build-frontend
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
