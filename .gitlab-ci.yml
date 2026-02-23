@@ -4,7 +4,7 @@ stages:
 
 build-frontend:
   stage: build
-  image: node:18-alpine
+  image: node:20-alpine
   script:
     - npm i
     - npm run build
@@ -19,7 +19,7 @@ build-frontend:
 
 test-frontend:
   stage: test
-  image: node:18-alpine
+  image: node:20-alpine
   script:
     - npm run test
   dependencies:
