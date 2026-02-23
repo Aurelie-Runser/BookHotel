@@ -1,6 +1,15 @@
 import { describe, expect, vi, beforeEach, test } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import ProfilView from '@/application/views/user/ProfilView.vue'
+
+const logoutMock = vi.fn()
+
+vi.mock('@/application/composables/useAuth', () => ({
+  useAuth: () => ({
+    logout: logoutMock
+  })
+}))
+
 import * as userService from '@/domain/services/userService'
 import * as authComposable from '@/application/composables/useAuth'
 import { router } from '../setup'
@@ -55,23 +64,22 @@ describe('ProfilView - Tests controller (logique interne)', () => {
     vi.spyOn(userService, 'GetProfil')
       .mockRejectedValue(new Error('Erreur API'))
 
-    const logoutMock = vi.fn()
-
-    vi.spyOn(authComposable, 'useAuth').mockReturnValue({
-      logout: logoutMock
-    } as any)
-
     const wrapper = mount(ProfilView, {
       global: { plugins: [router] }
     })
 
     await flushPromises()
 
-    // Vérifie que le toast est activé
+    // ✅ Toast affiché
     expect(wrapper.vm.showToast).toBe(true)
     expect(wrapper.vm.toastType).toBe('error')
 
+    // 🔥 Avance le temps de 5 secondes
+    vi.advanceTimersByTime(5000)
+
     expect(logoutMock).toHaveBeenCalled()
+
+    vi.useRealTimers()
   })
 
 })
