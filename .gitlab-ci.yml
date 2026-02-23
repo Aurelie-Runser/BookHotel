@@ -8,8 +8,6 @@ build-frontend:
   image: node:18-alpine
   script:
     - npm run build
-  dependencies:
-    - lint-frontend
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
