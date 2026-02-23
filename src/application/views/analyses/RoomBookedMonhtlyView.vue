@@ -14,7 +14,7 @@ import { YEARS, MONTHS } from "@/application/composables/elementsChart"
 const loading = ref<boolean>(false)
 const dataAlreadyLoaded = ref<RoomsBookedMonthly[]>([])
 const year = ref<number | null>(new Date().getFullYear())
-const roomsMonthly = ref<RoomMonthlyDto[] | null>([])
+const roomsMonthly = ref<RoomMonthlyDto[] | null>(null)
 
 // ------- GESTION DU GRAPHIQUE
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)

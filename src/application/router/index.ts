@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 
+import { RolesEnum } from "@/application/composables/roleEnum";
+
 import NotFound from "@/application/views/NotFound.vue";
 import HomeView from "@/application/views/HomeView.vue";
 
@@ -15,7 +17,6 @@ import LoginView from "@/application/views/user/LoginView.vue";
 
 import AdminLayout from "@/application/views/admin/AdminLayout.vue";
 import UsersView from "@/application/views/admin/UsersView.vue";
-import { RolesEnum } from "../composables/roleEnum";
 
 import AnalysesLayout from "@/application/views/analyses/AnalysesLayout.vue";
 import RevenuesView from "@/application/views/analyses/RevenuesView.vue";

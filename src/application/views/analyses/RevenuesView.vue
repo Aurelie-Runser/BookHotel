@@ -17,7 +17,7 @@ const dataAlreadyLoaded = ref<RevenueMonthly[]>([])
 
 const year = ref<number | null>(new Date().getFullYear())
 const month = ref<number | null>(new Date().getMonth())
-const revenues = ref<RevenueModel[] | null>([])
+const revenues = ref<RevenueModel[] | null>(null)
 
 // ------- GESTION DU GRAPHIQUE
 ChartJS.register( CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend )

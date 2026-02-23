@@ -7,7 +7,7 @@ import {
   UpdateUser,
   DeleteUser,
 } from "@/domain/services/userService";
-import { useAuth } from "@/application/composables/useAuth.ts";
+import { useAuth } from "@/application/composables/useAuth";
 import LoadIcon from "@/application/components/icons/LoadIcon.vue";
 import UserForm from "@/application/components/UserForm.vue";
 import ToastComp from "@/application/components/ToastComp.vue";

@@ -17,7 +17,7 @@ const dataAlreadyLoaded = ref<ExtrasSelectedMonthly[]>([])
 
 const year = ref<number | null>(new Date().getFullYear())
 const month = ref<number | null>(new Date().getMonth())
-const extras = ref<ExtrasSelected[] | null>([])
+const extras = ref<ExtrasSelected[] | null>(null)
 
 // ------- GESTION DU GRAPHIQUE
 ChartJS.register( CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend )
