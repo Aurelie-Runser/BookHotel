@@ -1,0 +1,224 @@
+# BookHotel - Backend
+
+***Backend du projet BookHotel***
+
+BookHotel est un site de réservation de chambre d'hotel, avec une partie Administrateur pour gérer ces chambres, ainsi qu'une partie Analyse qui affiche des graphique du suivit de l'hotel.
+
+## Stack Technique
+
+## Stack Technique
+
+### Technologies utilisées
+
+- ASP.NET Core 8
+- Entity Framework Core 9
+- PostgreSQL
+- JWT Bearer Authentication
+- BCrypt.Net
+- Swagger / OpenAPI
+- OpenTelemetry
+- Prometheus
+- SOAP (SoapCore)
+- Tests automatisés :
+    - xUnit pour les tests unitaires et d’intégration
+    - Microsoft.NET.Test.Sdk
+    - Microsoft.AspNetCore.Mvc.Testing pour tests d’intégration de l’API
+    - TestContainers pour exécuter PostgreSQL et autres dépendances dans Docker
+
+### Environnement requis
+
+- .NET SDK 8.0+
+- PostgreSQL 15
+- Docker & Docker Compose
+- Git
+
+## Structure
+
+Le projet expose deux services SOAP distincts : **Api** et **Analyses**.\
+Chaqu'un suit une architecture N-tier :
+
+```
+BookHotel.Analyses/
+├── Data/
+├── Init/
+├── Middlewares/
+├── Models/
+├── Repository/
+├── Responses/
+├── Services/
+├── SoapContrats/
+├── SoapServices/
+├── Dockerfile
+├── Program.cs
+
+BookHotel.Api/
+├── Controlles/
+├── Data/
+├── DTOs/
+├── Init/
+├── Middlewares/
+├── Migrations/
+├── Models/
+├── Repository/
+├── Responses/
+├── ServiceReference/
+├── Services/
+├── Utils/
+├── Dockerfile
+├── Program.cs
+
+BookHotelApi.Tests.Integration/
+├── helpers/
+
+.env.exemple
+Dockerfile
+gitlab-ci.yml
+docker-compose.yml
+```
+
+Les deux services communiquent via des **contrats SOAP (WSDL/XSD)** et échangent des messages XML.
+
+## Récupération
+
+```bash
+git clone https://gitlab.com/bookhotel1/back
+cd back
+```
+
+## Installation
+
+### Installer les dépendances
+
+```bash
+dotnet install
+```
+
+### Configurer
+
+Dupliquer les fichier `.env.example` et renommez les `.env`. Ces variables sont communes aux deux service et la base de données.
+
+| Variable | Description |
+|----------|-------------|
+| VITE_API_URL | URL du backend BookHotel, du service Api |
+| POSTGRES_DB | Nom de la Base de Données |
+| POSTGRES_PORT | Port de la Base de Données |
+| POSTGRES_USER | Nom de l'utilisateur de la Base de Données |
+| POSTGRES_PASSWORD | Mot de passe de la Base de Données |
+| PROMETHEUS_KEY | Clé de prometheus (pas obligatoire) |
+| JWT_ISSUER | Nom du service qui émet le token |
+| JWT_AUDIENCE | Url du service qui émet le token (le service Api) |
+| JWT_KEY | Clé secrète du token, une clé HS256 |
+| DEFAULT_USER_LASTNAME | Nom de l'utilisateur par défaut |
+| DEFAULT_USER_FIRSTNAME | Prénom de l'utilisateur par défaut |
+| DEFAULT_USER_EMAIL | Email de l'utilisateur par défaut |
+| DEFAULT_USER_PASSWORD | Mot de passe de l'utilisateur par défaut |
+
+
+Des variables sont aussi présentes dans les `docker-compoes` et uniques à chaque service qui sera nécessaire de définir sur l'hébergeur final.
+
+#### Pour le service Api
+| Variable | Description |
+|----------|-------------|
+| CORS_URL_AUTHORIZE | URL du frontend BookHotel |
+| SERVICE_ANALYSES_URL | URL du service Analyses |
+| WSDL_URL | URL du service Analyses + "/AnalysesService.svc?wsdl" |
+
+#### Pour le service Analyses
+| Variable | Description |
+|----------|-------------|
+| CORS_URL_AUTHORIZE | URL du service Api |
+
+
+## Lancement Local
+
+Docker est nécessaire pour le développement local afin de garantir la bonne communication avec BookHotel - Frontend.\
+Deux mode sont prévus : le mode *normal* et le mode *dev*.
+La seul différence est que le 2ème perme d'accéder à swagger et ne lance pas les outils de monitoring.
+
+#### Lancer le Mode Normal
+```bash
+docker-compose up --build
+```
+
+#### Lancer le Mode Dev
+```bash
+docker-compose -f docker-compose-dev.yml up --build
+```
+
+Le service book-hotel--db sera accessible sur http://localhost:{la valeur que vous avez mis à POSTGRES_PORT}
+Le service book-hotel--api sera accessible sur http://localhost:5005
+Le service book-hotel--analyses sera accessible sur http://localhost:5006
+Le service book-hotel--prometheus sera accessible sur http://localhost:9090
+Le service book-hotel--grafana sera accessible sur http://localhost:3000
+
+> [!NOTE]
+> Le Dockerfile utilisé pour le mode de développement du service **Api** n’est pas `Dockerfile.prod`.  
+> En effet, ce dernier récupère également le contrat SOAP du service **Analyses** et effectue des opérations supplémentaires à chaque lancement.  
+> Pour le développement local, ces étapes ne sont pas nécessaires, ce qui permet de démarrer le service plus rapidement sans recréer les fichiers du contrat à chaque exécution.
+
+## Tests
+
+Les tests utilises Docker, verifiez bien que Docker est lancé avant de les executés.\
+Une base de données est créés à la volé pour chaque fichier de test afin d'améliorer l'isolement de chaque tests.
+
+```bash
+dotnet test
+```
+
+Avec plus de détails :
+```bash
+dotnet test --logger "console;verbosity=normal"
+```
+
+Pour tester juste une entité :
+```bash
+dotnet test --filter "FullyQualifiedName~Booking"
+dotnet test --filter "FullyQualifiedName~Room"
+dotnet test --filter "FullyQualifiedName~Extra"
+dotnet test --filter "FullyQualifiedName~Booking"
+```
+
+> [!NOTE]
+> A chaque *merge request* tous les tests sont joués automatiquement, bloquant le merge s'ils échouent.
+
+
+## Déploiement
+
+Le déploiement de BookHotel - Backend s'effectue via [Gitlab](https://gitlab.com/) et [Render](https://render.com/).
+Render permet de déployer la branche ***main*** du projet après une validation humaine. Il est conseillé d'attendre la fin du merge et la réussite de la pipeline.
+
+> [!NOTE]
+> Un déploiement continue n'a pas pue être mise en place entièrement en raison de la différence de déploiement entre le frontend et le backend. Les deux dépôts doivent être à la même version, ce qui ne peut actuellement pas être vérifié automatiquement.
+
+Sur Render, un projet est associé à chaque service de BookHotel - Backend, sur la branche ***main*** :
+- ***book-hotel-db*** : est une instance Postrges SQL pour la base de donnée.
+- ***book-hotel-back*** : est une instance Docker qui déploie le service API
+- ***Analayses*** : est une instance Docker qui déploie le service Analyses
+
+Renseignez les variables d'environnements nécessaire pour chaque service.\
+
+Pour le service APi : 
+- le contexte est : ***./BookHotel.Api***
+- le Dockerfile utilisé est : ***./BookHotel.Api/Dockerfile.prod***
+
+Pour le service Analyses : 
+- le contexte est : ***./BookHotel.Analyses***
+- le Dockerfile utilisé est : ***./BookHotel.Analyses/Dockerfile***
+
+Le déploiement automatique a été désactivé.
+
+Pour déployer la dernière version de chaque service, où une autre, cliquer sur le bouton ***Manual Deploy*** et selectionnez l'option voulu : déployer le dernier commit, un commit spécifique ou juste vider le cache et redéployer la même version.
+
+
+## Public
+
+Lien du frontend en ligne : https://front-we7m.onrender.com/
+
+Lien de l'api en ligne (en raison de l'utilisation d'un plan gratuit, le service peut mettre jusqu'à 1 minute à se lancer) : https://back-fhyu.onrender.com/
+
+Repos GitLab du Frontend : https://gitlab.com/bookhotel1/front
+Repos GitLab du Backend : https://gitlab.com/bookhotel1/back
+
+## Équipe
+
+Aurélie Runser - Nicolas Klein - Patrick Namegni
