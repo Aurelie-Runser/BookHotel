@@ -1,15 +1,4 @@
-import type { RevenueMonthly } from "@/domain/models/Analyses/RevenuesMonthlyModels"
-import type { RoomsBookedMonthly } from "@/domain/models/Analyses/RoomsBookedMonthlyModels"
-import type { ExtrasSelectedMonthly } from "@/domain/models/Analyses/ExtrasSelectedMonthlyModels"
-import type { ExtrasBookedMonthlyResponse } from "@/domain/models/Analyses/ExtrasBookedMonthlyModels"
-
-interface BuildAnalysesCsvParams {
-  year: number
-  revenues: RevenueMonthly
-  roomsBooked: RoomsBookedMonthly
-  extrasSelected: ExtrasSelectedMonthly
-  extrasBooked: ExtrasBookedMonthlyResponse
-}
+import type { AllAnalysesResponse } from "@/domain/models/Analyses/AllAnalysesModels"
 
 const SEPARATOR = ";"
 
@@ -68,22 +57,27 @@ export const buildAnalysesCsv = ({
   roomsBooked,
   extrasSelected,
   extrasBooked,
-}: BuildAnalysesCsvParams): string => {
+}: AllAnalysesResponse): string => {
   const generatedAt = formatGeneratedAt(new Date())
   const lines: string[] = []
   let totalRevenus = 0
   let totalJoursReserves = 0
   let totalExtrasSelectionnes = 0
 
+  const rooms = roomsBooked ?? []
+  const revenueItems = revenues ?? []
+  const extrasSelectedItems = extrasSelected ?? []
+  const extrasDetailed = extrasBooked ?? []
+
   lines.push(toCsvLine([`### RevenusEtReservationsMensuels (${year}) ###`]))
   const roomHeaders: string[] = ["Mois", "RevenusMensuels"]
-  roomsBooked.roomsMonthly.forEach((room) => {
+  rooms.forEach((room) => {
     roomHeaders.push(room.roomName)
   })
   lines.push(toCsvLine(roomHeaders))
 
   const revenueByMonth = new Map<number, number>()
-  revenues.revenues.forEach((item) => {
+  revenueItems.forEach((item) => {
     revenueByMonth.set(item.month, item.revenue)
     totalRevenus += item.revenue
   })
@@ -92,7 +86,7 @@ export const buildAnalysesCsv = ({
     const monthRevenue = revenueByMonth.get(month) ?? 0
     const row: Array<string | number> = [monthNumberToName(month), `${monthRevenue} €`]
 
-    roomsBooked.roomsMonthly.forEach((room) => {
+    rooms.forEach((room) => {
       const bookedDays = room.months.find((item) => item.month === month)?.bookedDays ?? 0
       row.push(`${bookedDays} j`)
       totalJoursReserves += bookedDays
@@ -103,7 +97,7 @@ export const buildAnalysesCsv = ({
 
   const totalsByRoom: Array<string | number> = ["TotalParChambre"]
   totalsByRoom.push(`${totalRevenus} €`)
-  roomsBooked.roomsMonthly.forEach((room) => {
+  rooms.forEach((room) => {
     const roomTotal = room.months.reduce((sum, item) => sum + item.bookedDays, 0)
     totalsByRoom.push(`${roomTotal} j`)
   })
@@ -114,14 +108,13 @@ export const buildAnalysesCsv = ({
   lines.push("")
   lines.push(toCsvLine([`### ExtrasSelectionnesEtDetailMensuel (${year}) ###`]))
   const extrasHeaders: string[] = ["Mois", "NombreExtrasSelectionnes"]
-  const extrasDetailed = extrasBooked.extrasMonthly ?? []
   extrasDetailed.forEach((extra) => {
     extrasHeaders.push(extra.extraName)
   })
   lines.push(toCsvLine(extrasHeaders))
 
   const extrasSelectedByMonth = new Map<number, number>()
-  extrasSelected.extras.forEach((item) => {
+  extrasSelectedItems.forEach((item) => {
     extrasSelectedByMonth.set(item.month, item.nbrSelected)
     totalExtrasSelectionnes += item.nbrSelected
   })

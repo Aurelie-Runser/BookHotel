@@ -2,7 +2,7 @@
 import { ref } from "vue"
 import ToastComp from "@/application/components/ToastComp.vue"
 import { YEARS } from "@/application/composables/elementsChart"
-import { GetRevenuesMonthly, GetRoomsBookedMonthly, GetExtrasAveragedMonthly, GetExtrasBookedMonthly } from "@/domain/services/analysesService"
+import { GetAllAnalyses } from "@/domain/services/analysesService"
 import { buildAnalysesCsv } from "@/infrastructure/utils/csvExport"
 
 const links = [
@@ -52,20 +52,9 @@ const handleExportCsv = async () => {
 
   try {
     const selectedYear = exportYear.value
-    const [revenues, roomsBooked, extrasSelected, extrasBooked] = await Promise.all([
-      GetRevenuesMonthly(selectedYear),
-      GetRoomsBookedMonthly(selectedYear),
-      GetExtrasAveragedMonthly(selectedYear),
-      GetExtrasBookedMonthly(selectedYear),
-    ])
+    const data = await GetAllAnalyses(selectedYear)
 
-    const csv = buildAnalysesCsv({
-      year: selectedYear,
-      revenues,
-      roomsBooked,
-      extrasSelected,
-      extrasBooked,
-    })
+    const csv = buildAnalysesCsv(data)
 
     downloadCsv(csv, `BookHotel-Analyses-${selectedYear}.csv`)
     showToastMessage("Export CSV termine.", "success")

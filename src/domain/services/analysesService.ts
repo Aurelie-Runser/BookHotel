@@ -4,6 +4,7 @@ import type { RevenueMonthly } from '@/domain/models/Analyses/RevenuesMonthlyMod
 import type { RoomsBookedMonthly } from '@/domain/models/Analyses/RoomsBookedMonthlyModels'
 import type { ExtrasSelectedMonthly } from '@/domain/models/Analyses/ExtrasSelectedMonthlyModels'
 import type { ExtrasBookedMonthlyResponse } from '@/domain/models/Analyses/ExtrasBookedMonthlyModels'
+import type { AllAnalysesResponse } from '@/domain/models/Analyses/AllAnalysesModels'
 
 export async function GetRevenuesMonthly(year: number | null): Promise<RevenueMonthly> {
   try {
@@ -63,6 +64,21 @@ export async function GetExtrasBookedMonthly(year: number | null): Promise<Extra
       }
     }
 
+    console.error(
+      "Erreur lors de la récupération des données :",
+      error,
+    )
+    throw (
+      "Erreur lors de la récupération des données"
+    )
+  }
+}
+
+export async function GetAllAnalyses(year: number): Promise<AllAnalysesResponse> {
+  try {
+    const response = await apiClient.get('/analyses/all', { params: { year } })
+    return response.data
+  } catch (error) {
     console.error(
       "Erreur lors de la récupération des données :",
       error,
