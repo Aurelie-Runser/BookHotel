@@ -47,6 +47,17 @@ namespace BookHotelAnalyses.SoapServices
             return result ?? null;
         }
 
+        public AllAnalysesResponse GetAllAnalyses(int year)
+        {
+            return new AllAnalysesResponse
+            {
+                Revenues = _revenuesMonthlyService.GetRevenuesMonthly(year),
+                RoomsBooked = _roomsBookedMonthlyService.GetRoomsBookedMonthly(year),
+                ExtrasSelected = _extrasSelectedMonthlyService.GetExtrasSelectedMonthly(year),
+                ExtrasBooked = _extrasBookedMonthlyService.GetExtrasBookedMonthly(year)
+            };
+        }
+
     }
 
 }

@@ -1,13 +1,5 @@
-using System.Net.Http;
-using System.Text;
-using System.Xml.Linq;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Authorization;
-using ServiceReference;
 using BookHotelApi.Services;
-using Microsoft.IdentityModel.Tokens;
-using BookHotelApi.Utils;
 using BookHotelApi.DTOs;
 
 namespace BookHotelApi.Controllers
@@ -52,6 +44,16 @@ namespace BookHotelApi.Controllers
                 return NotFound();
 
             return Ok(extrasSelecteMonthly);
+        }
+
+        [HttpGet("all")]
+        public async Task<ActionResult<AllAnalysesDto>> GetAllAnalyses([FromQuery] int? year)
+        {
+            var allAnalyses = await _analysesService.GetAllAnalyses(year);
+            if (allAnalyses == null)
+                return NotFound();
+
+            return Ok(allAnalyses);
         }
 
         [HttpGet("extras-booked-monthly")]

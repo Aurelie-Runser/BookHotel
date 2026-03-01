@@ -249,6 +249,73 @@ namespace ServiceReference
         }
     }
     
+    [System.Diagnostics.DebuggerStepThroughAttribute()]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
+    [System.Runtime.Serialization.DataContractAttribute(Name="AllAnalysesResponse", Namespace="http://schemas.datacontract.org/2004/07/BookHotelAnalyses.Responses")]
+    public partial class AllAnalysesResponse : object
+    {
+        
+        private ServiceReference.RevenuesMonthlyResponse[] RevenuesField;
+        
+        private ServiceReference.RoomsBookedMonthlyResponse[] RoomsBookedField;
+        
+        private ServiceReference.ExtrasSelectedMonthlyResponse[] ExtrasSelectedField;
+        
+        private ServiceReference.ExtrasBookedMonthlyResponse[] ExtrasBookedField;
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public ServiceReference.RevenuesMonthlyResponse[] Revenues
+        {
+            get
+            {
+                return this.RevenuesField;
+            }
+            set
+            {
+                this.RevenuesField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public ServiceReference.RoomsBookedMonthlyResponse[] RoomsBooked
+        {
+            get
+            {
+                return this.RoomsBookedField;
+            }
+            set
+            {
+                this.RoomsBookedField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public ServiceReference.ExtrasSelectedMonthlyResponse[] ExtrasSelected
+        {
+            get
+            {
+                return this.ExtrasSelectedField;
+            }
+            set
+            {
+                this.ExtrasSelectedField = value;
+            }
+        }
+        
+        [System.Runtime.Serialization.DataMemberAttribute()]
+        public ServiceReference.ExtrasBookedMonthlyResponse[] ExtrasBooked
+        {
+            get
+            {
+                return this.ExtrasBookedField;
+            }
+            set
+            {
+                this.ExtrasBookedField = value;
+            }
+        }
+    }
+    
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
     [System.ServiceModel.ServiceContractAttribute(ConfigurationName="ServiceReference.IAnalysesService")]
     public interface IAnalysesService
@@ -265,6 +332,9 @@ namespace ServiceReference
         
         [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAnalysesService/GetExtrasBookedMonthly", ReplyAction="http://tempuri.org/IAnalysesService/GetExtrasBookedMonthlyResponse")]
         System.Threading.Tasks.Task<ServiceReference.ExtrasBookedMonthlyResponse[]> GetExtrasBookedMonthlyAsync(int year);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://tempuri.org/IAnalysesService/GetAllAnalyses", ReplyAction="http://tempuri.org/IAnalysesService/GetAllAnalysesResponse")]
+        System.Threading.Tasks.Task<ServiceReference.AllAnalysesResponse> GetAllAnalysesAsync(int year);
     }
     
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "8.0.0")]
@@ -335,6 +405,11 @@ namespace ServiceReference
         public System.Threading.Tasks.Task<ServiceReference.ExtrasBookedMonthlyResponse[]> GetExtrasBookedMonthlyAsync(int year)
         {
             return base.Channel.GetExtrasBookedMonthlyAsync(year);
+        }
+        
+        public System.Threading.Tasks.Task<ServiceReference.AllAnalysesResponse> GetAllAnalysesAsync(int year)
+        {
+            return base.Channel.GetAllAnalysesAsync(year);
         }
         
         public virtual System.Threading.Tasks.Task OpenAsync()

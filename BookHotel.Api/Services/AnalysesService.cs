@@ -1,10 +1,5 @@
-using System.Net.Http;
 using System.ServiceModel;
-using System.Text;
-using System.Xml.Linq;
 using BookHotelApi.DTOs;
-// using BookHotelApi.Utils;
-using OpenTelemetry.Trace;
 using ServiceReference;
 
 namespace BookHotelApi.Services
@@ -110,6 +105,32 @@ namespace BookHotelApi.Services
                 throw;
             }
 
+        }
+
+        public async Task<AllAnalysesDto> GetAllAnalyses(int? year)
+        {
+            try
+            {
+                int currentYear = year ?? DateTime.Now.Year;
+
+                var result = await _client.GetAllAnalysesAsync(currentYear);
+
+                var allAnalyses = new AllAnalysesDto
+                {
+                    Year = currentYear,
+                    Revenues = (result.Revenues ?? Array.Empty<RevenuesMonthlyResponse>()).ToList() is var rev && rev.Any() ? rev : null,
+                    RoomsBooked = (result.RoomsBooked ?? Array.Empty<RoomsBookedMonthlyResponse>()).ToList() is var rooms && rooms.Any() ? rooms : null,
+                    ExtrasSelected = (result.ExtrasSelected ?? Array.Empty<ExtrasSelectedMonthlyResponse>()).ToList() is var sel && sel.Any() ? sel : null,
+                    ExtrasBooked = (result.ExtrasBooked ?? Array.Empty<ExtrasBookedMonthlyResponse>()).ToList() is var booked && booked.Any() ? booked : null
+                };
+
+                return allAnalyses;
+            }
+            catch (Exception ex)
+            {
+                // Console.WriteLine(ex.ToString());
+                throw;
+            }
         }
 
         public async Task<ExtrasBookedMonthlyDto> GetExtrasBookedMonthly(int? year)
