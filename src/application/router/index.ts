@@ -15,6 +15,8 @@ import ProfilView from "@/application/views/user/ProfilView.vue";
 import RegisterView from "@/application/views/user/RegisterView.vue";
 import LoginView from "@/application/views/user/LoginView.vue";
 
+import BookingSuccess from "@/application/views/booking/BookingSuccess.vue";
+
 import AdminLayout from "@/application/views/admin/AdminLayout.vue";
 import UsersView from "@/application/views/admin/UsersView.vue";
 
@@ -124,6 +126,13 @@ const router = createRouter({
           meta: { roles: [RolesEnum.Administrateur] },
         },
       ],
+    },
+
+    {
+      path: "/booking/success",
+      name: "booking-success",
+      component: BookingSuccess,
+      meta: { requiresAuth: true },
     },
 
     { path: "/:pathMatch(.*)*", component: NotFound },

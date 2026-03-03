@@ -2,6 +2,7 @@ export interface Extra {
   extraId: number;
   extraName: string;
   extraDescription: string;
+  extraPrice?: number;
 }
 
 export interface CreateExtraDto {
