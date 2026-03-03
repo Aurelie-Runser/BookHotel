@@ -33,6 +33,15 @@ namespace BookHotelApi.Models
         [ForeignKey(nameof(BookingRoomId))]
         public virtual Room? BookingRoom { get; set; }
 
+        [Column("BookingStripeSessionId")]
+        public string? BookingStripeSessionId { get; set; }
+
+        [Column("BookingPaymentStatus")]
+        public string BookingPaymentStatus { get; set; } = "pending";
+
+        [Column("BookingTotalPrice")]
+        public decimal BookingTotalPrice { get; set; }
+
         public virtual ICollection<Associate> Associates { get; set; } = new List<Associate>();
     }
 }

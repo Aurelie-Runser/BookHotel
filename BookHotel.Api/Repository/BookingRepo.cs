@@ -94,6 +94,16 @@ namespace BookHotelApi.Repository
             );
         }
 
+        public Booking? GetBookingByStripeSessionId(string sessionId)
+        {
+            return _context.Bookings
+                .Include(b => b.BookingUser)
+                .Include(b => b.BookingRoom)
+                .Include(b => b.Associates)
+                    .ThenInclude(a => a.Extra)
+                .FirstOrDefault(b => b.BookingStripeSessionId == sessionId);
+        }
+
         public List<DateOnly> DatesBookedByRoom(int roomId)
         {
             DateOnly startDate = DateOnly.FromDateTime(DateTime.UtcNow.Date);

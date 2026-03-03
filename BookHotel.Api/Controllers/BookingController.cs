@@ -56,13 +56,24 @@ namespace BookHotelApi.Controllers
         [Authorize]
         [EnableRateLimiting("bookingLimiter")]
         [HttpPost]
-        public IActionResult AddBooking([FromBody] BookingCreateDto bookingAdd)
+        public IActionResult CreateBookingCheckout([FromBody] BookingCreateDto bookingAdd)
         {
             var userId = User.GetUserIdFromToken();
             
-            var bookingId = _bookingService.AddBooking(bookingAdd, userId);
+            var result = _bookingService.CreateBookingCheckout(bookingAdd, userId);
 
-            return Created($"/booking/{bookingId}", new { bookingId = bookingId });
+            return Ok(result);
+        }
+
+        [Authorize]
+        [HttpGet("confirm")]
+        public IActionResult ConfirmBooking([FromQuery(Name = "session_id")] string sessionId)
+        {
+            var userId = User.GetUserIdFromToken();
+
+            var booking = _bookingService.ConfirmBookingPayment(sessionId, userId);
+
+            return Ok(booking);
         }
 
         [Authorize]

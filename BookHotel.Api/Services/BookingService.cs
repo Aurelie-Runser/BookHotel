@@ -13,14 +13,18 @@ namespace BookHotelApi.Services
         private readonly BookHotelApiContext _context;
         private readonly BookingRepo _bookingRepo;
         private readonly RoomRepo _roomRepo;
+        private readonly ExtraRepo _extraRepo;
         private readonly AssociateService _associateService;
+        private readonly StripeService _stripeService;
 
-        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, AssociateService associateService)
+        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, StripeService stripeService)
         {
             _context = context;
             _bookingRepo = bookingRepo;
             _roomRepo = roomRepo;
+            _extraRepo = extraRepo;
             _associateService = associateService;
+            _stripeService = stripeService;
         }
 
         public List<BookingDtoForList>? GetBookings()
@@ -47,36 +51,104 @@ namespace BookHotelApi.Services
             return BookingMapper.ToBookingDto(booking);
         }
 
-        public int AddBooking(BookingCreateDto bookingAdd, int userId)
+        public object CreateBookingCheckout(BookingCreateDto bookingAdd, int userId)
         {
+            bookingAdd.Validate();
+
+            var room = _roomRepo.GetAvailableRoomById(bookingAdd.BookingRoomId);
+            if (room == null)
+                throw new KeyNotFoundException("Cette chambre n'existe pas ou est fermée.");
+
+            if (_bookingRepo.IsRoomBooked(bookingAdd.BookingRoomId, bookingAdd.BookingStartDate, bookingAdd.BookingEndDate))
+                throw new ValidationException("Cette chambre est déjà réservée pour ces dates.");
+
+            List<Extra>? extras = null;
+            if (!bookingAdd.ExtrasId.IsNullOrEmpty())
+            {
+                extras = bookingAdd.ExtrasId!
+                    .Select(id => _extraRepo.GetExtraById(id))
+                    .Where(e => e != null)
+                    .Cast<Extra>()
+                    .ToList();
+            }
+
+            var session = _stripeService.CreateCheckoutSession(room, extras, bookingAdd.BookingStartDate, bookingAdd.BookingEndDate);
+
+            return new
+            {
+                checkoutUrl = session.Url,
+                sessionId = session.Id
+            };
+        }
+
+        public BookingDto ConfirmBookingPayment(string sessionId, int userId)
+        {
+            var stripeSession = _stripeService.GetSession(sessionId);
+
+            if (stripeSession.PaymentStatus != "paid")
+                throw new InvalidOperationException("Le paiement n'a pas été effectué.");
+
+            var existingBooking = _bookingRepo.GetBookingByStripeSessionId(sessionId);
+            if (existingBooking != null)
+                return BookingMapper.ToBookingDto(existingBooking);
+
+            var metadata = stripeSession.Metadata;
+            if (metadata == null || !metadata.ContainsKey("roomId") || !metadata.ContainsKey("startDate") || !metadata.ContainsKey("endDate"))
+                throw new InvalidOperationException("Données de session invalides.");
+
+            var roomId = int.Parse(metadata["roomId"]);
+            var startDate = DateOnly.Parse(metadata["startDate"]);
+            var endDate = DateOnly.Parse(metadata["endDate"]);
+            var extrasIdStr = metadata.ContainsKey("extrasId") ? metadata["extrasId"] : null;
+
             using (var transaction = _context.Database.BeginTransaction())
             {
-
                 try
                 {
-                    var room = _roomRepo.GetAvailableRoomById(bookingAdd.BookingRoomId);
+                    var room = _roomRepo.GetAvailableRoomById(roomId);
                     if (room == null)
                         throw new KeyNotFoundException("Cette chambre n'existe pas ou est fermée.");
 
-                    if (_bookingRepo.IsRoomBooked(bookingAdd.BookingRoomId, bookingAdd.BookingStartDate, bookingAdd.BookingEndDate))
-                        throw new ValidationException("Cette chambre est déjà réservée pour ces dates.");
-                    
-                    var booking = BookingMapper.ToBookingCreateDtoToEntity(bookingAdd, userId);
+                    List<Extra>? extras = null;
+                    List<int>? extrasIds = null;
+                    if (!string.IsNullOrEmpty(extrasIdStr))
+                    {
+                        extrasIds = extrasIdStr.Split(',').Select(int.Parse).ToList();
+                        extras = extrasIds
+                            .Select(id => _extraRepo.GetExtraById(id))
+                            .Where(e => e != null)
+                            .Cast<Extra>()
+                            .ToList();
+                    }
+
+                    var totalPrice = _stripeService.CalculateTotal(room, extras, startDate, endDate);
+
+                    var booking = new Booking
+                    {
+                        BookingStartDate = startDate,
+                        BookingEndDate = endDate,
+                        BookingUserId = userId,
+                        BookingRoomId = roomId,
+                        BookingStripeSessionId = sessionId,
+                        BookingPaymentStatus = "paid",
+                        BookingTotalPrice = totalPrice
+                    };
 
                     var bookingCreatedId = _bookingRepo.AddBooking(booking);
 
-                    if(!bookingAdd.ExtrasId.IsNullOrEmpty())
-                        _associateService.AddAssociates(bookingAdd.ExtrasId!, bookingCreatedId);
-                    
-                    transaction.Commit();   
-                    return bookingCreatedId;
+                    if (extrasIds != null && extrasIds.Any())
+                        _associateService.AddAssociates(extrasIds, bookingCreatedId);
+
+                    transaction.Commit();
+
+                    var createdBooking = _bookingRepo.GetBookingById(bookingCreatedId);
+                    return BookingMapper.ToBookingDto(createdBooking!);
                 }
                 catch (Exception ex)
                 {
                     transaction.Rollback();
-                    throw new InvalidOperationException("Une erreur a été rencontrée lors de la création de la réservation.", ex);
+                    throw new InvalidOperationException("Une erreur a été rencontrée lors de la confirmation de la réservation.", ex);
                 }
-
             }
         }
 
