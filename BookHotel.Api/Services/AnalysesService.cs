@@ -1,15 +1,20 @@
 using System.ServiceModel;
 using BookHotelApi.DTOs;
 using ServiceReference;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace BookHotelApi.Services
 {
     public class AnalysesService
     {
         private readonly AnalysesServiceClient _client;
+        private readonly IMemoryCache _cache;
 
-        public AnalysesService(IWebHostEnvironment env)
+        private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(15);
+
+        public AnalysesService(IWebHostEnvironment env, IMemoryCache cache)
         {
+            _cache = cache;
             var baseUrl = Environment.GetEnvironmentVariable("SERVICE_ANALYSES_URL");
 
             if (env.IsDevelopment())
@@ -32,10 +37,14 @@ namespace BookHotelApi.Services
         }
         public async Task<RevenuesMonthlyDto> GetRevenuesMonthly(int? year)
         {
+            int currentYear = year ?? DateTime.Now.Year;
+            var cacheKey = $"analyses_revenues_{currentYear}";
+
+            if (_cache.TryGetValue(cacheKey, out RevenuesMonthlyDto? cached) && cached != null)
+                return cached;
+
             try
             {
-                int currentYear = year ?? DateTime.Now.Year;
-
                 var revenuesArray = await _client.GetRevenuesMonthlyAsync(currentYear);
 
                 List<RevenuesMonthlyResponse> revenues = (revenuesArray ?? Array.Empty<RevenuesMonthlyResponse>()).ToList();
@@ -46,21 +55,25 @@ namespace BookHotelApi.Services
                     Revenues = revenues.Any() ? revenues : null
                 };
 
+                _cache.Set(cacheKey, revenuesMonthly, CacheDuration);
                 return revenuesMonthly;
             }
             catch (Exception ex)
             {
-                // Console.WriteLine(ex.ToString());
                 throw;
             }
         }
 
         public async Task<RoomsBookedMonthlyDto> GetRoomsBookedMonthly(int? year)
         {
+            int currentYear = year ?? DateTime.Now.Year;
+            var cacheKey = $"analyses_rooms_booked_{currentYear}";
+
+            if (_cache.TryGetValue(cacheKey, out RoomsBookedMonthlyDto? cached) && cached != null)
+                return cached;
+
             try
             {
-                int currentYear = year ?? DateTime.Now.Year;
-
                 var roomsArray = await _client.GetRoomsBookedMonthlyAsync(currentYear);
 
                 List<RoomsBookedMonthlyResponse> rooms = (roomsArray ?? Array.Empty<RoomsBookedMonthlyResponse>()).ToList();
@@ -71,22 +84,25 @@ namespace BookHotelApi.Services
                     RoomsMonthly = rooms.Any() ? rooms : null
                 };
 
+                _cache.Set(cacheKey, roomsBookedMonthly, CacheDuration);
                 return roomsBookedMonthly;
             }
             catch (Exception ex)
             {
-                // Console.WriteLine(ex.ToString());
                 throw;
             }
         }
 
         public async Task<ExtrasSelectedMonthlyDto> GetExtrasSelectedMonthly(int? year)
         {
+            int currentYear = year ?? DateTime.Now.Year;
+            var cacheKey = $"analyses_extras_selected_{currentYear}";
+
+            if (_cache.TryGetValue(cacheKey, out ExtrasSelectedMonthlyDto? cached) && cached != null)
+                return cached;
 
             try
             {
-                int currentYear = year ?? DateTime.Now.Year;
-
                 var extrasArray = await _client.GetExtrasSelectedMonthlyAsync(currentYear);
 
                 List<ExtrasSelectedMonthlyResponse> extras = (extrasArray ?? Array.Empty<ExtrasSelectedMonthlyResponse>()).ToList();
@@ -97,22 +113,25 @@ namespace BookHotelApi.Services
                     Extras = extras.Any() ? extras : null
                 };
 
+                _cache.Set(cacheKey, extrasSelecteddMonthly, CacheDuration);
                 return extrasSelecteddMonthly;
             }
             catch (Exception ex)
             {
-                // Console.WriteLine(ex.ToString());
                 throw;
             }
-
         }
 
         public async Task<AllAnalysesDto> GetAllAnalyses(int? year)
         {
+            int currentYear = year ?? DateTime.Now.Year;
+            var cacheKey = $"analyses_all_{currentYear}";
+
+            if (_cache.TryGetValue(cacheKey, out AllAnalysesDto? cached) && cached != null)
+                return cached;
+
             try
             {
-                int currentYear = year ?? DateTime.Now.Year;
-
                 var result = await _client.GetAllAnalysesAsync(currentYear);
 
                 var allAnalyses = new AllAnalysesDto
@@ -124,21 +143,25 @@ namespace BookHotelApi.Services
                     ExtrasBooked = (result.ExtrasBooked ?? Array.Empty<ExtrasBookedMonthlyResponse>()).ToList() is var booked && booked.Any() ? booked : null
                 };
 
+                _cache.Set(cacheKey, allAnalyses, CacheDuration);
                 return allAnalyses;
             }
             catch (Exception ex)
             {
-                // Console.WriteLine(ex.ToString());
                 throw;
             }
         }
 
         public async Task<ExtrasBookedMonthlyDto> GetExtrasBookedMonthly(int? year)
         {
+            int currentYear = year ?? DateTime.Now.Year;
+            var cacheKey = $"analyses_extras_booked_{currentYear}";
+
+            if (_cache.TryGetValue(cacheKey, out ExtrasBookedMonthlyDto? cached) && cached != null)
+                return cached;
+
             try
             {
-                int currentYear = year ?? DateTime.Now.Year;
-
                 var extrasArray = await _client.GetExtrasBookedMonthlyAsync(currentYear);
 
                 List<ExtrasBookedMonthlyResponse> extras = (extrasArray ?? Array.Empty<ExtrasBookedMonthlyResponse>()).ToList();
@@ -149,11 +172,11 @@ namespace BookHotelApi.Services
                     ExtrasMonthly = extras.Any() ? extras : null
                 };
 
+                _cache.Set(cacheKey, extrasBookedMonthly, CacheDuration);
                 return extrasBookedMonthly;
             }
             catch (Exception ex)
             {
-                // Console.WriteLine(ex.ToString());
                 throw;
             }
         }

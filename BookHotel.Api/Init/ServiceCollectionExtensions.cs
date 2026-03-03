@@ -67,6 +67,9 @@ namespace BookHotelApi.Init
 
             services.AddHealthChecks();
 
+            // Cache In-Memory
+            services.AddMemoryCache();
+
             // Rate Limite (100/minute/personne)
             services.AddRateLimiter(options =>
             {

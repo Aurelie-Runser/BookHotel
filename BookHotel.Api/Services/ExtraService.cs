@@ -2,24 +2,33 @@ using BookHotelApi.Models;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace BookHotelApi.Services
 {
     public class ExtraService
     {
         private readonly ExtraRepo _extraRepo;
+        private readonly IMemoryCache _cache;
 
-        public ExtraService(ExtraRepo extraRepo)
+        private const string CacheKeyExtrasList = "extras_list";
+        private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
+
+        public ExtraService(ExtraRepo extraRepo, IMemoryCache cache)
         {
             _extraRepo = extraRepo;
+            _cache = cache;
         }
 
         public List<ExtraDto>? GetExtras()
         {
-            var extras = _extraRepo.GetExtras();
-            if (extras == null) return null;
-
-            return extras.Select(ExtraMapper.ToExtraDto).ToList();
+            return _cache.GetOrCreate(CacheKeyExtrasList, entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = CacheDuration;
+                var extras = _extraRepo.GetExtras();
+                if (extras == null) return null;
+                return extras.Select(ExtraMapper.ToExtraDto).ToList();
+            });
         }
 
 
@@ -31,6 +40,7 @@ namespace BookHotelApi.Services
                     throw new ValidationException("Un extra avec ce nom existe déjà.");
 
                 _extraRepo.AddExtra(extraAdd);
+                _cache.Remove(CacheKeyExtrasList);
             }
             catch (Exception ex)
             {
@@ -52,6 +62,7 @@ namespace BookHotelApi.Services
 
                 ExtraMapper.UpdateExtraEntity(extra, extraUpdate);
                 _extraRepo.UpdateExtra(extra);
+                _cache.Remove(CacheKeyExtrasList);
             }
             catch (Exception ex)
             {
@@ -81,6 +92,7 @@ namespace BookHotelApi.Services
             try
             {
                 _extraRepo.UpdateExtras(extrasToUpdate);
+                _cache.Remove(CacheKeyExtrasList);
             }
             catch (Exception ex)
             {
@@ -97,6 +109,7 @@ namespace BookHotelApi.Services
             try
             {
                 _extraRepo.DeleteExtra(extra);
+                _cache.Remove(CacheKeyExtrasList);
             }
             catch (Exception ex)
             {
