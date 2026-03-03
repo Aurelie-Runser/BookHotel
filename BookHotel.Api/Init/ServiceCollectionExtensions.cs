@@ -10,6 +10,8 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using System.Security.Cryptography;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 
 namespace BookHotelApi.Init
 {
@@ -66,6 +68,21 @@ namespace BookHotelApi.Init
             });
 
             services.AddHealthChecks();
+
+            // OpenTelemetry Tracing → Jaeger (OTLP)
+            var otelEndpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT")
+                               ?? "http://localhost:4317";
+
+            services.AddOpenTelemetry()
+                .ConfigureResource(resource => resource
+                    .AddService("BookHotel.Api", serviceVersion: "1.0.0"))
+                .WithTracing(tracing => tracing
+                    .AddAspNetCoreInstrumentation()
+                    .AddHttpClientInstrumentation()
+                    .AddOtlpExporter(opts =>
+                    {
+                        opts.Endpoint = new Uri(otelEndpoint);
+                    }));
 
             // Rate Limite (100/minute/personne)
             services.AddRateLimiter(options =>
