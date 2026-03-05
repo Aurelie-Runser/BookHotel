@@ -15,9 +15,9 @@ namespace BookHotelApi.Services
         private readonly RoomRepo _roomRepo;
         private readonly ExtraRepo _extraRepo;
         private readonly AssociateService _associateService;
-        private readonly StripeService _stripeService;
+        private readonly IStripeService _stripeService;
 
-        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, StripeService stripeService)
+        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, IStripeService stripeService)
         {
             _context = context;
             _bookingRepo = bookingRepo;
