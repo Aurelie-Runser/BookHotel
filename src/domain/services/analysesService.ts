@@ -2,9 +2,9 @@ import apiClient from '@/infrastructure/utils/apiClient'
 import type { AxiosError } from 'axios'
 import type { RevenueMonthly } from '@/domain/models/Analyses/RevenuesMonthlyModels'
 import type { RoomsBookedMonthly } from '@/domain/models/Analyses/RoomsBookedMonthlyModels'
-import type { ExtrasSelectedMonthly } from '@/domain/models/Analyses/ExtrasSelectedMonthlyModels'
 import type { ExtrasBookedMonthlyResponse } from '@/domain/models/Analyses/ExtrasBookedMonthlyModels'
 import type { AllAnalysesResponse } from '@/domain/models/Analyses/AllAnalysesModels'
+import type { ExtrasSelectedMonthly } from '../models/Analyses/ExtrasSelectedMonthlyModels'
 
 export async function GetRevenuesMonthly(year: number | null): Promise<RevenueMonthly> {
   try {

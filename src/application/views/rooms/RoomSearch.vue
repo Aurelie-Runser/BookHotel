@@ -89,14 +89,35 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <div class="bg-blue-600 text-white py-8">
-      <div class="max-w-7xl mx-auto px-4">
-        <h1 class="text-3xl font-bold">Chambres</h1>
+  <div class="min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 pt-6 pb-3">
+      <div class="flex items-center gap-2 text-sm mb-4 px-4 py-2 bg-gray-100 rounded-lg">
+        <RouterLink to="/" class="text-gray-600">🏠</RouterLink>
+        <span>
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" class="w-4 h-4 text-gray-500">
+            <path fill="currentColor" d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z" />
+          </svg>
+        </span>
+        <span class="text-gray-600">Les chambres</span>
+      </div>
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-lg shadow-blue-950/5 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1">Chambres</p>
+          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Trouvez votre séjour à Strasbourg</h1>
+          <p class="text-xs sm:text-sm text-gray-500 mt-1">Filtrez par prix, capacité et nombre d’étoiles pour affiner votre recherche.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+          <div class="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-3 py-1">
+            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+            <span class="text-xs font-medium text-blue-700">
+              {{ filteredRooms.length }} chambre{{ filteredRooms.length > 1 ? 's' : '' }} disponible{{ filteredRooms.length > 1 ? 's' : '' }}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 py-8">
+    <div class="max-w-7xl mx-auto px-4 pb-8">
       <div class="lg:grid lg:grid-cols-4 lg:gap-8">
         <!-- Filtres Mobile -->
         <div class="lg:hidden mb-4">
@@ -116,12 +137,12 @@ onMounted(() => {
             showFilters ? 'block' : 'hidden lg:block'
           ]"
         >
-          <div class="bg-white rounded-lg shadow p-6 sticky top-28">
+          <div class="bg-white/95 backdrop-blur rounded-2xl shadow-md border border-white/60 p-6 sticky top-28">
             <div class="flex items-center justify-between mb-6">
-              <h2 class="text-xl font-bold">Filtres</h2>
+              <h2 class="text-base font-semibold text-gray-900">Filtres</h2>
               <button
                 @click="resetFilters"
-                class="text-sm text-blue-600 hover:text-blue-700"
+                class="text-xs font-medium text-blue-600 hover:text-blue-700"
               >
                 Réinitialiser
               </button>
@@ -129,7 +150,7 @@ onMounted(() => {
 
             <div class="space-y-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
+                <label class="block text-xs font-medium text-gray-700 mb-1.5">
                   Nom
                 </label>
                 <div class="relative">
@@ -137,14 +158,14 @@ onMounted(() => {
                     v-model="filters.roomName"
                     type="text"
                     placeholder="Nom de la chambre..."
-                    class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg bg-gray-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
-                  <span class="absolute left-3 top-2.5 text-gray-400">🔍</span>
+                  <span class="absolute left-3 top-2.5 text-gray-400 text-sm">🔍</span>
                 </div>
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
+                <label class="block text-xs font-medium text-gray-700 mb-1.5">
                   Prix
                 </label>
                 <div class="flex gap-2">
@@ -152,20 +173,20 @@ onMounted(() => {
                     v-model.number="filters.minPrice"
                     type="number"
                     placeholder="Min"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    class="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                   <input
                     v-model.number="filters.maxPrice"
                     type="number"
                     placeholder="Max"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                    class="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                 </div>
               </div>
 
               <!-- Capacité -->
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
+                <label class="block text-xs font-medium text-gray-700 mb-1.5">
                   Capacité
                 </label>
                 <div class="grid grid-cols-2 gap-2">
@@ -174,7 +195,7 @@ onMounted(() => {
                     :key="cap"
                     @click="filters.minCapacity = filters.minCapacity === cap ? undefined : cap"
                     :class="[
-                      'px-4 py-2 border rounded-lg text-sm font-medium transition',
+                      'px-3 py-1.5 border rounded-full text-xs font-medium transition',
                       filters.minCapacity === cap
                         ? 'bg-blue-600 text-white border-blue-600'
                         : 'bg-white text-gray-700 border-gray-300 hover:border-blue-600'
@@ -186,7 +207,7 @@ onMounted(() => {
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">
+                <label class="block text-xs font-medium text-gray-700 mb-1.5">
                   Étoiles
                 </label>
                 <div class="flex gap-1">
@@ -195,7 +216,7 @@ onMounted(() => {
                     :key="star"
                     @click="selectStar(star)"
                     :class="[
-                      'text-2xl transition',
+                      'text-xl transition',
                       filters.minStar && star <= filters.minStar
                         ? 'text-yellow-400'
                         : 'text-gray-300 hover:text-yellow-400'
@@ -213,8 +234,8 @@ onMounted(() => {
         <main class="lg:col-span-3">
           <!-- Loading -->
           <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div v-for="i in 6" :key="i" class="bg-white rounded-lg shadow overflow-hidden animate-pulse">
-              <div class="h-48 bg-gray-200"></div>
+            <div v-for="i in 6" :key="i" class="bg-white/80 backdrop-blur rounded-2xl shadow-md border border-white/60 overflow-hidden animate-pulse">
+              <div class="h-40 bg-gray-200"></div>
               <div class="p-4 space-y-3">
                 <div class="h-4 bg-gray-200 rounded w-3/4"></div>
                 <div class="h-4 bg-gray-200 rounded"></div>
@@ -225,52 +246,49 @@ onMounted(() => {
 
           <!-- Résultats -->
           <div v-else-if="filteredRooms.length > 0">
-            <p class="text-gray-600 mb-4">
-              {{ filteredRooms.length }} chambre{{ filteredRooms.length > 1 ? 's' : '' }} disponible{{ filteredRooms.length > 1 ? 's' : '' }}
-            </p>
-
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div
                 v-for="room in filteredRooms"
                 :key="room.roomId"
-                class="bg-white rounded-lg shadow hover:shadow-xl transition cursor-pointer overflow-hidden"
+                class="group bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition cursor-pointer overflow-hidden"
                 @click="goToDetail(room.roomId)"
               >
                 <!-- Image placeholder -->
-                <div class="h-48 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center">
+                <div class="relative h-44 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
                   <img v-if="room.roomPictureUrl" :src="`data:image/png;base64,${room.roomPictureUrl}`" alt="photo de la chambre" class="w-full h-full object-cover">
-                  <span v-else class="text-9xl">🏨</span>
+                  <span v-else class="text-7xl">🏨</span>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-black/5 to-transparent opacity-0 group-hover:opacity-100 transition"></div>
+                  <div class="absolute bottom-3 left-3 flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold text-yellow-400 bg-black/40 backdrop-blur">
+                      {{ getStars(room.roomStar) }}
+                    </span>
+                  </div>
                 </div>
 
-                <div class="p-4">
-                  <div class="flex items-start justify-between mb-2">
+                <div class="p-4 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
                     <div>
-                      <div class="text-yellow-400 text-sm mb-1">
-                        {{ getStars(room.roomStar) }}
-                      </div>
-                      <h3 class="text-lg font-bold text-gray-900">
+                      <h3 class="text-base font-semibold text-gray-900">
                         {{ room.roomName }}
                       </h3>
+                      <p class="text-[11px] text-gray-500 mt-0.5">Capacité {{ room.roomCapacity }} personne{{ room.roomCapacity > 1 ? 's' : '' }}</p>
+                    </div>
+                    <div class="text-right">
+                      <div class="text-lg font-bold text-blue-600">
+                        {{ room.roomPrice.toFixed(0) }}€
+                      </div>
+                      <div class="text-[11px] text-gray-500">par nuit</div>
                     </div>
                   </div>
 
-                  <p class="text-gray-600 text-sm mb-4 line-clamp-2">
+                  <p class="text-gray-600 text-xs line-clamp-2">
                     {{ room.roomDescription }}
                   </p>
 
-                  <div class="flex items-center justify-between">
-                    <div class="text-sm text-gray-600">
-                      👤 {{ room.roomCapacity }} personne{{ room.roomCapacity > 1 ? 's' : '' }}
-                    </div>
-                    <div class="text-right">
-                      <div class="text-2xl font-bold text-blue-600">
-                        {{ room.roomPrice.toFixed(0) }}€
-                      </div>
-                      <div class="text-xs text-gray-500">par nuit</div>
-                    </div>
-                  </div>
-
-                  <button class="mt-4 w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                  <button class="mt-1 w-full px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition flex items-center justify-center gap-1">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" class="shrink-0">
+                      <path fill="currentColor" d="M11 20v-6H5v-4h6V4h4v6h6v4h-6v6z" />
+                    </svg>
                     Voir détails
                   </button>
                 </div>
@@ -307,4 +325,3 @@ onMounted(() => {
   overflow: hidden;
 }
 </style>
-
