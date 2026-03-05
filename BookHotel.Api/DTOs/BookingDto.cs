@@ -10,6 +10,8 @@ namespace BookHotelApi.DTOs
         public DateOnly BookingEndDate { get; set; }
         public string? BookingUserName { get; set; } = string.Empty;
         public string? BookingRoomName { get; set; } = string.Empty;
+        public decimal BookingTotalPrice { get; set; }
+        public string BookingPaymentStatus { get; set; } = string.Empty;
         public List<ExtraDto>? BookingExtras { get; set; }
     }
 
@@ -99,6 +101,8 @@ namespace BookHotelApi.DTOs
                     ? $"{booking.BookingUser.UserFirstname} {booking.BookingUser.UserLastname}"
                     : "Utilisateur inconnu",
                 BookingRoomName = booking.BookingRoom?.RoomName,
+                BookingTotalPrice = booking.BookingTotalPrice,
+                BookingPaymentStatus = booking.BookingPaymentStatus,
                 BookingExtras = extras.Count > 0 ? extras : null
             };
         }

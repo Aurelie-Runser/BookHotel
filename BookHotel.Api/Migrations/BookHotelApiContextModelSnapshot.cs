@@ -58,6 +58,11 @@ namespace BookHotel.Api.Migrations
                         .HasColumnType("date")
                         .HasColumnName("BookingEndDate");
 
+                    b.Property<string>("BookingPaymentStatus")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("BookingPaymentStatus");
+
                     b.Property<int>("BookingRoomId")
                         .HasColumnType("integer")
                         .HasColumnName("BookingRoomId");
@@ -65,6 +70,14 @@ namespace BookHotel.Api.Migrations
                     b.Property<DateOnly>("BookingStartDate")
                         .HasColumnType("date")
                         .HasColumnName("BookingStartDate");
+
+                    b.Property<string>("BookingStripeSessionId")
+                        .HasColumnType("text")
+                        .HasColumnName("BookingStripeSessionId");
+
+                    b.Property<decimal>("BookingTotalPrice")
+                        .HasColumnType("numeric")
+                        .HasColumnName("BookingTotalPrice");
 
                     b.Property<int>("BookingUserId")
                         .HasColumnType("integer")

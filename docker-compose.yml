@@ -63,6 +63,9 @@ services:
       - JWT_AUDIENCE=http://localhost:5005
       - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://book-hotel--jaeger:4317
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
+      - FRONTEND_URL=http://localhost:5173
     networks:
       - bookhotel-backend
     depends_on:

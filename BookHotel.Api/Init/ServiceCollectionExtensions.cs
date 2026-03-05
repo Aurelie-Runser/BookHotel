@@ -55,6 +55,7 @@ namespace BookHotelApi.Init
             services.AddScoped<BookingService>();
             services.AddScoped<AssociateService>();
             services.AddScoped<AnalysesService>();
+            services.AddSingleton<StripeService>();
 
             // CORS
             services.AddCors(options =>
