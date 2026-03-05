@@ -44,7 +44,10 @@ onMounted(() => {
     loadRoom();
 });
 
-
+const roomImage = computed(() => {
+  if (!room.value?.roomPictureUrl) return '/room.jpg'
+  return `data:image/jpeg;base64,${room.value.roomPictureUrl}`
+})
 
 const bookingData = ref<CreateBookingDto>({
     bookingStartDate: '',
@@ -181,7 +184,7 @@ const submitBooking = async () => {
 
         <form v-else @submit.prevent="submitBooking" class="bg-white rounded-lg shadow-md overflow-hidden">
             <div class="w-full h-64 relative">
-                <img :src="room.roomPictureUrl === null ? '/room.jpg' : room.roomPictureUrl" alt="Image de la chambre" class="w-full h-full object-cover">
+                <img :src="roomImage" alt="Image de la chambre" class="w-full h-full object-cover">
                 <div class="absolute inset-0 bg-linear-to-b from-transparent to-black p-4 flex flex-col justify-end items-start">
                     <h2 class="text-2xl font-bold text-white">Réservation pour la chambre {{ room.roomName }}</h2>
                     <p class="text-white font-extralight italic text-sm">{{ room.roomDescription }}</p>
