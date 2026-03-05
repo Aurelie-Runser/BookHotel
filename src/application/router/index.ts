@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from "vue-router";
 
+import { RolesEnum } from "@/application/composables/roleEnum";
+
 import NotFound from "@/application/views/NotFound.vue";
 import HomeView from "@/application/views/HomeView.vue";
 
@@ -17,12 +19,12 @@ import LoginView from "@/application/views/user/LoginView.vue";
 
 import AdminLayout from "@/application/views/admin/AdminLayout.vue";
 import UsersView from "@/application/views/admin/UsersView.vue";
-import { RolesEnum } from "../composables/roleEnum";
 
 import AnalysesLayout from "@/application/views/analyses/AnalysesLayout.vue";
 import RevenuesView from "@/application/views/analyses/RevenuesView.vue";
 import RoomBookedMonhtlyView from "@/application/views/analyses/RoomBookedMonhtlyView.vue";
 import ExtrasSelctedMonthlyView from "@/application/views/analyses/ExtrasSelctedMonthlyView.vue";
+import ExtrasBookedMonthlyView from "@/application/views/analyses/ExtrasBookedMonthlyView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -90,6 +92,11 @@ const router = createRouter({
           path: "extras-selected-monthly",
           name: "analyses-extras-selected-monthly",
           component: ExtrasSelctedMonthlyView,
+        },
+        {
+          path: "extras-booked-monthly",
+          name: "analyses-extras-booked-monthly",
+          component: ExtrasBookedMonthlyView,
         },
       ]
     },

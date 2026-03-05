@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from "vue"
-import type { RoomsBookedMonthly, RoomMonthlyDto, MonthBookingDto } from '@/domain/models/Analyses/RoomsBookedMonthlyModels'
+import type { RoomsBookedMonthly, RoomMonthlyDto } from '@/domain/models/Analyses/RoomsBookedMonthlyModels'
 import { GetRoomsBookedMonthly } from "@/domain/services/analysesService"
 import LoadIcon from "@/application/components/icons/LoadIcon.vue"
 import ToastComp from "@/application/components/ToastComp.vue"
@@ -14,7 +14,7 @@ import { YEARS, MONTHS } from "@/application/composables/elementsChart"
 const loading = ref<boolean>(false)
 const dataAlreadyLoaded = ref<RoomsBookedMonthly[]>([])
 const year = ref<number | null>(new Date().getFullYear())
-const roomsMonthly = ref<RoomMonthlyDto[] | null>([])
+const roomsMonthly = ref<RoomMonthlyDto[] | null>(null)
 
 // ------- GESTION DU GRAPHIQUE
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend)
@@ -28,8 +28,9 @@ const chartData = ref<ChartJSData<'bar', number[], string>>({
 // Options du graphique empilé
 const chartOptions = ref<ChartOptions<'bar'>>({
   responsive: true,
+  maintainAspectRatio: false,
   plugins: {
-    legend: { display: true },
+    legend: { display: true, position: 'bottom' },
     title: { display: true, text: `Nombre de Jours Réservés par Chambre par Mois pour l'Année selectionnée` }
   },
   scales: {
@@ -110,12 +111,14 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
         <LoadIcon v-if="loading"/>
 
-        <Bar v-else-if="roomsMonthly && chartData.datasets.length"
-          :key="`chart-${year}`"
-          :options="chartOptions"
-          :data="chartData"
-          :aria-label="`Graphique montrant le Nombre de Jour Réservés par Chambre par Mois pour l'Année ${year}`"
-        />
+        <div class="chart-container" v-else-if="roomsMonthly && chartData.datasets.length">
+          <Bar
+            :key="`chart-${year}`"
+            :options="chartOptions"
+            :data="chartData"
+            :aria-label="`Graphique montrant le Nombre de Jour Réservés par Chambre par Mois pour l'Année ${year}`"
+          />
+        </div>
 
         <p v-else class="no-chart">Il n'y a aucune donnée pour cette année.</p>
 
