@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using RoomBookingApi;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using BookHotelApi.Services;
 
 namespace BookHotel.IntegrationTests.Helpers;
 
@@ -52,6 +53,10 @@ public static class TestClientHelper
                     // Auth de test
                     services.AddAuthentication("Test")
                             .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
+
+                    // Supprime l'ancien IStripeService
+                    services.RemoveAll<StripeService>();
+                    services.AddSingleton<IStripeService, FakeStripeService>();
                 });
             });
 
