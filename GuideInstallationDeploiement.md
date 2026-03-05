@@ -6,8 +6,6 @@ BookHotel est un site de réservation de chambre d'hotel, avec une partie Admini
 
 ## Stack Technique
 
-## Stack Technique
-
 ### Technologies utilisées
 
 - ASP.NET Core 8
@@ -228,17 +226,3 @@ Pour le service Analyses :
 Le déploiement automatique a été désactivé.
 
 Pour déployer la dernière version de chaque service, où une autre, cliquer sur le bouton ***Manual Deploy*** et selectionnez l'option voulu : déployer le dernier commit, un commit spécifique ou juste vider le cache et redéployer la même version.
-
-
-## Public
-
-Lien du frontend en ligne : https://front-we7m.onrender.com/
-
-Lien de l'api en ligne (en raison de l'utilisation d'un plan gratuit, le service peut mettre jusqu'à 1 minute à se lancer) : https://back-fhyu.onrender.com/
-
-Repos GitLab du Frontend : https://gitlab.com/bookhotel1/front
-Repos GitLab du Backend : https://gitlab.com/bookhotel1/back
-
-## Équipe
-
-Aurélie Runser - Nicolas Klein - Patrick Namegni

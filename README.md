@@ -1,72 +1,33 @@
 # BookHotel - Backend
 
-API REST pour le projet BookHotel développée avec ASP.NET Core.
+***Backend du projet BookHotel***
 
-## Tech Stack
+BookHotel est un site de réservation de chambre d'hotel, avec une partie Administrateur pour gérer ces chambres, ainsi qu'une partie Analyse qui affiche des graphique du suivit de l'hotel.
 
-- ASP.NET Core 8.0
-- PostgreSQL
-- Entity Framework Core
-- Docker
+## Payer avec Stripe
 
-## Structure
+Nous utilisons actuelement l'api Stripe pour payer les chambres d'hotels.\
+Ce payement est faux, Stripe étant mode "tests".\
+Vous devez donc utiliser une fausse carte. Le numéro de carte à renseigner est `4242 4242 4242 4242`. Vous pouvez mettre n'importe quoi pour les autres champs.
 
-```
-BookHotel.Api/
-├── Controllers/
-├── Models/
-├── DTOs/
-├── Data/
-├── Services/
-├── Middleware/
-├── appsettings.json
-└── Dockerfile
-docker-compose.yml
-```
+## Les Documentations
 
-## Configuration
+- Documentation du Développeur & Guide d'Installation/Déploiement : [GuideInstallationDeploiement.md](https://gitlab.com/bookhotel1/back/-/blob/main/GuideInstallationDeploiement.md?ref_type=heads#bookhotel---backend)
 
-Dupliquer le fichier `.env.exemple` et renommez le `.env`.
-Renseignez les valeurs demandées (sinon l'api ne démarrera pas).
-
-## Lancement
-
-```bash
-docker-compose up --build
-```
-
-L'API sera accessible sur http://localhost:5005
-
-Documentation Swagger : http://localhost:5005/swagger
-
-## Tests
-
-Pour lancer les tests :
-
-```bash
-dotnet test BookHotelApi.Tests.Integration/BookHotelApi.Tests.Integration.csproj
-```
-
-Avec plus de détails :
-```bash
-dotnet test BookHotelApi.Tests.Integration/BookHotelApi.Tests.Integration.csproj --logger "console;verbosity=normal"
-```
-
-Pour tester juste une partie :
-```bash
-dotnet test --filter "FullyQualifiedName~Room"
-dotnet test --filter "FullyQualifiedName~Extra"
-dotnet test --filter "FullyQualifiedName~Booking"
-```
+- Documentation utilisateur : https://documentation-bookhotel.vercel.app/
 
 ## Public
 
-Lien de l'api en ligne : https://book-hotel.osc-fr1.scalingo.io/
-
-Lien pour tester l'api : https://book-hotel.osc-fr1.scalingo.io/swagger
-
 Lien du frontend en ligne : https://front-we7m.onrender.com/
+
+Lien de l'api en ligne : https://back-fhyu.onrender.com/
+> [!NOTE]
+> (en raison de l'utilisation d'un plan gratuit, l'api peut mettre jusqu'à 1 minute à se lancer)
+
+Repos GitLab du Frontend : https://gitlab.com/bookhotel1/front
+
+Repos GitLab du Backend : https://gitlab.com/bookhotel1/back
 
 ## Équipe
 
-Aurélie Runser - Nicolas Klein
+Aurélie Runser - Nicolas Klein - Patrick Namegni
