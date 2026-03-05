@@ -60,10 +60,10 @@ const error = ref('');
 const successMessage = ref('');
 
 // Calculate min date (Today + 2 days)
-const getMinDate = () => {
+const getMinDate = (): string => {
     const date = new Date();
     date.setDate(date.getDate() + 2);
-    return date.toISOString().split('T')[0];
+    return date.toISOString().slice(0, 10);
 };
 
 const minDate = ref(new Date(getMinDate()));
