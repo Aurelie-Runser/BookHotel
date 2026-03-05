@@ -43,7 +43,7 @@ export async function GetUserLogin(user: UserLoginDto): Promise<boolean> {
     const response = await apiClient.post('/user/login', user)
 
     initStorage(response.data.token, response.data.role)
-    
+
     return true
   } catch (error) {
     console.error('Erreur lors de la connexion :', error)

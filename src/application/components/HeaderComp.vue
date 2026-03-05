@@ -5,17 +5,7 @@ import { RolesEnum } from "@/application/composables/roleEnum";
 import { useAuth } from "@/application/composables/useAuth.ts";
 const { isLogin, userRole, updateLoginStatus } = useAuth();
 
-const route = useRoute()
-
-const isMenuOpen = ref<boolean>(false)
-
-function toggleMenu() {
-  isMenuOpen.value = !isMenuOpen.value
-}
-
-watch(route, () => {
-  isMenuOpen.value = false
-})
+const isMobileOpen = ref(false);
 
 // Écoute les changements de localStorage (par ex. déconnexion dans un autre onglet)
 onMounted(() => {
@@ -28,65 +18,154 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <header class="fixed md:sticky z-40 top-0 md:top-4 left-0 right-0 px-6 block max-w-7xl mx-auto">
+  <header class="sticky z-50 top-4 px-4">
+    <div
+      class="max-w-7xl mx-auto bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-lg shadow-blue-950/5 px-4 sm:px-6 py-3 flex items-center gap-4"
+    >
+      <RouterLink
+        to="/"
+        class="flex items-center gap-2 mr-auto"
+      >
+        <div class="h-9 w-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-md shadow-blue-500/40">
+          <span class="text-white text-lg">BH</span>
+        </div>
+        <div class="hidden sm:flex flex-col leading-tight">
+          <span class="text-sm font-semibold text-gray-900">BookHotel</span>
+          <span class="text-[11px] text-gray-500">Réservez à Strasbourg</span>
+        </div>
+      </RouterLink>
 
-    <button v-if="!isMenuOpen" class="header-main-btn" aria-label="Ouvrir le menu" @click="toggleMenu()">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-      </svg>
-    </button>
+      <button
+        type="button"
+        class="inline-flex items-center justify-center rounded-full border border-gray-200 bg-white/70 p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 md:hidden"
+        @click="isMobileOpen = !isMobileOpen"
+        :aria-expanded="isMobileOpen ? 'true' : 'false'"
+      >
+        <span class="sr-only">Menu</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M3 7h18v2H3zm0 5h18v2H3zm0 5h18v2H3z" />
+        </svg>
+      </button>
 
-    <button v-else class="header-main-btn" aria-label="Fermer le menu" @click="toggleMenu()">
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-    </svg>
-    </button>
-    
-    <nav class="header-main" :class="!isMenuOpen ? 'menu-close' : ''">
-      <ul class="header-main--list">
-        <li>
-          <RouterLink to="/" active-class="nav-active">Accueil</RouterLink>
-        </li>
-        <li class="mb-auto md:mb-0 md:mr-auto">
-          <RouterLink to="/rooms" active-class="nav-active">Les Chambres</RouterLink>
-        </li>
+      <nav class="hidden md:flex items-center gap-4 text-sm">
+        <RouterLink to="/rooms" active-class="nav-active" class="text-gray-700 hover:text-blue-700">
+          Nos Chambres
+        </RouterLink>
 
         <template v-if="!isLogin">
-          <li>
-            <RouterLink to="/login" class="btn btn-neutral" active-class="btn-nav-active">Connexion</RouterLink>
-          </li>
-          <li>
-            <RouterLink to="/register" class="btn btn-invert" active-class="btn-nav-active">Inscription</RouterLink>
-          </li>
+          <RouterLink to="/login" class="btn btn-neutral text-xs" active-class="btn-nav-active">
+            Connexion
+          </RouterLink>
+          <RouterLink to="/register" class="btn btn-invert text-xs" active-class="btn-nav-active">
+            Inscription
+          </RouterLink>
         </template>
 
         <template v-else>
-
-          <template v-if="userRole === RolesEnum.Responsable
-                      ||  userRole === RolesEnum.Administrateur"
-          >
-            <li>
-              <RouterLink to="/analyses" class="btn btn-invert" active-class="btn-nav-active">Dashbord Analyses</RouterLink>
-            </li>
-            <li>
-              <RouterLink to="/admin/rooms" class="btn btn-invert" active-class="btn-nav-active">Gérer Chambres</RouterLink>
-            </li>
-            <li>
-              <RouterLink to="/admin/extras" class="btn btn-invert" active-class="btn-nav-active">Gérer Extras</RouterLink>
-            </li>
+          <template v-if="userRole === RolesEnum.Responsable || userRole === RolesEnum.Administrateur">
+            <RouterLink to="/analyses" class="btn btn-invert text-xs" active-class="btn-nav-active">
+              Dashboard Analyses
+            </RouterLink>
+            <RouterLink to="/admin/rooms" class="btn btn-invert text-xs" active-class="btn-nav-active">
+              Gérer Chambres
+            </RouterLink>
+            <RouterLink to="/admin/extras" class="btn btn-invert text-xs" active-class="btn-nav-active">
+              Gérer Extras
+            </RouterLink>
           </template>
 
           <template v-if="userRole === RolesEnum.Administrateur">
-            <li>
-              <RouterLink to="/admin/users" class="btn btn-invert" active-class="btn-nav-active">Gérer les Rôles</RouterLink>
-            </li>
+            <RouterLink to="/admin/users" class="btn btn-invert text-xs" active-class="btn-nav-active">
+              Gérer les Rôles
+            </RouterLink>
           </template>
 
-          <li>
-            <RouterLink to="/profil" class="btn btn-neutral" active-class="btn-nav-active">Mon Compte</RouterLink>
-          </li>
+          <RouterLink to="/profil" class="btn btn-neutral text-xs" active-class="btn-nav-active">
+            Mon Compte
+          </RouterLink>
         </template>
-      </ul>
-    </nav>
+      </nav>
+
+      <div v-if="isMobileOpen" class="w-full fixed top-12 left-0 bg-white md:hidden mt-3 z-50 shadow-lg shadow-blue-950/5">
+        <nav class="flex flex-col gap-2 text-sm">
+          <RouterLink
+            to="/rooms"
+            active-class="nav-active"
+            class="px-3 py-2 rounded-xl text-gray-700 hover:text-blue-700 hover:bg-blue-50"
+            @click="isMobileOpen = false"
+          >
+            Nos Chambres
+          </RouterLink>
+
+          <template v-if="!isLogin">
+            <RouterLink
+              to="/login"
+              class="btn btn-neutral text-xs w-full justify-center"
+              active-class="btn-nav-active"
+              @click="isMobileOpen = false"
+            >
+              Connexion
+            </RouterLink>
+            <RouterLink
+              to="/register"
+              class="btn btn-invert text-xs w-full justify-center"
+              active-class="btn-nav-active"
+              @click="isMobileOpen = false"
+            >
+              Inscription
+            </RouterLink>
+          </template>
+
+          <template v-else>
+            <template v-if="userRole === RolesEnum.Responsable || userRole === RolesEnum.Administrateur">
+              <RouterLink
+                to="/analyses"
+                class="btn btn-invert text-xs w-full justify-center"
+                active-class="btn-nav-active"
+                @click="isMobileOpen = false"
+              >
+                Dashboard Analyses
+              </RouterLink>
+              <RouterLink
+                to="/admin/rooms"
+                class="btn btn-invert text-xs w-full justify-center"
+                active-class="btn-nav-active"
+                @click="isMobileOpen = false"
+              >
+                Gérer Chambres
+              </RouterLink>
+              <RouterLink
+                to="/admin/extras"
+                class="btn btn-invert text-xs w-full justify-center"
+                active-class="btn-nav-active"
+                @click="isMobileOpen = false"
+              >
+                Gérer Extras
+              </RouterLink>
+            </template>
+
+            <template v-if="userRole === RolesEnum.Administrateur">
+              <RouterLink
+                to="/admin/users"
+                class="btn btn-invert text-xs w-full justify-center"
+                active-class="btn-nav-active"
+                @click="isMobileOpen = false"
+              >
+                Gérer les Rôles
+              </RouterLink>
+            </template>
+
+            <RouterLink
+              to="/profil"
+              class="btn btn-neutral text-xs w-full justify-center"
+              active-class="btn-nav-active"
+              @click="isMobileOpen = false"
+            >
+              Mon Compte
+            </RouterLink>
+          </template>
+        </nav>
+      </div>
+    </div>
   </header>
 </template>

@@ -32,6 +32,10 @@ const loadRoom = async () => {
   }
 };
 
+const handleBookClick = () => {
+  router.push(`/bookings/${room.value?.roomId}`);
+};
+
 const goBack = () => {
   router.push('/rooms');
 };
@@ -46,138 +50,170 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50">
-    <!-- Loading -->
-    <div v-if="loading" class="max-w-4xl mx-auto px-4 py-8">
-      <div class="animate-pulse">
-        <div class="h-8 bg-gray-200 rounded w-32 mb-4"></div>
-        <div class="h-96 bg-gray-200 rounded-lg mb-6"></div>
-        <div class="h-8 bg-gray-200 rounded w-3/4 mb-4"></div>
-        <div class="h-4 bg-gray-200 rounded mb-2"></div>
-        <div class="h-4 bg-gray-200 rounded mb-2"></div>
-        <div class="h-4 bg-gray-200 rounded w-2/3"></div>
+  <div class="min-h-[calc(100vh-4rem)] bg-slate-50/60">
+    <div v-if="loading" class="max-w-7xl mx-auto px-4 py-8">
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-5 py-6">
+        <div class="animate-pulse space-y-4">
+          <div class="h-4 bg-gray-200 rounded w-32"></div>
+          <div class="h-64 bg-gray-200 rounded-2xl"></div>
+          <div class="h-4 bg-gray-200 rounded w-3/4"></div>
+          <div class="h-4 bg-gray-200 rounded w-2/3"></div>
+        </div>
       </div>
     </div>
 
-    <div v-else-if="notFound" class="max-w-4xl mx-auto px-4 py-16 text-center">
-      <div class="text-6xl mb-4">😕</div>
-      <h1 class="text-3xl font-bold text-gray-900 mb-2">
-        Chambre introuvable
-      </h1>
-      <p class="text-gray-600 mb-6">
-        Cette chambre n'existe pas
-      </p>
-      <button
-        @click="goBack"
-        class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition"
-      >
-        ← Retour à la recherche
-      </button>
+    <div v-else-if="notFound" class="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
+      <div class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-8 py-10 text-center max-w-md w-full">
+        <div class="text-6xl mb-4">😕</div>
+        <h1 class="text-2xl font-bold text-gray-900 mb-2">
+          Chambre introuvable
+        </h1>
+        <p class="text-gray-600 mb-6 text-sm">
+          Cette chambre n'existe pas ou n'est plus disponible.
+        </p>
+        <button
+          @click="goBack"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition"
+        >
+          ← Retour à la recherche
+        </button>
+      </div>
     </div>
 
-    <!-- Détail de la chambre -->
-    <div v-else-if="room" class="max-w-4xl mx-auto px-4 py-8">
-      <button
-        @click="goBack"
-        class="text-blue-600 hover:text-blue-700 mb-4 flex items-center gap-2"
-      >
-        ← Retour à la recherche
-      </button>
+    <div v-else-if="room" class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <button
+          @click="goBack"
+          class="inline-flex items-center gap-2 text-xs font-medium text-blue-700 hover:text-blue-800"
+        >
+          <span class="text-sm">←</span>
+          <span>Retour à la recherche</span>
+        </button>
+      </div>
 
-      <div class="bg-white rounded-lg shadow-lg overflow-hidden">
-        <!-- Image -->
-        <div class="h-96 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
-          <img v-if="room.roomPictureUrl" :src="`data:image/png;base64,${room.roomPictureUrl}`" alt="photo de la chambre" class="w-full h-full object-cover">
-          <span v-else class="text-9xl">🏨</span>
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white/95 backdrop-blur rounded-2xl border border-white/70 shadow-sm overflow-hidden">
+            <div class="h-72 sm:h-80 md:h-96 bg-gradient-to-br from-blue-100 via-sky-100 to-purple-100 flex items-center justify-center overflow-hidden">
+              <img
+                v-if="room.roomPictureUrl"
+                :src="`data:image/png;base64,${room.roomPictureUrl}`"
+                alt="photo de la chambre"
+                class="w-full h-full object-cover"
+              >
+              <span v-else class="text-7xl sm:text-8xl">🏨</span>
+            </div>
+
+            <div class="px-6 py-5 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+                <div class="flex-1">
+                  <div class="text-yellow-400 text-lg mb-1">
+                    {{ getStars(room.roomStar) }}
+                  </div>
+                  <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">
+                    {{ room.roomName }}
+                  </h1>
+                  <p class="text-sm text-gray-600">
+                    Chambre pour {{ room.roomCapacity }} personne{{ room.roomCapacity > 1 ? 's' : '' }} à Strasbourg.
+                  </p>
+                  <div
+                    v-if="room.roomIsOpen !== undefined"
+                    class="mt-3"
+                  >
+                    <span
+                      :class="[
+                        'inline-flex items-center gap-2 px-3 py-1 text-xs font-medium rounded-full',
+                        room.roomIsOpen ? 'bg-emerald-50 text-emerald-800 border border-emerald-100' : 'bg-rose-50 text-rose-800 border border-rose-100'
+                      ]"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full" :class="room.roomIsOpen ? 'bg-emerald-500' : 'bg-rose-500'"></span>
+                      <span>{{ room.roomIsOpen ? 'Disponible' : 'Indisponible' }}</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="text-right hidden lg:block">
+                  <div class="text-4xl font-bold text-blue-600">
+                    {{ room.roomPrice.toFixed(0) }}€
+                  </div>
+                  <div class="text-xs text-gray-500">
+                    par nuit
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white/95 backdrop-blur rounded-2xl border border-white/70 shadow-sm px-6 py-5 space-y-4">
+            <div class="border-b border-gray-100 pb-4">
+              <h2 class="text-lg font-semibold text-gray-900 mb-2">Description</h2>
+              <p class="text-sm text-gray-700 leading-relaxed">
+                {{ room.roomDescription }}
+              </p>
+            </div>
+
+            <div>
+              <h2 class="text-lg font-semibold text-gray-900 mb-3">Informations</h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+                  <span class="text-2xl">👤</span>
+                  <div>
+                    <div class="text-xs text-gray-500">Capacité</div>
+                    <div class="text-sm font-semibold text-gray-900">
+                      {{ room.roomCapacity }} personne{{ room.roomCapacity > 1 ? 's' : '' }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+                  <span class="text-2xl">⭐</span>
+                  <div>
+                    <div class="text-xs text-gray-500">Catégorie</div>
+                    <div class="text-sm font-semibold text-gray-900">
+                      {{ room.roomStar }} étoile{{ room.roomStar > 1 ? 's' : '' }}
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-3 p-4 rounded-xl bg-slate-50/70 border border-slate-100">
+                  <span class="text-2xl">💰</span>
+                  <div>
+                    <div class="text-xs text-gray-500">Prix</div>
+                    <div class="text-sm font-semibold text-gray-900">
+                      {{ room.roomPrice.toFixed(0) }}€ / nuit
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <!-- Contenu -->
-        <div class="p-8">
-          <div class="flex items-start justify-between mb-6">
-            <div class="flex-1">
-              <div class="text-yellow-400 text-lg mb-2">
-                {{ getStars(room.roomStar) }}
-              </div>
-              <h1 class="text-4xl font-bold text-gray-900 mb-2">
-                {{ room.roomName }}
-              </h1>
-              <div
-                v-if="room.roomIsOpen !== undefined"
-                :class="[
-                  'inline-block px-3 py-1 text-sm font-medium rounded-full',
-                  room.roomIsOpen
-                    ? 'bg-green-100 text-green-800'
-                    : 'bg-red-100 text-red-800'
-                ]"
-              >
-                {{ room.roomIsOpen ? '✓ Disponible' : '✕ Indisponible' }}
-              </div>
-            </div>
-
-            <div class="text-right">
-              <div class="text-5xl font-bold text-blue-600">
-                {{ room.roomPrice.toFixed(0) }}€
-              </div>
-              <div class="text-gray-500">par nuit</div>
-            </div>
-          </div>
-
-          <div class="border-t border-b border-gray-200 py-6 mb-6">
-            <h2 class="text-xl font-bold text-gray-900 mb-4">Description</h2>
-            <p class="text-gray-700 leading-relaxed">
-              {{ room.roomDescription }}
-            </p>
-          </div>
-
-          <div class="mb-8">
-            <h2 class="text-xl font-bold text-gray-900 mb-4">Informations</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-                <span class="text-3xl">👤</span>
-                <div>
-                  <div class="text-sm text-gray-600">Capacité</div>
-                  <div class="font-semibold">{{ room.roomCapacity }} personne{{ room.roomCapacity > 1 ? 's' : '' }}</div>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-                <span class="text-3xl">⭐</span>
-                <div>
-                  <div class="text-sm text-gray-600">Catégorie</div>
-                  <div class="font-semibold">{{ room.roomStar }} étoile{{ room.roomStar > 1 ? 's' : '' }}</div>
-                </div>
-              </div>
-
-              <div class="flex items-center gap-3 p-4 bg-gray-50 rounded-lg">
-                <span class="text-3xl">💰</span>
-                <div>
-                  <div class="text-sm text-gray-600">Prix</div>
-                  <div class="font-semibold">{{ room.roomPrice.toFixed(0) }}€ / nuit</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex gap-4">
+        <div class="lg:col-span-1">
+          <div class="bg-white/95 backdrop-blur rounded-2xl border border-white/70 shadow-sm p-6 sticky top-24 space-y-4">
             <button
               :disabled="room.roomIsOpen === false"
               :class="[
-                'flex-1 px-8 py-4 rounded-lg font-semibold text-lg transition',
+                'w-full inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition shadow-sm',
                 room.roomIsOpen === false
-                  ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-blue-600 text-white hover:bg-blue-700'
+                  ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
+                  : 'bg-blue-600 text-white hover:bg-blue-700 hover:shadow-md'
               ]"
+              @click="handleBookClick"
             >
               {{ room.roomIsOpen === false ? 'Indisponible' : 'Réserver cette chambre' }}
             </button>
-          </div>
 
-          <p v-if="room.roomIsOpen === false" class="text-sm text-gray-500 text-center mt-4">
-            Cette chambre n'est pas disponible à la réservation pour le moment
-          </p>
+            <p v-if="room.roomIsOpen === false" class="text-[11px] text-gray-500 text-center">
+              Cette chambre n'est pas disponible à la réservation pour le moment.
+            </p>
+
+            <p v-else class="text-[11px] text-gray-500 text-center">
+              Annulation selon conditions de l'établissement. Aucun paiement immédiat.
+            </p>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-

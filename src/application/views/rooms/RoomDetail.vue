@@ -59,7 +59,7 @@ const isFormValid = computed(() => {
 
 const loadRoom = async () => {
   if (isNew.value || !roomId.value) return;
-  
+
   loading.value = true;
   try {
     const room = await roomService.getById(roomId.value, true);
@@ -285,7 +285,7 @@ onMounted(() => {
                     <option :value="5">5 ⭐⭐⭐⭐⭐</option>
                   </select>
                 </div>
-    
+
                 <div>
                   <label class="flex items-center gap-3 cursor-pointer">
                     <span class="text-sm font-medium text-gray-700">Statut</span>
@@ -302,7 +302,7 @@ onMounted(() => {
                     </span>
                   </label>
                 </div>
-  
+
               </div>
 
               <div>
@@ -356,7 +356,7 @@ onMounted(() => {
       <div class="lg:col-span-1">
         <div class="bg-white rounded-lg shadow p-6 sticky top-28 z-10">
           <h2 class="text-xl font-semibold mb-4">Aperçu</h2>
-          
+
           <div class="border rounded-lg p-4 space-y-3">
 
             <div class="h-48 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
@@ -366,7 +366,7 @@ onMounted(() => {
 
             <h3 class="text-lg font-bold text-gray-900">{{ form.roomName || 'Nom de la chambre' }}</h3>
             <p class="text-sm text-gray-600">{{ form.roomDescription || 'Description de la chambre' }}</p>
-            
+
             <div class="flex items-center justify-between pt-3 border-t">
               <div>
                 <div class="text-2xl font-bold text-blue-600">{{ form.roomPrice.toFixed(2) }} €</div>
