@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using System.Net;
 using System.Text.Json;
 
@@ -97,6 +98,7 @@ namespace BookHotelApi.Middlewares
                     message = ex.Message;
                     break;
                 case InvalidOperationException:
+                case ValidationException:
                     title = "Erreur lors du traitement de la requête";
                     status = (int)HttpStatusCode.BadRequest;
                     message = ex.Message;
@@ -110,6 +112,9 @@ namespace BookHotelApi.Middlewares
                     title = "Erreur interne du serveur";
                     status = (int)HttpStatusCode.InternalServerError;
                     message = "Une erreur inattendue est survenue.";
+                    Console.WriteLine($"[ExceptionMiddleware] Unhandled: {ex.GetType().Name}: {ex.Message}");
+                    if (ex.InnerException != null)
+                        Console.WriteLine($"[ExceptionMiddleware] Inner: {ex.InnerException.GetType().Name}: {ex.InnerException.Message}");
                     break;
             }
 
