@@ -50,13 +50,17 @@ public static class TestClientHelper
                     services.AddDbContext<BookHotelApiContext>(options =>
                         options.UseNpgsql(context.Database.GetConnectionString()));
 
+
                     // Auth de test
                     services.AddAuthentication("Test")
                             .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
 
+
                     // Supprime l'ancien IStripeService
                     services.RemoveAll<StripeService>();
+                    // Ajoute le Stripe du test
                     services.AddSingleton<IStripeService, FakeStripeService>();
+
                 });
             });
 
