@@ -223,7 +223,7 @@ const submitBooking = async () => {
                 <div class="w-full h-64 relative">
                     <img :src="roomImage" alt="Image de la chambre" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-linear-to-b from-transparent to-black p-4 flex flex-col justify-end items-start">
-                        <h2 class="text-2xl font-bold text-white">Réservation pour la chambre {{ room.roomName }}</h2>
+                        <h2 class="text-2xl font-bold text-white">Réservation pour {{ room.roomName }}</h2>
                         <p class="text-white font-extralight italic text-sm">{{ room.roomDescription }}</p>
                     </div>
                 </div>
@@ -264,7 +264,7 @@ const submitBooking = async () => {
                                                 <span>{{ emojiExtras[extra.extraId] || '❓' }}</span>
                                                 <span class="font-medium text-gray-800">{{ extra.extraName }}</span>
                                             </div>
-                                            <span class="text-sm font-bold text-yellow-500 ml-2">{{ (extra.extraPrice || 0).toFixed(2) }} €</span>
+                                            <span class="text-sm font-bold text-yellow-500 ml-2">{{ (extra.extraPrice || 0)?.toFixed(2) }} €</span>
                                         </div>
                                         <span class="text-sm text-gray-500" v-if="extra.extraDescription">{{
                                             extra.extraDescription }}</span>
@@ -282,24 +282,24 @@ const submitBooking = async () => {
 
                 <!-- Affichage des détails des prix -->
                 <div class="mb-6 flex flex-col gap-2">
-                    <div class="flex justify-between gap-4 pb-2">
+                    <div class="flex justify-between gap-4 pb-1">
                         <label class="block text-sm font-light text-gray-700">Prix de base :</label>
-                        <p class="text-gray-700">{{ priceOverview.basePrice.toFixed(2) }} €</p>
+                        <p class="text-sm text-gray-700">{{ room.roomPrice?.toFixed(2) }} €</p>
                     </div>
-                    <div class="flex justify-between gap-4 pb-2">
+                    <div class="flex justify-between gap-4 pb-1">
                         <label class="block text-sm font-light text-gray-700">Nombre de nuits :</label>
-                        <p class="text-gray-700">{{ priceOverview.nights }} {{ priceOverview.nights > 1 ? 'nuit(s)' : 'nuit' }}</p>
+                        <p class="text-sm text-gray-700">{{ priceOverview.nights }} {{ priceOverview.nights > 1 ? 'nuit(s)' : 'nuit' }}</p>
                     </div>
-                    <div class="flex justify-between gap-4 pb-2">
+                    <div class="flex justify-between gap-4 pb-1">
                         <label class="block text-sm font-light text-gray-700">Coût des Extras :</label>
-                        <p class="text-gray-700">{{ priceOverview.extraPrice.toFixed(2) }} €</p>
+                        <p class="text-sm text-gray-700">{{ priceOverview.extraPrice?.toFixed(2) }} €</p>
                     </div>
 
                     <hr class="border-gray-200 my-2">
-                    
+
                     <div class="flex justify-between gap-4 pt-2">
                         <label class="block font-bold text-gray-800 text-lg">Total :</label>
-                        <p class="text-2xl font-bold text-blue-600">{{ priceOverview.totalPrice.toFixed(2) }} €</p>
+                        <p class="text-2xl font-bold text-blue-600">{{ priceOverview.totalPrice === 0 ? room.roomPrice?.toFixed(2) : priceOverview.totalPrice?.toFixed(2) }}  €</p>
                     </div>
                 </div>
 
@@ -320,8 +320,8 @@ const submitBooking = async () => {
                     {{ submitting ? 'En cours...' : 'Réserver' }}
                 </button>
 
-                <p class="text-xs text-gray-400 mt-4 text-center italic">
-                    Aucun débit ne sera effectué avant la confirmation.
+                <p class="text-xs text-gray-400 mt-4 text-center">
+                    Psssssssst!!! Votre banquier vous remercie d'avance... mais pas tout de suite ! 😄
                 </p>
             </div>
         </form>
