@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Mvc;
 using BookHotelApi.Services;
 using BookHotelApi.DTOs;
+using BookHotelApi.Utils;
+using Microsoft.AspNetCore.Authorization;
 
 namespace BookHotelApi.Controllers
 {
     [ApiController]
-    // [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
+    [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
     [Route("analyses")]
     public class AnalysesController : ControllerBase
     {
