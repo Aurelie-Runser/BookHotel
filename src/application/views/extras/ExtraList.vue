@@ -9,7 +9,7 @@ const extras = ref<ExtraFormData[]>([]);
 const selectedIds = ref<Set<number>>(new Set());
 const loading = ref(false);
 const saving = ref(false);
-const sortColumn = ref<"extraId" | "extraName" | "extraDescription">("extraId");
+const sortColumn = ref<"extraId" | "extraName" | "extraDescription" | "extraPrice">("extraId");
 const sortDirection = ref<"asc" | "desc">("asc");
 const showToast = ref(false);
 const toastMessage = ref("");
@@ -97,6 +97,7 @@ const addNewRow = () => {
   extras.value.unshift({
     extraName: "",
     extraDescription: "",
+    extraPrice: 0.01,
     isEditing: true,
     isNew: true,
   });
@@ -115,7 +116,7 @@ const cancelEdit = (extra: ExtraFormData, index: number) => {
 };
 
 const validateExtra = (extra: ExtraFormData): boolean => {
-  const errors: { extraName?: string; extraDescription?: string } = {};
+  const errors: { extraName?: string; extraDescription?: string; extraPrice?: string } = {};
 
   if (
     !extra.extraName ||
@@ -132,6 +133,10 @@ const validateExtra = (extra: ExtraFormData): boolean => {
   ) {
     errors.extraDescription =
       "La description doit contenir entre 5 et 100 caractères";
+  }
+
+  if (!extra.extraPrice || extra.extraPrice < 0.01) {
+    errors.extraPrice = "Le prix doit être supérieur à 0";
   }
 
   extra.errors = errors;
@@ -152,6 +157,7 @@ const saveNewExtra = async () => {
     const response = await extraService.create({
       extraName: newExtra.extraName,
       extraDescription: newExtra.extraDescription,
+      extraPrice: newExtra.extraPrice || 0.01,
     });
 
     await loadExtras();
@@ -186,6 +192,7 @@ const saveModifications = async () => {
       extraId: e.extraId!,
       extraName: e.extraName,
       extraDescription: e.extraDescription,
+      extraPrice: e.extraPrice || 0.01,
     }));
 
     await extraService.updateExtrasBatch(batchUpdates);
@@ -243,7 +250,7 @@ const toggleSelection = (id: number | undefined) => {
   }
 };
 
-const sort = (column: "extraId" | "extraName" | "extraDescription") => {
+const sort = (column: "extraId" | "extraName" | "extraDescription" | "extraPrice") => {
   if (sortColumn.value === column) {
     sortDirection.value = sortDirection.value === "asc" ? "desc" : "asc";
   } else {
@@ -351,6 +358,9 @@ onMounted(() => {
                 <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 cursor-pointer" @click="sort('extraDescription')">
                   Description
                 </th>
+                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 cursor-pointer w-32" @click="sort('extraPrice')">
+                  Prix (€)
+                </th>
                 <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 w-40">
                   Actions
                 </th>
@@ -359,7 +369,7 @@ onMounted(() => {
 
             <tbody class="divide-y divide-slate-100 bg-white/80">
               <tr v-if="loading">
-                <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                <td colspan="6" class="px-4 py-8 text-center text-gray-500">
                   <div class="flex items-center justify-center gap-2">
                     <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
                     Chargement...
@@ -368,7 +378,7 @@ onMounted(() => {
               </tr>
 
               <tr v-else-if="paginatedExtras.length === 0">
-                <td colspan="5" class="px-4 py-8 text-center text-gray-500 text-sm">
+                <td colspan="6" class="px-4 py-8 text-center text-gray-500 text-sm">
                   Aucun extra à afficher
                 </td>
               </tr>
@@ -437,6 +447,28 @@ onMounted(() => {
                   </div>
                   <div v-else class="text-sm text-gray-600">
                     {{ extra.extraDescription }}
+                  </div>
+                </td>
+
+                <td class="px-4 py-3 align-top">
+                  <div v-if="extra.isEditing" class="space-y-1">
+                    <input
+                      v-model.number="extra.extraPrice"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      placeholder="Prix"
+                      :class="[
+                        'w-full px-3 py-2 rounded-lg border text-sm focus:outline-none focus:ring-2 focus:ring-blue-500',
+                        extra.errors?.extraPrice ? 'border-red-500' : 'border-gray-200'
+                      ]"
+                    >
+                    <p v-if="extra.errors?.extraPrice" class="text-xs text-red-600">
+                      {{ extra.errors.extraPrice }}
+                    </p>
+                  </div>
+                  <div v-else class="text-sm text-gray-900">
+                    {{ extra.extraPrice?.toFixed(2) }} €
                   </div>
                 </td>
 
