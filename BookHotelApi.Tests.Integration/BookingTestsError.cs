@@ -6,6 +6,7 @@ using System.Net;
 using BookHotel.IntegrationTests.Helpers;
 using BookHotelApi.Models;
 using System.Text.Json;
+using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotel.IntegrationTests;
 
@@ -107,7 +108,10 @@ public class BookingTestsError : IAsyncLifetime
         var response = await _client.PostAsJsonAsync("/booking", invalidBooking);
 
         // Tests
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        if(invalidBooking.BookingRoomId == 999 || !invalidBooking.ExtrasId.IsNullOrEmpty())
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        else
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
         var booking = _context_api.Bookings.AsNoTracking().ToList();
         Assert.Empty(booking);

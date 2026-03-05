@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using RoomBookingApi;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using BookHotelApi.Services;
 
 namespace BookHotel.IntegrationTests.Helpers;
 
@@ -28,6 +29,9 @@ public static class TestClientHelper
         Environment.SetEnvironmentVariable("JWT_AUDIENCE", "BookHotel.Tests");
         Environment.SetEnvironmentVariable("JWT_KEY", "nB6upkuwSiXqeydsDVxGMERVMOD7VnBmbc0YXWyegyi");
 
+        Environment.SetEnvironmentVariable("STRIPE_SECRET_KEY", "pk_test_stripe");
+        Environment.SetEnvironmentVariable("STRIPE_PUBLISHABLE_KEY", "pk_test_stripe");
+
         var factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder =>
             {
@@ -46,9 +50,17 @@ public static class TestClientHelper
                     services.AddDbContext<BookHotelApiContext>(options =>
                         options.UseNpgsql(context.Database.GetConnectionString()));
 
+
                     // Auth de test
                     services.AddAuthentication("Test")
                             .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>("Test", _ => { });
+
+
+                    // Supprime l'ancien IStripeService
+                    services.RemoveAll<StripeService>();
+                    // Ajoute le Stripe du test
+                    services.AddSingleton<IStripeService, FakeStripeService>();
+
                 });
             });
 

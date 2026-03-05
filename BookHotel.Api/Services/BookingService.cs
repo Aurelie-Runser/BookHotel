@@ -15,9 +15,9 @@ namespace BookHotelApi.Services
         private readonly RoomRepo _roomRepo;
         private readonly ExtraRepo _extraRepo;
         private readonly AssociateService _associateService;
-        private readonly StripeService _stripeService;
+        private readonly IStripeService _stripeService;
 
-        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, StripeService stripeService)
+        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, IStripeService stripeService)
         {
             _context = context;
             _bookingRepo = bookingRepo;
@@ -66,9 +66,13 @@ namespace BookHotelApi.Services
             if (!bookingAdd.ExtrasId.IsNullOrEmpty())
             {
                 extras = bookingAdd.ExtrasId!
-                    .Select(id => _extraRepo.GetExtraById(id))
-                    .Where(e => e != null)
-                    .Cast<Extra>()
+                    .Select(id =>
+                    {
+                        var extra = _extraRepo.GetExtraById(id);
+                        if (extra == null)
+                            throw new KeyNotFoundException($"L'extra avec l'ID {id} n'existe pas.");
+                        return extra;
+                    })
                     .ToList();
             }
 

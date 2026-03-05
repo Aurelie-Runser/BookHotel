@@ -8,12 +8,15 @@ namespace BookHotel.IntegrationTests.Helpers
     {
         public static User CreateUser(BookHotelApiContext context, string name = "User Default")
         {
+            var adminRole = context.Roles.First(r => r.RoleName == "Administrateur");
+
             User user = new User
             {
                 UserLastname = name,
                 UserFirstname = "Firstname Default",
                 UserEmail = "default@user.fr",
-                UserPassword = "password"
+                UserPassword = BCrypt.Net.BCrypt.HashPassword("password"),
+                UserRoleId = adminRole.RoleId
             };
 
             context.Users.Add(user);

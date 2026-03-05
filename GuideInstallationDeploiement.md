@@ -112,6 +112,8 @@ Dupliquer les fichier `.env.example` et renommez les `.env`. Ces variables sont 
 | DEFAULT_USER_FIRSTNAME | Prénom de l'utilisateur par défaut |
 | DEFAULT_USER_EMAIL | Email de l'utilisateur par défaut |
 | DEFAULT_USER_PASSWORD | Mot de passe de l'utilisateur par défaut |
+| STRIPE_SECRET_KEY | Clé privée utilisée par le serveur pour communiquer avec l’API Stripe (créer un paiement, gérer les abonnements, etc.). Elle ne doit jamais être exposée côté client. |
+| STRIPE_PUBLISHABLE_KEY | Clé publique utilisée côté client (frontend) pour initialiser Stripe et permettre la collecte sécurisée des informations de paiement. Elle peut être exposée publiquement. |
 
 
 Des variables sont aussi présentes dans les `docker-compoes` et uniques à chaque service qui sera nécessaire de définir sur l'hébergeur final.
@@ -152,9 +154,26 @@ Le service book-hotel--prometheus sera accessible sur http://localhost:9090
 Le service book-hotel--grafana sera accessible sur http://localhost:3000
 
 > [!NOTE]
-> Le Dockerfile utilisé pour le mode de développement du service **Api** n’est pas `Dockerfile.prod`.  
+> Le Dockerfile utilisé pour le mode de développement du service **Api** n’est pas `Dockerfile.prod`.
 > En effet, ce dernier récupère également le contrat SOAP du service **Analyses** et effectue des opérations supplémentaires à chaque lancement.  
 > Pour le développement local, ces étapes ne sont pas nécessaires, ce qui permet de démarrer le service plus rapidement sans recréer les fichiers du contrat à chaque exécution.
+
+#### Récupérer le Contrat SOAP
+Lorsque vous modifiez le service **Analyses**, vous devez regénérer le contrat SOAP, pour que les appels du service **Api** vers l'autre service continuent de fonctionner.\
+Pour cela, commencez par supprimer le dossier *ServiceReference* présent dans *BookHotel.Api*.\
+Ensuite, lancez uniquement le container *book-hotel--back--analyses*.\
+Enfin, dans le terminal, placez vous dans le dossier *BookHotel.Api* et tappez la commande suivante :
+
+```bash
+cd BookHotel.Api
+dotnet-svcutil "http://localhost:5006/AnalysesService.svc?wsdl" -n "*,ServiceReference" -d ServiceReference --noLogo;
+```
+
+Si vous avez modifié le port du service **Analyses**, ajuster la commande en conséquence.\
+Le dossier *ServiceReference* doit avoir été recréé et les requêtes entre les 2 services fonctionnels.
+
+> [!NOTE]
+> Ceci est fait automatiquement en production grâce à `Dockerfile.prod` si le service *book-hotel--back--analyses* est en ligne.
 
 ## Tests
 
@@ -170,12 +189,13 @@ Avec plus de détails :
 dotnet test --logger "console;verbosity=normal"
 ```
 
-Pour tester juste une entité :
+Vous pouvez également tester juste une entité ou jouer un test précis avec son nom :
 ```bash
-dotnet test --filter "FullyQualifiedName~Booking"
-dotnet test --filter "FullyQualifiedName~Room"
-dotnet test --filter "FullyQualifiedName~Extra"
-dotnet test --filter "FullyQualifiedName~Booking"
+dotnet test --filter "FullyQualifiedName~BookingTests"
+dotnet test --filter "FullyQualifiedName~RoomTests"
+dotnet test --filter "FullyQualifiedName~ExtraTests"
+dotnet test --filter "FullyQualifiedName~BookingTests"
+dotnet test --filter "FullyQualifiedName~TestAddBookingWithExtras"
 ```
 
 > [!NOTE]

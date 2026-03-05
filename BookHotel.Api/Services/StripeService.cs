@@ -4,7 +4,7 @@ using BookHotelApi.Models;
 
 namespace BookHotelApi.Services
 {
-    public class StripeService
+    public class StripeService : IStripeService
     {
         private readonly string _frontendUrl;
 

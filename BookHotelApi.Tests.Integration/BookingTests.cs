@@ -107,7 +107,7 @@ public class BookingTests : IAsyncLifetime
     [Fact]
     public async Task TestAddBooking()
     {
-        // ARRANGE
+        // Initialisations
         var room = DefaultHelper.CreateRoom(_context_api);
 
         BookingCreateDto newBooking = new BookingCreateDto
@@ -115,34 +115,40 @@ public class BookingTests : IAsyncLifetime
             BookingStartDate = DefaultHelper.DateInDays(10),
             BookingEndDate = DefaultHelper.DateInDays(12),
             BookingRoomId = room.RoomId,
-            ExtrasId = []
+            ExtrasId = new List<int>()
         };
 
         // Action
         var response = await _client.PostAsJsonAsync("/booking", newBooking);
 
-        // tests
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        // Tests
 
+        // Confirme le booking en utilisant la même session
         var json = await response.Content.ReadAsStringAsync();
         var document = JsonDocument.Parse(json);
-        var BookingCreatedId = document.RootElement.GetProperty("bookingId").GetInt32();
 
+        var sessionId = document.RootElement.GetProperty("sessionId").GetString();
+        var checkoutUrl = document.RootElement.GetProperty("checkoutUrl").GetString();
+
+        var confirmResponse = await _client.GetAsync($"/booking/confirm?session_id={sessionId}");
+        confirmResponse.EnsureSuccessStatusCode();
+        var confirmJson = await confirmResponse.Content.ReadAsStringAsync();
+
+        // Vérifier que la réservation a été créée en base
         var bookingCreated = await _context_api.Bookings.AsNoTracking()
-            .Include(b => b.Associates)
-            .FirstOrDefaultAsync(b => b.BookingId == BookingCreatedId);
+            .FirstOrDefaultAsync(b => b.BookingStripeSessionId == sessionId);
 
         Assert.NotNull(bookingCreated);
         Assert.Equal(newBooking.BookingStartDate, bookingCreated.BookingStartDate);
         Assert.Equal(newBooking.BookingEndDate, bookingCreated.BookingEndDate);
         Assert.Equal(newBooking.BookingRoomId, bookingCreated.BookingRoomId);
-        Assert.Empty(bookingCreated.Associates);
+        Assert.Equal("paid", bookingCreated.BookingPaymentStatus);
     }
 
     [Fact]
     public async Task TestAddBookingWithExtras()
     {
-        // ARRANGE
+        // Initialisation
         var room = DefaultHelper.CreateRoom(_context_api);
         var extra1 = DefaultHelper.CreateExtra(_context_api, "Extra 1");
         var extra2 = DefaultHelper.CreateExtra(_context_api, "Extra 2");
@@ -152,23 +158,30 @@ public class BookingTests : IAsyncLifetime
             BookingStartDate = DefaultHelper.DateInDays(10),
             BookingEndDate = DefaultHelper.DateInDays(12),
             BookingRoomId = room.RoomId,
-            ExtrasId = [extra1.ExtraId, extra2.ExtraId]
+            ExtrasId = new List<int> { extra1.ExtraId, extra2.ExtraId }
         };
 
         // Action
         var response = await _client.PostAsJsonAsync("/booking", newBooking);
-
-        // tests
-        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
-
+        
+        // Tests
+        
+        // Confirme le booking en utilisant la même session
         var json = await response.Content.ReadAsStringAsync();
         var document = JsonDocument.Parse(json);
-        var BookingCreatedId = document.RootElement.GetProperty("bookingId").GetInt32();
 
+        var sessionId = document.RootElement.GetProperty("sessionId").GetString();
+        var checkoutUrl = document.RootElement.GetProperty("checkoutUrl").GetString();
+
+        var confirmResponse = await _client.GetAsync($"/booking/confirm?session_id={sessionId}");
+        confirmResponse.EnsureSuccessStatusCode();
+        var confirmJson = await confirmResponse.Content.ReadAsStringAsync();
+
+        // Vérifier la réservation en base
         var bookingCreated = await _context_api.Bookings.AsNoTracking()
             .Include(b => b.Associates)
                 .ThenInclude(a => a.Extra)
-            .FirstOrDefaultAsync(b => b.BookingId == BookingCreatedId);
+            .FirstOrDefaultAsync(b => b.BookingStripeSessionId == sessionId);
 
         Assert.NotNull(bookingCreated);
         Assert.Equal(newBooking.BookingStartDate, bookingCreated.BookingStartDate);
@@ -203,7 +216,7 @@ public class BookingTests : IAsyncLifetime
         };
 
         // Tests
-            // On vérifie qu'il n'y a qu'un extra pour la reservaiton
+        // On vérifie qu'il n'y a qu'un extra pour la reservaiton
         var bookingBeforeUpdate = await _context_api.Bookings.AsNoTracking()
             .Include(b => b.Associates)
                 .ThenInclude(a => a.Extra)
@@ -222,7 +235,7 @@ public class BookingTests : IAsyncLifetime
                 .ThenInclude(a => a.Extra)
             .FirstOrDefaultAsync(b => b.BookingId == booking.BookingId);
 
-            // On vérifie que le 2eme extra a bien été ajouté
+        // On vérifie que le 2eme extra a bien été ajouté
         Assert.Equal(2, bookingsUpdated!.Associates.Count);
 
         var extraNames = bookingsUpdated.Associates
