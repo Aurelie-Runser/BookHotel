@@ -172,12 +172,13 @@ Avec plus de détails :
 dotnet test --logger "console;verbosity=normal"
 ```
 
-Pour tester juste une entité :
+Vous pouvez également tester juste une entité ou jouer un test précis avec son nom :
 ```bash
-dotnet test --filter "FullyQualifiedName~Booking"
-dotnet test --filter "FullyQualifiedName~Room"
-dotnet test --filter "FullyQualifiedName~Extra"
-dotnet test --filter "FullyQualifiedName~Booking"
+dotnet test --filter "FullyQualifiedName~BookingTests"
+dotnet test --filter "FullyQualifiedName~RoomTests"
+dotnet test --filter "FullyQualifiedName~ExtraTests"
+dotnet test --filter "FullyQualifiedName~BookingTests"
+dotnet test --filter "FullyQualifiedName~TestAddBookingWithExtras"
 ```
 
 > [!NOTE]
