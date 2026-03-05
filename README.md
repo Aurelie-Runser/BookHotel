@@ -1,48 +1,33 @@
 # BookHotel - Frontend
 
-Frontend pour le projet BookHotel développée avec Vue.js.
+***Frontend du projet BookHotel***
 
-## Tech Stack
+BookHotel est un site de réservation de chambre d'hotel, avec une partie Administrateur pour gérer ces chambres, ainsi qu'une partie Analyse qui affiche des graphique du suivit de l'hotel.
 
-- Vue.js
-- TypeScript
-- Docker
+## Payer avec Stripe
 
-## Structure
+Nous utilisons actuelement l'api Stripe pour payer les chambres d'hotels.\
+Ce payement est faux, Stripe étant mode "tests".\
+Vous devez donc utiliser une fausse carte. Le numéro de carte à renseigner est `4242 4242 4242 4242`. Vous pouvez mettre n'importe quoi pour les autres champs.
 
-```
-src/
-├── __tests__/
-├── application/
-├── domain/
-├── infrastructure/
-.env.exemple
-Dockerfile
-docker-compose.yml
-```
+## Les Documentations
 
-## Configuration
+- Documentation du Développeur & Guide d'Installation/Déploiement : [GuideInstallationDeploiement.md](https://gitlab.com/bookhotel1/back/-/blob/main/GuideInstallationDeploiement.md?ref_type=heads#bookhotel---backend)
 
-Dupliquer le fichier `.env.exemple` et renommez le `.env`.
-Renseignez les valeurs demandées.
-
-## Lancement
-
-```bash
-docker-compose up --build
-```
-
-L'API sera accessible sur http://localhost:5173
-
+- Documentation utilisateur : https://documentation-bookhotel.vercel.app/
 
 ## Public
 
 Lien du frontend en ligne : https://front-we7m.onrender.com/
 
-Lien de l'api en ligne : https://book-hotel.osc-fr1.scalingo.io/
+Lien de l'api en ligne : https://back-fhyu.onrender.com/
+> [!NOTE]
+> (en raison de l'utilisation d'un plan gratuit, l'api peut mettre jusqu'à 1 minute à se lancer)
 
-Lien pour tester l'api : https://book-hotel.osc-fr1.scalingo.io/swagger
+Repos GitLab du Frontend : https://gitlab.com/bookhotel1/front
+
+Repos GitLab du Backend : https://gitlab.com/bookhotel1/back
 
 ## Équipe
 
-Aurélie Runser - Nicolas Klein
+Aurélie Runser - Nicolas Klein - Patrick Namegni
