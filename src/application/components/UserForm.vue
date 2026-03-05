@@ -6,9 +6,12 @@ interface Props {
   modelValue: UserCreateDto | UserUpdateDto
   submitText: string
   loading?: boolean
+  showHeader?: boolean
 }
 
-const props = defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  showHeader: true
+})
 const emit = defineEmits<{
   (e: 'update:modelValue', value: UserCreateDto | UserUpdateDto): void
   (e: 'submit'): void
@@ -26,8 +29,8 @@ const handleSubmit = async () => {
 
 <template>
   <form @submit.prevent="handleSubmit">
-    <div class="bg-white rounded-lg shadow overflow-hidden">
-      <div class="px-4 py-3 border-b">
+    <div :class="['bg-white rounded-lg shadow overflow-hidden', {'bg-transparent shadow-none': !props.showHeader}]">
+      <div v-if="props.showHeader" class="px-4 py-3 border-b">
         <h2 class="text-sm font-semibold text-gray-900">Mon profil</h2>
         <p class="text-xs text-gray-500">Mettez à jour vos informations</p>
       </div>

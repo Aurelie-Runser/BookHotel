@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -7,14 +7,22 @@ import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import { roomService } from '@/domain/services/roomService';
-import { useRouter } from 'vue-router';
 import type { Room } from '@/domain/models/roomModels';
 import { extractErrorMessage } from '@/infrastructure/utils/errorHandler';
 
-const router = useRouter();
 const errorMessage = ref("");
 const rooms = ref<Room[]>([]);
 const loading = ref(false);
+const filters = ref<{
+  priceRange: '' | 'lte80' | '80-120' | '120-160' | '160-200' | 'gte200'
+}>({
+  priceRange: '',
+});
+
+let map!: L.Map;
+let lastOpenMarker: L.Marker | null = null;
+let markerInstances: L.Marker[] = [];
+const center: [number, number] = [48.5734, 7.7521];
 
 // Fix Leaflet's default icon path issues with bundlers
 delete (L.Icon.Default.prototype as any)._getIconUrl;
@@ -22,6 +30,13 @@ L.Icon.Default.mergeOptions({
   iconRetinaUrl: markerIcon2x,
   iconUrl: markerIcon,
   shadowUrl: markerShadow,
+});
+
+const roomIcon = L.icon({
+  iconUrl: '/room_marker.png',
+  iconSize: [50, 83],
+  iconAnchor: [25, 83],
+  popupAnchor: [0, -83]
 });
 
 const loadRooms = async () => {
@@ -38,62 +53,41 @@ const loadRooms = async () => {
   }
 };
 
-// On définit des coordonnées aléatoires autour du centre de Strasbourg
-const randomLatLng = (center: [number, number]) => {
-  const latOffset = (Math.random() - 0.5) * 0.04; // ~ +/- 0.02°
-  const lngOffset = (Math.random() - 0.5) * 0.06; // ~ +/- 0.03°
-  return [center[0] + latOffset, center[1] + lngOffset] as [number, number];
-};
-// On définit une adresse aléatoire
-const randomAddress = () => {
-  const streets = [
-    "Rue des Orfèvres",
-    "Grand'Rue",
-    "Rue du Dôme",
-    "Rue des Juifs",
-    "Rue des Hallebardes",
-    "Rue Thomann",
-    "Rue du Vieux-Marché-aux-Poissons",
-    "Quai des Bateliers",
-    "Rue de la Nuée-Bleue",
-    "Place Kléber",
-    "Rue des Francs-Bourgeois",
-    "Rue Saint-Marc",
-    "Rue de la Mésange",
-    "Rue des Bouchers",
-    "Rue du Fossé-des-Tanneurs"
-  ];
-  const num = Math.floor(Math.random() * 98) + 1; // 1..99
-  const postal = ["67000", "67100", "67200"][Math.floor(Math.random() * 3)];
-  const street = streets[Math.floor(Math.random() * streets.length)];
-  return `${num} ${street}, ${postal} Strasbourg`;
-};
+const applyFilters = () => {
+  if (!map) return;
 
-onMounted(() => {
-  loadRooms();
-});
+  markerInstances.forEach(marker => {
+    map!.removeLayer(marker);
+  });
+  markerInstances = [];
+  lastOpenMarker = null;
 
-onMounted(async () => {
-  const map = L.map('map').setView([48.5734, 7.7521], 13);
+  const filtered = rooms.value.filter(room => {
+    if (!room.roomIsOpen) return false;
 
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-  }).addTo(map);
+    const price = room.roomPrice;
+    switch (filters.value.priceRange) {
+      case 'lte80':
+        if (price > 80) return false;
+        break;
+      case '80-120':
+        if (price < 80 || price > 120) return false;
+        break;
+      case '120-160':
+        if (price < 120 || price > 160) return false;
+        break;
+      case '160-200':
+        if (price < 160 || price > 200) return false;
+        break;
+      case 'gte200':
+        if (price < 200) return false;
+        break;
+    }
 
-  const roomIcon = L.icon({
-    iconUrl: '/room_marker.png',
-    iconSize: [50, 83],
-    iconAnchor: [25, 83],
-    popupAnchor: [0, -83]
+    return true;
   });
 
-  await loadRooms();
-
-  const center: [number, number] = [48.5734, 7.7521];
-  let lastOpenMarker: L.Marker | null = null;
-
-  rooms.value.forEach((room, index) => {
+  filtered.forEach((room, index) => {
     const address = randomAddress();
     const imageUrl = room.roomPictureUrl && room.roomPictureUrl.trim().length > 0
       ? `data:image/png;base64,${room.roomPictureUrl}`
@@ -149,6 +143,8 @@ onMounted(async () => {
         className: 'custom-popup'
       });
 
+    markerInstances.push(marker);
+
     if (index === 0) {
       marker.openPopup();
       lastOpenMarker = marker;
@@ -162,27 +158,124 @@ onMounted(async () => {
       lastOpenMarker = marker;
     });
   });
+};
+
+const resetFilters = () => {
+  filters.value = {
+    priceRange: '',
+  };
+};
+
+const randomLatLng = (center: [number, number]) => {
+  const latOffset = (Math.random() - 0.5) * 0.04; // ~ +/- 0.02°
+  const lngOffset = (Math.random() - 0.5) * 0.06; // ~ +/- 0.03°
+  return [center[0] + latOffset, center[1] + lngOffset] as [number, number];
+};
+const randomAddress = () => {
+  const streets = [
+    "Rue des Orfèvres",
+    "Grand'Rue",
+    "Rue du Dôme",
+    "Rue des Juifs",
+    "Rue des Hallebardes",
+    "Rue Thomann",
+    "Rue du Vieux-Marché-aux-Poissons",
+    "Quai des Bateliers",
+    "Rue de la Nuée-Bleue",
+    "Place Kléber",
+    "Rue des Francs-Bourgeois",
+    "Rue Saint-Marc",
+    "Rue de la Mésange",
+    "Rue des Bouchers",
+    "Rue du Fossé-des-Tanneurs"
+  ];
+  const num = Math.floor(Math.random() * 98) + 1; // 1..99
+  const postal = ["67000", "67100", "67200"][Math.floor(Math.random() * 3)];
+  const street = streets[Math.floor(Math.random() * streets.length)];
+  return `${num} ${street}, ${postal} Strasbourg`;
+};
+
+onMounted(async () => {
+  map = L.map('map').setView(center, 13);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  await loadRooms();
+  applyFilters();
 });
+
+watch(filters, () => {
+  applyFilters();
+}, { deep: true });
 </script>
 
 <template>
-  <main>
-    <!-- Breadcrumb -->
-    <div class="flex items-center gap-2 text-sm mb-4 px-4 py-2 bg-gray-100 rounded-lg">
-      <span>🏠</span>
-      <span><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
-          class="w-4 h-4 text-gray-500">
-          <path fill="currentColor" d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z" />
-        </svg></span>
-      <RouterLink to="/" class="text-gray-600">Accueil</RouterLink>
+  <main class="home-main relative">
+    <div class="mt-4 mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <div>
+        <h1 class="text-3xl font-bold">Trouvez la chambre idéale</h1>
+        <p class="text-sm text-gray-500 mt-2 max-w-[650px] italic">
+          Chez nous, vous trouverez une sélection de chambres confortables et bien équipées pour votre séjour.
+          Que vous soyez un couple, ou tout seul, nous avons une chambre adaptée à vos besoins.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <select
+          v-model="filters.priceRange"
+          class="px-3 py-2 text-xs border text-gray-500 border-gray-200 rounded-lg bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option value="">Tous les prix</option>
+          <option value="lte80"><= 80€</option>
+          <option value="80-120">Entre 80€ et 120€</option>
+          <option value="120-160">Entre 120€ et 160€</option>
+          <option value="160-200">Entre 160€ et 200€</option>
+          <option value="gte200">>= 200€</option>
+        </select>
+        <button
+          type="button"
+          @click="resetFilters"
+          class="px-3 py-2 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100"
+        >
+          Réinitialiser
+        </button>
+      </div>
     </div>
 
-    <!-- Map -->
-    <div id="map" style="height: 600px;" class="relative rounded-lg"></div>
+    <div id="map" style="height: 550px;" class="relative rounded-lg"></div>
+
+    <div class="hidden sm:flex flex-col items-end gap-1 absolute bottom-6 -right-12">
+      <span class="px-2.5 py-1 rounded-full bg-white/95 border border-white/80 text-[11px] font-medium text-slate-700 shadow-sm">
+        La Doc
+      </span>
+      <a
+        href="https://documentation-bookhotel.vercel.app/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex items-center justify-center w-11 h-11 rounded-full bg-blue-600 border border-white/70 shadow-lg shadow-blue-950/10 text-white hover:bg-blue-500 transition-colors"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M12 20q-1.2-.95-2.6-1.475T6.5 18q-1.05 0-2.062.275T2.5 19.05q-.525.275-1.012-.025T1 18.15V6.1q0-.275.138-.525T1.55 5.2q1.15-.6 2.4-.9T6.5 4q1.85 0 3.15.425t2.8 1.3q.275.15.413.35T13 6.6v10.45q1.1-.525 2.213-.788T17.5 16q.9 0 1.763.15T21 16.6V4.575q.375.125.738.275t.712.35q.275.125.413.375T23 6.1v12.05q0 .575-.488.875t-1.012.025q-.925-.5-1.937-.775T17.5 18q-1.5 0-2.9.525T12 20m3.5-6V3l3-1v11z"/>
+        </svg>
+      </a>
+    </div>
   </main>
 </template>
 
 <style>
+.home-main {
+  margin-top: 0;
+}
+
+@media (max-width: 500px) {
+  .home-main {
+    margin-top: 2rem;
+  }
+}
+
 .custom-popup .leaflet-popup-content-wrapper {
   padding: 0;
   overflow: hidden;
