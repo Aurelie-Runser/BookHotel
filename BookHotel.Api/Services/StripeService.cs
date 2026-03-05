@@ -11,7 +11,9 @@ namespace BookHotelApi.Services
         public StripeService()
         {
             StripeConfiguration.ApiKey = Environment.GetEnvironmentVariable("STRIPE_SECRET_KEY");
-            _frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL") ?? "http://localhost:5173";
+            _frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL")
+                ?? Environment.GetEnvironmentVariable("CORS_URL_AUTHORIZE")
+                ?? "http://localhost:5173";
         }
 
         public Session CreateCheckoutSession(Room room, List<Extra>? extras, DateOnly startDate, DateOnly endDate, int? userId = null)
