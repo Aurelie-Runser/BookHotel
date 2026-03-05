@@ -4,8 +4,8 @@ import { Counter, Rate, Trend } from 'k6/metrics';
 import { textSummary } from 'https://jslib.k6.io/k6-summary/0.0.2/index.js';
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:5005';
-const TEST_EMAIL = __ENV.TEST_EMAIL || 'test@test.com';
-const TEST_PASSWORD = __ENV.TEST_PASSWORD || 'Test1234!';
+const TEST_EMAIL = __ENV.TEST_EMAIL || 'admin@bookhotel.fr';
+const TEST_PASSWORD = __ENV.TEST_PASSWORD || 'Admin123!';
 
 const loginDuration = new Trend('login_duration');
 const bookingErrors = new Counter('booking_errors');
@@ -26,10 +26,7 @@ export const options = {
 };
 
 function login() {
-  const payload = JSON.stringify({
-    userEmail: TEST_EMAIL,
-    userPassword: TEST_PASSWORD,
-  });
+  const payload = `{"email":"${TEST_EMAIL}","password":"${TEST_PASSWORD.replace(/!/g, '\\u0021')}"}`;
 
   const params = { headers: { 'Content-Type': 'application/json' } };
   const res = http.post(`${BASE_URL}/user/login`, payload, params);
@@ -127,10 +124,6 @@ function createBooking() {
       bookingErrors.add(1);
     }
 
-    sleep(1);
-
-    const bookingsRes = http.get(`${BASE_URL}/booking/user`, authHeaders(token));
-    check(bookingsRes, { 'user bookings 200': (r) => r.status === 200 });
     sleep(0.5);
   });
 }

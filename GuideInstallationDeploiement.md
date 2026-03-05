@@ -199,6 +199,26 @@ dotnet test --filter "FullyQualifiedName~TestAddBookingWithExtras"
 > [!NOTE]
 > A chaque *merge request* tous les tests sont joués automatiquement, bloquant le merge s'ils échouent.
 
+### Tests de performance et de charge (k6)
+
+Les scripts de tests de performance se trouvent dans `k6/`. Prérequis : installer k6 (`brew install k6`) et avoir l'API en cours d'exécution.
+
+```bash
+# Smoke test (vérification de base, 2 VUs, 30s)
+k6 run k6/smoke-test.js
+
+# Load test (trafic normal, 50 VUs, ~8 min)
+k6 run k6/load-test.js
+
+# Stress test (point de rupture, 200 VUs, ~10 min)
+k6 run k6/stress-test.js
+
+# Spike test (pic soudain, 500 VUs, ~2.5 min)
+k6 run k6/spike-test.js
+```
+
+Les résultats JSON sont sauvegardés dans `k6/results/`. Le rapport complet avec analyses et recommandations se trouve dans [`k6/RAPPORT-PERFORMANCE.md`](k6/RAPPORT-PERFORMANCE.md).
+
 
 ## Déploiement
 
