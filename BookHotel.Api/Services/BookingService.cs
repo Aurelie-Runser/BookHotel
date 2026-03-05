@@ -66,9 +66,13 @@ namespace BookHotelApi.Services
             if (!bookingAdd.ExtrasId.IsNullOrEmpty())
             {
                 extras = bookingAdd.ExtrasId!
-                    .Select(id => _extraRepo.GetExtraById(id))
-                    .Where(e => e != null)
-                    .Cast<Extra>()
+                    .Select(id =>
+                    {
+                        var extra = _extraRepo.GetExtraById(id);
+                        if (extra == null)
+                            throw new KeyNotFoundException($"L'extra avec l'ID {id} n'existe pas.");
+                        return extra;
+                    })
                     .ToList();
             }
 
