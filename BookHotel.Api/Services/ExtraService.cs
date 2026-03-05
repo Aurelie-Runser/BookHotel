@@ -86,6 +86,7 @@ namespace BookHotelApi.Services
 
                 extra.ExtraName = extraDto.ExtraName;
                 extra.ExtraDescription = extraDto.ExtraDescription;
+                extra.ExtraPrice = extraDto.ExtraPrice;
                 extrasToUpdate.Add(extra);
             }
 
