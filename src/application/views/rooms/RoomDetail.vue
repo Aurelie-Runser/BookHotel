@@ -210,7 +210,7 @@ onMounted(() => {
       <div class="lg:col-span-2">
         <div class="bg-white rounded-lg shadow p-6">
           <h2 class="text-xl font-semibold mb-4">Informations</h2>
-          
+
           <div class="space-y-4">
             <div>
               <label class="block text-sm font-medium text-gray-700 mb-1">

@@ -148,7 +148,7 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
-  const isAuthenticated = !!localStorage.getItem("token");
+  const isAuthenticated = document.cookie.split('; ').some(c => c.startsWith('token='));
   const userRole = localStorage.getItem("role");
 
   if (to.meta.requiresAuth && !isAuthenticated) {

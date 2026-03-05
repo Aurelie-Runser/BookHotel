@@ -94,7 +94,7 @@ onMounted(() => {
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="lg:col-span-2 space-y-4">
           <div class="bg-white/95 backdrop-blur rounded-2xl border border-white/70 shadow-sm overflow-hidden">
-            <div class="h-72 sm:h-80 md:h-96 bg-gradient-to-br from-blue-100 via-sky-100 to-purple-100 flex items-center justify-center overflow-hidden">
+            <div class="h-72 sm:h-80 md:h-96 bg-linear-to-br from-blue-100 via-sky-100 to-purple-100 flex items-center justify-center overflow-hidden">
               <img
                 v-if="room.roomPictureUrl"
                 :src="`data:image/png;base64,${room.roomPictureUrl}`"
