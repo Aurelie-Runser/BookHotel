@@ -63,6 +63,14 @@ namespace BookHotelApi.Init
             
             config.serviceAnalysesUrl = service_analyses_url;
 
+            var stripe_secrete_key = Environment.GetEnvironmentVariable("STRIPE_SECRET_KEY");
+            if (string.IsNullOrWhiteSpace(stripe_secrete_key))
+                throw new InvalidOperationException("La variable STRIPE_SECRET_KEY manquante.");
+            
+            var stripe_publichable_key = Environment.GetEnvironmentVariable("STRIPE_PUBLISHABLE_KEY");
+            if (string.IsNullOrWhiteSpace(stripe_publichable_key))
+                throw new InvalidOperationException("La variable STRIPE_PUBLISHABLE_KEY manquante.");
+            
             return config;
         }
     }

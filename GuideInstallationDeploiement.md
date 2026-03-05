@@ -112,6 +112,8 @@ Dupliquer les fichier `.env.example` et renommez les `.env`. Ces variables sont 
 | DEFAULT_USER_FIRSTNAME | Prénom de l'utilisateur par défaut |
 | DEFAULT_USER_EMAIL | Email de l'utilisateur par défaut |
 | DEFAULT_USER_PASSWORD | Mot de passe de l'utilisateur par défaut |
+| STRIPE_SECRET_KEY | Clé privée utilisée par le serveur pour communiquer avec l’API Stripe (créer un paiement, gérer les abonnements, etc.). Elle ne doit jamais être exposée côté client. |
+| STRIPE_PUBLISHABLE_KEY | Clé publique utilisée côté client (frontend) pour initialiser Stripe et permettre la collecte sécurisée des informations de paiement. Elle peut être exposée publiquement. |
 
 
 Des variables sont aussi présentes dans les `docker-compoes` et uniques à chaque service qui sera nécessaire de définir sur l'hébergeur final.
