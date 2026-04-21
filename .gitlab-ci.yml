@@ -64,7 +64,7 @@ tests-backend:
   allow_failure: false
 
 test-frontend:
-  stage: test
+  stage: tests
   image: node:20-alpine
   before_script:
     - cd frontend
