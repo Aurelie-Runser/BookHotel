@@ -1,8 +1,27 @@
 services:
 
+  book-hotel--front:
+    container_name: book-hotel--front
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+      - VITE_API_URL=http://localhost:5005
+    volumes:
+      - ./frontend/:/app
+      - /app/node_modules
+    command: ["npm", "run", "dev", "--", "--host"]
+    networks:
+      - bookhotel
+    depends_on:
+      book-hotel--back--api:
+        condition: service_healthy
+
+
   book-hotel--back--api:
     container_name: book-hotel--back--api
-    build: ./BookHotel.Api
+    build: ./backend/BookHotel.Api
     ports:
       - "5005:8080"
     env_file:
@@ -17,12 +36,12 @@ services:
       - JWT_AUDIENCE=http://localhost:5005
       - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
     networks:
-      - bookhotel-backend
+      - bookhotel
     depends_on:
       book-hotel--db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--api:8081/health || exit 1"]
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--api:8080/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -31,7 +50,7 @@ services:
 
   book-hotel--back--analyses:
     container_name: book-hotel--back--analyses
-    build: ./BookHotel.Analyses
+    build: ./backend/BookHotel.Analyses
     ports:
       - "5006:8081"
     env_file:
@@ -45,7 +64,7 @@ services:
       - JWT_AUDIENCE=http://localhost:5005
       - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
     networks:
-      - bookhotel-backend
+      - bookhotel
     depends_on:
       book-hotel--db:
         condition: service_healthy
@@ -65,7 +84,7 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     networks:
-      - bookhotel-backend
+      - bookhotel
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -75,9 +94,9 @@ services:
       retries: 3
 
 networks:
-  bookhotel-backend:
+  bookhotel:
     driver: bridge
 
 volumes:
   pgdata:
-  
+  node_modules:

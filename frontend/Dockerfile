@@ -3,9 +3,13 @@ FROM node:22-alpine AS build-stage
 
 WORKDIR /app
 
-COPY package*.json ./
-RUN npm install
+# Copier package.json et package-lock.json pour optimiser le cache
+COPY package.json package-lock.json ./
 
+# Installer les dépendances avec npm
+RUN npm ci --ignore-scripts
+
+# Copier tout le code source
 COPY . .
 
 RUN npm run build
