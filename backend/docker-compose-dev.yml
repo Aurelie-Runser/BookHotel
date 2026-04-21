@@ -1,0 +1,83 @@
+services:
+
+  book-hotel--back--api:
+    container_name: book-hotel--back--api
+    build: ./BookHotel.Api
+    ports:
+      - "5005:8080"
+    env_file:
+      - .env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8080
+      - CORS_URL_AUTHORIZE=http://localhost:5173
+      - SERVICE_ANALYSES_URL=http://book-hotel--back--analyses:8081/
+      - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - JWT_ISSUER=BookHotelApi
+      - JWT_AUDIENCE=http://localhost:5005
+      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
+    networks:
+      - bookhotel-backend
+    depends_on:
+      book-hotel--db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--api:8081/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+
+  book-hotel--back--analyses:
+    container_name: book-hotel--back--analyses
+    build: ./BookHotel.Analyses
+    ports:
+      - "5006:8081"
+    env_file:
+      - .env
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:8081
+      - CORS_URL_AUTHORIZE=http://localhost:5005
+      - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
+      - JWT_ISSUER=BookHotelApi
+      - JWT_AUDIENCE=http://localhost:5005
+      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
+    networks:
+      - bookhotel-backend
+    depends_on:
+      book-hotel--db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--analyses:8081/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+
+  book-hotel--db:
+    container_name: book-hotel--db
+    image: postgres:15
+    env_file:
+      - .env
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    networks:
+      - bookhotel-backend
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+networks:
+  bookhotel-backend:
+    driver: bridge
+
+volumes:
+  pgdata:
+  

@@ -1,0 +1,23 @@
+using BookHotelAnalyses.Repository;
+using BookHotelAnalyses.Responses;
+
+namespace BookHotelAnalyses.Services
+{
+    public class ExtrasBookedMonthlyService
+    {
+        private readonly ExtrasBookedMonthlyRepo _extrasBookedMonthlyRepo;
+
+        public ExtrasBookedMonthlyService(ExtrasBookedMonthlyRepo extrasBookedMonthlyRepo)
+        {
+            _extrasBookedMonthlyRepo = extrasBookedMonthlyRepo;
+        }
+
+        public List<ExtrasBookedMonthlyResponse>? GetExtrasBookedMonthly(int year)
+        {
+            var extrasBooked = _extrasBookedMonthlyRepo.GetExtrasBookedMonthly(year);
+
+            return extrasBooked;
+        }
+
+    }
+}
