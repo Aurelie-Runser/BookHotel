@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+@layer components {
+    
+    main {
+        @apply p-6 max-w-7xl mx-auto
+    }
+
+    nav a:not(.btn) {
+        @apply hover:text-blue-700
+    }
+
+    button{
+        @apply cursor-pointer;
+    }
+
+    .title {
+        @apply text-3xl font-bold text-gray-900 mb-4;
+    }
+
+    .btn {
+        @apply block px-4 py-2 text-white rounded-lg text-center transition disabled:opacity-50 disabled:pointer-events-none;
+    }
+
+    .btn-neutral {
+        @apply bg-blue-600 hover:bg-blue-700;
+    }
+
+    .btn-invert {
+        @apply text-blue-600 border border-blue-600 hover:border-blue-700 hover:text-blue-600 hover:bg-blue-100;
+    }
+
+    .btn-green {
+        @apply bg-green-600 hover:bg-green-700;
+    }
+
+    .btn-orange {
+        @apply bg-orange-600 hover:bg-orange-700;
+    }
+
+    .btn-red {
+        @apply bg-red-600 hover:bg-red-700;
+    }
+
+    .btn-black {
+        @apply bg-black hover:bg-gray-800;
+    }
+
+    .nav-active {
+        @apply text-blue-900
+    }
+
+    .btn-nav-active {
+        @apply bg-blue-900 text-blue-100
+    }
+
+    input {
+        @apply w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm
+    }
+
+    textarea {
+        @apply w-full px-3 py-1.5 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 text-sm resize-none
+    }
+
+    select {
+        @apply px-3 py-2 border border-blue-600 rounded-md bg-blue-700 text-gray-100 cursor-pointer
+         focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500
+         shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+
+    .header-main {
+        @apply p-4 bg-blue-50 rounded-lg shadow w-full ml-auto mt-16 md:h-fit md:m-0;
+    }
+
+    .header-main.menu-close {
+        @apply hidden md:block;
+    }
+
+    .header-main-btn{
+        @apply fixed top-4 right-4 z-50 md:hidden bg-blue-600 rounded-lg h-10 p-2 text-white
+    }
+
+    .header-main--list {
+        @apply flex flex-col items-end md:flex-row flex-wrap gap-3 md:items-center justify-end
+        ;
+    }
+
+    .menu-dashbord {
+        @apply
+        absolute bottom-0 left-6 right-6 p-2 bg-blue-50 rounded-lg shadow overflow-hidden
+        md:flex-none md:sticky md:top-28 md:w-fit md:max-w-2xs md:h-[80vh];
+    }
+
+    .menu-dashbord-toggle{
+        @apply md:hidden mx-auto flex gap-1 align-middle bg-blue-600 rounded-4xl h-10 p-2 pr-4 text-white;
+    }
+
+    .menu-dashbord-toggle svg{
+        @apply h-full transition;
+    }
+
+    .menu-dashboard--open .menu-dashbord-toggle svg{
+        @apply  rotate-180;
+    }
+
+    .menu-dashboard--close nav{
+        @apply  hidden pointer-events-none md:block md:pointer-events-auto;
+    }
+
+    .chart-container{
+        @apply h-80 md:h-96;
+    }
+
+    .no-chart{
+        @apply text-blue-900 text-4xl font-bold text-center my-20;
+    }
+
+    /* === TABLE STYLES === */
+    .table-container {
+        @apply bg-white rounded-lg shadow overflow-hidden;
+    }
+
+    .table-wrapper {
+        @apply overflow-x-auto;
+    }
+
+    .table-base {
+        @apply w-full text-sm text-left border-collapse;
+    }
+
+    .table-head {
+        @apply bg-gray-50 border-b border-gray-200;
+    }
+
+    .table-head th {
+        @apply px-4 py-3 text-left font-semibold text-gray-700 cursor-pointer hover:bg-gray-100 transition;
+    }
+
+    .table-checkbox {
+        @apply rounded border-gray-300 text-blue-600 focus:ring-blue-500;
+    }
+
+    .table-body {
+        @apply divide-y divide-gray-200;
+    }
+
+    .table-row {
+        @apply hover:bg-gray-100 transition;
+    }
+
+    .table-row--new {
+        @apply bg-blue-100;
+    }
+
+    .table-row--editing {
+        @apply bg-orange-100;
+    }
+
+    .table-cell {
+        @apply px-4 py-3 align-top;
+    }
+
+    .table-text {
+        @apply text-sm text-gray-900;
+    }
+
+    .table-text-secondary {
+        @apply text-sm text-gray-600;
+    }
+
+    .table-button {
+        @apply px-3 py-1 text-sm rounded transition;
+    }
+
+    .table-button--edit {
+        @apply bg-blue-100 text-blue-700 hover:bg-blue-200;
+    }
+
+    .table-button--cancel {
+        @apply bg-gray-100 text-gray-700 hover:bg-gray-200;
+    }
+
+    .table-footer {
+        @apply px-4 py-3 bg-gray-50 border-t flex items-center justify-between;
+    }
+
+    .table-pagination-btn {
+        @apply px-3 py-1 bg-white border rounded hover:bg-gray-50 disabled:opacity-50 text-sm;
+    }
+
+    .table-error-text {
+        @apply text-xs text-red-600 mt-1;
+    }
+
+}

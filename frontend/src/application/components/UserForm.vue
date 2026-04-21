@@ -1,0 +1,91 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import type { UserCreateDto, UserUpdateDto } from '@/domain/models/userModels'
+
+interface Props {
+  modelValue: UserCreateDto | UserUpdateDto
+  submitText: string
+  loading?: boolean
+  showHeader?: boolean
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  showHeader: true
+})
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: UserCreateDto | UserUpdateDto): void
+  (e: 'submit'): void
+}>()
+
+const localModel = computed({
+  get: () => props.modelValue,
+  set: (val) => emit('update:modelValue', val)
+})
+
+const handleSubmit = async () => {
+  emit('submit')
+}
+</script>
+
+<template>
+  <form @submit.prevent="handleSubmit">
+    <div :class="['bg-white rounded-lg shadow overflow-hidden', {'bg-transparent shadow-none': !props.showHeader}]">
+      <div v-if="props.showHeader" class="px-4 py-3 border-b">
+        <h2 class="text-sm font-semibold text-gray-900">Mon profil</h2>
+        <p class="text-xs text-gray-500">Mettez à jour vos informations</p>
+      </div>
+
+      <div class="p-4 space-y-3">
+        <div class="grid grid-cols-1 gap-3">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Prénom</label>
+            <input
+              type="text"
+              v-model="localModel.userFirstname"
+              required
+              minlength="2"
+              maxlength="20"
+              class="text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Nom de famille</label>
+            <input
+              type="text"
+              v-model="localModel.userLastname"
+              required
+              minlength="2"
+              maxlength="20"
+              class="text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Email</label>
+            <input
+              type="email"
+              v-model="localModel.userEmail"
+              required
+              class="text-sm"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-gray-700">Mot de passe</label>
+            <input
+              type="password"
+              v-model="localModel.userPassword"
+              minlength="3"
+              maxlength="20"
+              class="text-sm"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="px-4 pb-3">
+        <button type="submit" class="btn btn-neutral w-full text-sm py-2" :disabled="props.loading">
+          {{ props.loading ? 'Enregistrement...' : props.submitText }}
+        </button>
+      </div>
+    </div>
+  </form>
+</template>
