@@ -7,18 +7,9 @@ build-backend:
   image: mcr.microsoft.com/dotnet/sdk:8.0
   before_script:
     - cd backend
-  script:
     - dotnet restore
+  script:
     - dotnet build
-  rules:
-    - changes:
-      - backend/**/*
-  artifacts:
-    paths:
-      - .nuget/packages
-      - bin/
-      - obj/
-    expire_in: 1h
   allow_failure: false
 
 tests-backend:
@@ -35,6 +26,7 @@ tests-backend:
     CI: "true"
   before_script:
     - cd backend
+    - dotnet restore
     - apt-get update && apt-get install -y docker.io
     - docker info
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
@@ -42,10 +34,6 @@ tests-backend:
     - dotnet test
   dependencies:
     - build-backend
-  rules:
-    - changes:
-      - backend/**/*
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
 
 build-frontend:
@@ -53,16 +41,9 @@ build-frontend:
   image: node:22-alpine
   before_script:
     - cd frontend
+    - npm ci
   script:
-    - npm install
     - npm run build
-  artifacts:
-    paths:
-      - node_modules/
-    expire_in: 1h
-  rules:
-    - changes:
-      - frontend/**/*
   allow_failure: false
 
 test-frontend:
@@ -70,6 +51,7 @@ test-frontend:
   image: node:22-alpine
   before_script:
     - cd frontend
+    - npm ci
   script:
     - npx vitest run
   dependencies:
@@ -78,8 +60,4 @@ test-frontend:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
       - node_modules
-  rules:
-    - changes:
-      - frontend/**/*
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
