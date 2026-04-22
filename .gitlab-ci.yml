@@ -1,6 +1,19 @@
 stages:
+  - lint
   - build
   - tests
+
+lint-backend:
+  stage: lint
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  before_script:
+    - cd backend
+  script:
+    - dotnet format back.sln --verify-no-changes
+  rules:
+    - changes:
+      - backend/**/*
+  allow_failure: false
 
 build-backend:
   stage: build
@@ -11,31 +24,14 @@ build-backend:
     - dotnet restore
     - dotnet build
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - changes:
+      - backend/**/*
   artifacts:
     paths:
       - .nuget/packages
       - bin/
       - obj/
     expire_in: 1h
-  allow_failure: false
-
-build-frontend:
-  stage: build
-  image: node:20-alpine
-  before_script:
-    - cd frontend
-  script:
-    - npm i
-    - npm run build
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "push"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
 
 tests-backend:
@@ -60,12 +56,47 @@ tests-backend:
   dependencies:
     - build-backend
   rules:
+    - changes:
+      - backend/**/*
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+
+lint-frontend:
+  stage: lint
+  image: node:22-alpine
+  script:
+    - npm install
+    - npm run lint --verify-no-changes
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1h
+  rules:
+    - changes:
+      - frontend/**/*
+  allow_failure: false
+
+build-frontend:
+  stage: build
+  image: node:22-alpine
+  before_script:
+    - cd frontend
+  script:
+    - npm run build
+  dependencies:
+    - lint-frontend
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules
+  rules:
+    - changes:
+      - frontend/**/*
   allow_failure: false
 
 test-frontend:
   stage: tests
-  image: node:20-alpine
+  image: node:22-alpine
   before_script:
     - cd frontend
   script:
@@ -77,5 +108,7 @@ test-frontend:
     paths:
       - node_modules
   rules:
+    - changes:
+      - frontend/**/*
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
