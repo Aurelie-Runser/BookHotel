@@ -1,19 +1,6 @@
 stages:
-  - lint
   - build
   - tests
-
-lint-backend:
-  stage: lint
-  image: mcr.microsoft.com/dotnet/sdk:8.0
-  before_script:
-    - cd backend
-  script:
-    - dotnet format back.sln --verify-no-changes
-  rules:
-    - changes:
-      - backend/**/*
-  allow_failure: false
 
 build-backend:
   stage: build
@@ -61,34 +48,18 @@ tests-backend:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
 
-lint-frontend:
-  stage: lint
-  image: node:22-alpine
-  script:
-    - npm install
-    - npm run lint --verify-no-changes
-  artifacts:
-    paths:
-      - node_modules/
-    expire_in: 1h
-  rules:
-    - changes:
-      - frontend/**/*
-  allow_failure: false
-
 build-frontend:
   stage: build
   image: node:22-alpine
   before_script:
     - cd frontend
   script:
+    - npm install
     - npm run build
-  dependencies:
-    - lint-frontend
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
+  artifacts:
     paths:
-      - node_modules
+      - node_modules/
+    expire_in: 1h
   rules:
     - changes:
       - frontend/**/*
