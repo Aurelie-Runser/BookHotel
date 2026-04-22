@@ -14,7 +14,7 @@ build-backend:
     - dotnet build
   allow_failure: false
 
-tests-backend:
+tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
   services:
@@ -36,9 +36,11 @@ tests-backend:
     - dotnet test
   dependencies:
     - build-backend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
 
-docker-build-backend:
+docker-build-backend-api:
   stage: docker-build
   image: docker:27.5.1
   services:
@@ -47,28 +49,29 @@ docker-build-backend:
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
+    - cd backend/BookHotel.Api
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build -t book-hotel--backend .
-    - docker save -o book-hotel--backend.tar book-hotel--backend
+    - docker build -t book-hotel--backend-api .
+    - docker save -o book-hotel--backend-api.tar book-hotel--backend-api
   artifacts:
     paths:
-      - book-hotel--backend.tar
+      - book-hotel--backend-api.tar
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - tests-backend
+    - tests-integration-backend
   allow_failure: false
 
-docker-push-backend:
+docker-push-backend-api:
   stage: docker-push
   image: docker:27.5.1
   services:
     - name: docker:27.5.1-dind
       command: ["--tls=false"]
   variables:
-    IMAGE_NAME: "registry.gitlab.com/aurelierunser/book-hotel--backend"
+    IMAGE_NAME: "registry.gitlab.com/aurelierunser/book-hotel--backend-api"
     IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
     DOCKER_TLS_CERTDIR: ""
   before_script:
@@ -76,15 +79,65 @@ docker-push-backend:
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - set -e
-    - docker load -i book-hotel--backend.tar
-    - docker tag book-hotel--backend $IMAGE_NAME/backend:$IMAGE_TAG
-    - docker tag book-hotel--backend $IMAGE_NAME/backend:latest
-    - docker push $IMAGE_NAME/backend:$IMAGE_TAG
-    - docker push $IMAGE_NAME/backend:latest
+    - docker load -i book-hotel--backend-api.tar
+    - docker tag book-hotel--backend-api $IMAGE_NAME/backend-api:$IMAGE_TAG
+    - docker tag book-hotel--backend-api $IMAGE_NAME/backend-api:latest
+    - docker push $IMAGE_NAME/backend-api:$IMAGE_TAG
+    - docker push $IMAGE_NAME/backend-api:latest
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - docker-build-backend
+    - docker-build-backend-api
+  allow_failure: false
+
+docker-build-backend-analyses:
+  stage: docker-build
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - cd backend/BookHotel.Analyses
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -t book-hotel--backend-analyses .
+    - docker save -o book-hotel--backend-analyses.tar book-hotel--backend-analyses
+  artifacts:
+    paths:
+      - book-hotel--backend-analyses.tar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  dependencies:
+    - tests-integration-backend
+  allow_failure: false
+
+docker-push-backend-analyses:
+  stage: docker-push
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    IMAGE_NAME: "registry.gitlab.com/aurelierunser/book-hotel--backend-analyses"
+    IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - set -e
+    - docker load -i book-hotel--backend-analyses.tar
+    - docker tag book-hotel--backend-analyses $IMAGE_NAME/backend-analyses:$IMAGE_TAG
+    - docker tag book-hotel--backend-analyses $IMAGE_NAME/backend-analyses:latest
+    - docker push $IMAGE_NAME/backend-analyses:$IMAGE_TAG
+    - docker push $IMAGE_NAME/backend-analyses:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  dependencies:
+    - docker-build-backend-analyses
   allow_failure: false
 
 
@@ -98,20 +151,38 @@ build-frontend:
     - npm run build
   allow_failure: false
 
-tests-frontend:
+tests-unit-frontend:
   stage: tests
   image: node:22-alpine
   before_script:
     - cd frontend
     - npm ci
   script:
-    - npx vitest run
+    - npx vitest run __tests__/units
   dependencies:
     - build-frontend
   cache:
     key: ${CI_COMMIT_REF_SLUG}
     paths:
       - node_modules
+  allow_failure: false
+
+tests-components-frontend:
+  stage: tests
+  image: node:22-alpine
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npx vitest run __tests__/components
+  dependencies:
+    - build-frontend
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
 
 docker-build-frontend:
@@ -123,6 +194,7 @@ docker-build-frontend:
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
+    - cd frontend
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
@@ -134,7 +206,7 @@ docker-build-frontend:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - tests-frontend
+    - tests-components-frontend
   allow_failure: false
 
 docker-push-frontend:
