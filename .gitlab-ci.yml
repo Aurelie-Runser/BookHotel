@@ -156,7 +156,7 @@ tests-unit-frontend:
   image: node:22-alpine
   before_script:
     - cd frontend
-    - npm install
+    - npm ci
   script:
     - npx vitest run __tests__/units
   dependencies:
@@ -174,7 +174,7 @@ tests-components-frontend:
     - cd frontend
     - npm ci
   script:
-    - vitest run __tests__/components
+    - npx vitest run __tests__/components
   dependencies:
     - build-frontend
   cache:
