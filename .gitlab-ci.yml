@@ -84,7 +84,7 @@ docker-push-backend:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - docker-build
+    - docker-build-backend
   allow_failure: false
 
 
@@ -160,5 +160,5 @@ docker-push-frontend:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - docker-build
+    - docker-build-frontend
   allow_failure: false
