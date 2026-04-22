@@ -61,7 +61,7 @@ docker-build-backend-api:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - tests-backend
+    - tests-integration-backend
   allow_failure: false
 
 docker-push-backend-api:
@@ -111,7 +111,7 @@ docker-build-backend-analyses:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - tests-backend
+    - tests-integration-backend
   allow_failure: false
 
 docker-push-backend-analyses:
@@ -206,7 +206,7 @@ docker-build-frontend:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - tests-frontend
+    - tests-components-frontend
   allow_failure: false
 
 docker-push-frontend:
