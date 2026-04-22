@@ -38,6 +38,6 @@ describe("Router Redirections", () => {
     await router.push(route);
     await router.isReady();
 
-    expect(router.currentRoute.value.fullPath).toBe("/profil");
+    expect(router.currentRoute.value.fullPath).toBe("/login");
   });
 });
