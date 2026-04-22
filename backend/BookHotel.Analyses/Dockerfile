@@ -5,6 +5,8 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
 # Définit le répertoire de travail à l’intérieur du conteneur
 WORKDIR /app
 
+# Installation de curl pour le test health
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
 # Étape 2 : Image de build (avec le SDK complet)
 # On utilise ici le SDK .NET pour compiler et publier le projet

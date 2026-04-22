@@ -1,0 +1,164 @@
+stages:
+  - build
+  - tests
+  - docker-build
+  - docker-push
+
+build-backend:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  before_script:
+    - cd backend
+    - dotnet restore
+  script:
+    - dotnet build
+  allow_failure: false
+
+tests-backend:
+  stage: tests
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  services:
+    - name: docker:27.5.1-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    POSTGRES_DB: "postgres"
+    POSTGRES_USER: "user"
+    POSTGRES_PASSWORD: "password"
+    CI: "true"
+  before_script:
+    - cd backend
+    - dotnet restore
+    - apt-get update && apt-get install -y docker.io
+    - docker info
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - dotnet test
+  dependencies:
+    - build-backend
+  allow_failure: false
+
+docker-build-backend:
+  stage: docker-build
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -t book-hotel--backend .
+    - docker save -o book-hotel--backend.tar book-hotel--backend
+  artifacts:
+    paths:
+      - book-hotel--backend.tar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  dependencies:
+    - tests-backend
+  allow_failure: false
+
+docker-push-backend:
+  stage: docker-push
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    IMAGE_NAME: "registry.gitlab.com/aurelierunser/book-hotel--backend"
+    IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - set -e
+    - docker load -i book-hotel--backend.tar
+    - docker tag book-hotel--backend $IMAGE_NAME/backend:$IMAGE_TAG
+    - docker tag book-hotel--backend $IMAGE_NAME/backend:latest
+    - docker push $IMAGE_NAME/backend:$IMAGE_TAG
+    - docker push $IMAGE_NAME/backend:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  dependencies:
+    - docker-build-backend
+  allow_failure: false
+
+
+build-frontend:
+  stage: build
+  image: node:22-alpine
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npm run build
+  allow_failure: false
+
+tests-frontend:
+  stage: tests
+  image: node:22-alpine
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npx vitest run
+  dependencies:
+    - build-frontend
+  cache:
+    key: ${CI_COMMIT_REF_SLUG}
+    paths:
+      - node_modules
+  allow_failure: false
+
+docker-build-frontend:
+  stage: docker-build
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - docker build -t book-hotel--frontend .
+    - docker save -o book-hotel--frontend.tar book-hotel--frontend
+  artifacts:
+    paths:
+      - book-hotel--frontend.tar
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  dependencies:
+    - tests-frontend
+  allow_failure: false
+
+docker-push-frontend:
+  stage: docker-push
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    IMAGE_NAME: "registry.gitlab.com/aurelierunser/book-hotel--frontend"
+    IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - set -e
+    - docker load -i book-hotel--frontend.tar
+    - docker tag book-hotel--frontend $IMAGE_NAME/frontend:$IMAGE_TAG
+    - docker tag book-hotel--frontend $IMAGE_NAME/frontend:latest
+    - docker push $IMAGE_NAME/frontend:$IMAGE_TAG
+    - docker push $IMAGE_NAME/frontend:latest
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  dependencies:
+    - docker-build-frontend
+  allow_failure: false

@@ -1,55 +1,74 @@
 services:
-  book-hotel--jaeger:
-    image: jaegertracing/jaeger:latest
-    container_name: book-hotel--jaeger
-    ports:
-      - "16686:16686"
-      - "4317:4317"
-      - "4318:4318"
-    environment:
-      - COLLECTOR_OTLP_ENABLED=true
-    networks:
-      - bookhotel-backend
+  # book-hotel--jaeger:
+  #   image: jaegertracing/jaeger:latest
+  #   container_name: book-hotel--jaeger
+  #   ports:
+  #     - "16686:16686"
+  #     - "4317:4317"
+  #     - "4318:4318"
+  #   environment:
+  #     - COLLECTOR_OTLP_ENABLED=true
+  #   networks:
+  #     - bookhotel
 
-  book-hotel--prometheus:
-    image: prom/prometheus:latest
-    container_name: book-hotel--prometheus
-    volumes:
-      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-    ports:
-      - "9090:9090"
-    command:
-      - "--config.file=/etc/prometheus/prometheus.yml"
-    networks:
-      - bookhotel-backend
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
+  # book-hotel--prometheus:
+  #   image: prom/prometheus:latest
+  #   container_name: book-hotel--prometheus
+  #   volumes:
+  #     - ./backend/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+  #   ports:
+  #     - "9090:9090"
+  #   command:
+  #     - "--config.file=/etc/prometheus/prometheus.yml"
+  #   networks:
+  #     - bookhotel
+  #   healthcheck:
+  #     test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+  #     interval: 15s
+  #     timeout: 5s
+  #     retries: 3
 
-  book-hotel--grafana:
-    image: grafana/grafana:latest
-    container_name: book-hotel--grafana
+  # book-hotel--grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: book-hotel--grafana
+  #   ports:
+  #     - "3000:3000"
+  #   volumes:
+  #     - grafana-data:/var/lib/grafana
+  #     - ./backend/grafana/provisioning:/etc/grafana/provisioning
+  #     - ./backend/grafana/dashboards:/var/lib/grafana/dashboards
+  #   environment:
+  #     - GF_SECURITY_ADMIN_USER=admin
+  #     - GF_SECURITY_ADMIN_PASSWORD=admin
+  #     - GF_AUTH_ANONYMOUS_ENABLED=false
+  #   networks:
+  #     - bookhotel
+  #   depends_on:
+  #     book-hotel--prometheus:
+  #       condition: service_healthy
+
+  book-hotel--front:
+    container_name: book-hotel--front
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_API_URL=${VITE_API_URL}
     ports:
-      - "3000:3000"
-    volumes:
-      - grafana-data:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning
-      - ./grafana/dashboards:/var/lib/grafana/dashboards
-    environment:
-      - GF_SECURITY_ADMIN_USER=admin
-      - GF_SECURITY_ADMIN_PASSWORD=admin
-      - GF_AUTH_ANONYMOUS_ENABLED=false
+      - "5173:80"
+    env_file:
+      - .env
     networks:
-      - bookhotel-backend
+      - bookhotel
     depends_on:
-      book-hotel--prometheus:
+      book-hotel--back--api:
         condition: service_healthy
 
   book-hotel--back--api:
     container_name: book-hotel--back--api
-    build: ./BookHotel.Api
+    build:
+      context: ./backend/BookHotel.Api
+      dockerfile: Dockerfile
     ports:
       - "5005:8080"
     env_file:
@@ -61,13 +80,13 @@ services:
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - JWT_ISSUER=BookHotelApi
       - JWT_AUDIENCE=http://localhost:5005
-      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
+      - JWT_KEY=???
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://book-hotel--jaeger:4317
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
       - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
       - FRONTEND_URL=http://localhost:5173
     networks:
-      - bookhotel-backend
+      - bookhotel
     depends_on:
       book-hotel--db:
         condition: service_healthy
@@ -79,7 +98,9 @@ services:
 
   book-hotel--back--analyses:
     container_name: book-hotel--back--analyses
-    build: ./BookHotel.Analyses
+    build:
+      context: ./backend/BookHotel.Analyses
+      dockerfile: Dockerfile
     ports:
       - "5006:8081"
     env_file:
@@ -92,7 +113,7 @@ services:
       - JWT_AUDIENCE=http://localhost:5005
       - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
     networks:
-      - bookhotel-backend
+      - bookhotel
     depends_on:
       book-hotel--db:
         condition: service_healthy
@@ -113,7 +134,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:
-      - bookhotel-backend
+      - bookhotel
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
@@ -121,10 +142,9 @@ services:
       retries: 3
 
 networks:
-  bookhotel-backend:
+  bookhotel:
     driver: bridge
 
 volumes:
   grafana-data:
   pgdata:
-  
