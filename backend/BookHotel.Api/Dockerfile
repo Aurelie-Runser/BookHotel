@@ -1,50 +1,45 @@
-# Étape 1 : Image de base légère pour exécuter l’application
-# On utilise l’image runtime .NET (sans SDK) — plus légère, idéale pour la production
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+# --------------------------------------------------
+# Étape 1 : Build avec SDK complet
+# --------------------------------------------------
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /src
 
-# Définit le répertoire de travail à l’intérieur du conteneur
+# Build argument pour le WSDL
+ARG WSDL_URL
+
+# Copier le fichier projet pour tirer parti du cache
+COPY ["BookHotel.Api.csproj", "./"]
+
+# Restaurer les packages NuGet
+RUN dotnet restore
+
+# Copier tout le code source
+COPY . .
+
+# Générer le WSDL si WSDL_URL est défini
+RUN if [ -n "$WSDL_URL" ]; then \
+        dotnet tool install --global dotnet-svcutil \
+        && export PATH="$PATH:/root/.dotnet/tools" \
+        && rm -rf ServiceReference \
+        && dotnet-svcutil "$WSDL_URL" -n "*,ServiceReference" -d ServiceReference --noLogo; \
+    else \
+        echo "WSDL_URL not set, skipping generation"; \
+    fi
+
+# Build et publication
+RUN dotnet publish -c Release -o /app/publish
+
+# --------------------------------------------------
+# Étape 2 : Image runtime légère
+# --------------------------------------------------
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
 # Installation de curl pour le test health
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
-# Étape 2 : Image de build (avec le SDK complet)
-# On utilise ici le SDK .NET pour compiler et publier le projet
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# Copier les fichiers publiés
+COPY --from=build /app/publish .
 
-# Définit le répertoire de travail pour la compilation
-WORKDIR /src
-
-# Copie uniquement le fichier projet (.csproj) pour tirer parti du cache Docker
-COPY ["BookHotel.Api.csproj", "./"]
-
-# Restaure les dépendances NuGet
-RUN dotnet restore
-
-# Copie le reste des fichiers du projet (code source, configuration, etc.)
-COPY . .
-
-# Compile le projet en mode Release et met les fichiers compilés dans /app/build
-RUN dotnet build -c Release -o /app/build
-
-
-# Étape 3 : Publication du projet
-# Cette étape crée les fichiers optimisés et prêts à être exécutés
-FROM build AS publish
-
-# Publie l’application en mode Release dans /app/publish
-RUN dotnet publish -c Release -o /app/publish
-
-
-# Étape 4 : Image finale (runtime uniquement)
-# On revient sur l’image runtime ASP.NET Core, plus légère
-FROM base AS final
-
-# Définit le répertoire de travail final dans le conteneur
-WORKDIR /app
-
-# Copie les fichiers publiés depuis l’étape précédente dans cette image finale
-COPY --from=publish /app/publish .
-
-# Commande d’entrée : lance ton application .NET
+# Entrypoint pour démarrer l'application
 ENTRYPOINT ["dotnet", "BookHotel.Api.dll"]
