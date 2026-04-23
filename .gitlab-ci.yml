@@ -53,15 +53,13 @@ docker-build-backend-api:
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build -t book-hotel--backend-api .
+    - docker build -t book-hotel--backend-api ./backend/BookHotel.Api
     - docker save -o book-hotel--backend-api.tar book-hotel--backend-api
   artifacts:
     paths:
       - book-hotel--backend-api.tar
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-  dependencies:
-    - build-backend
   allow_failure: false
 
 docker-push-backend-api:
@@ -100,19 +98,16 @@ docker-build-backend-analyses:
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - cd backend/BookHotel.Analyses
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build -t book-hotel--backend-analyses .
+    - docker build -t book-hotel--backend-analyses ./backend/BookHotel.Analyses
     - docker save -o book-hotel--backend-analyses.tar book-hotel--backend-analyses
   artifacts:
     paths:
       - book-hotel--backend-analyses.tar
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-  dependencies:
-    - tests-integration-backend
   allow_failure: false
 
 docker-push-backend-analyses:
@@ -196,19 +191,16 @@ docker-build-frontend:
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - cd frontend
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build -t book-hotel--frontend .
+    - docker build -t book-hotel--frontend ./frontend
     - docker save -o book-hotel--frontend.tar book-hotel--frontend
   artifacts:
     paths:
       - book-hotel--frontend.tar
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-  dependencies:
-    - build-frontend
   allow_failure: false
 
 docker-push-frontend:
