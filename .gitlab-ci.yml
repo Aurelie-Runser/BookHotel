@@ -49,7 +49,6 @@ docker-build-backend-api:
   variables:
     DOCKER_TLS_CERTDIR: ""
   before_script:
-    - cd backend/BookHotel.Api
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
@@ -78,10 +77,10 @@ docker-push-backend-api:
   script:
     - set -e
     - docker load -i book-hotel--backend-api.tar
-    - docker tag book-hotel--backend-api $IMAGE_NAME/backend-api:$IMAGE_TAG
-    - docker tag book-hotel--backend-api $IMAGE_NAME/backend-api:latest
-    - docker push $IMAGE_NAME/backend-api:$IMAGE_TAG
-    - docker push $IMAGE_NAME/backend-api:latest
+    - docker tag book-hotel--backend-api $CI_REGISTRY_IMAGE:backend-api-$CI_COMMIT_SHORT_SHA
+    - docker tag book-hotel--backend-api $CI_REGISTRY_IMAGE:backend-api-latest
+    - docker push $CI_REGISTRY_IMAGE:backend-api-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-api-latest
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
   needs:
@@ -126,10 +125,10 @@ docker-push-backend-analyses:
   script:
     - set -e
     - docker load -i book-hotel--backend-analyses.tar
-    - docker tag book-hotel--backend-analyses $IMAGE_NAME/backend-analyses:$IMAGE_TAG
-    - docker tag book-hotel--backend-analyses $IMAGE_NAME/backend-analyses:latest
-    - docker push $IMAGE_NAME/backend-analyses:$IMAGE_TAG
-    - docker push $IMAGE_NAME/backend-analyses:latest
+    - docker tag book-hotel--backend-analyses $CI_REGISTRY_IMAGE:backend-analyses-$CI_COMMIT_SHORT_SHA
+    - docker tag book-hotel--backend-analyses $CI_REGISTRY_IMAGE:backend-analyses-latest
+    - docker push $CI_REGISTRY_IMAGE:backend-analyses-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-analyses-latest
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
   needs:
@@ -219,10 +218,10 @@ docker-push-frontend:
   script:
     - set -e
     - docker load -i book-hotel--frontend.tar
-    - docker tag book-hotel--frontend $IMAGE_NAME/frontend:$IMAGE_TAG
-    - docker tag book-hotel--frontend $IMAGE_NAME/frontend:latest
-    - docker push $IMAGE_NAME/frontend:$IMAGE_TAG
-    - docker push $IMAGE_NAME/frontend:latest
+    - docker tag book-hotel--frontend $CI_REGISTRY_IMAGE:frontend-$CI_COMMIT_SHORT_SHA
+    - docker tag book-hotel--frontend $CI_REGISTRY_IMAGE:frontend-latest
+    - docker push $CI_REGISTRY_IMAGE:frontend-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:frontend-latest
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
   needs:
