@@ -61,7 +61,7 @@ docker-build-backend-api:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - tests-integration-backend
+    - build-backend
   allow_failure: false
 
 docker-push-backend-api:
@@ -210,7 +210,7 @@ docker-build-frontend:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
   dependencies:
-    - tests-components-frontend
+    - build-frontend
   allow_failure: false
 
 docker-push-frontend:
