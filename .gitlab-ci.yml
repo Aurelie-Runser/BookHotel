@@ -75,6 +75,7 @@ docker-push-backend-api:
     IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
     DOCKER_TLS_CERTDIR: ""
   before_script:
+    - cd backend/BookHotel.Api
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
@@ -125,6 +126,7 @@ docker-push-backend-analyses:
     IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
     DOCKER_TLS_CERTDIR: ""
   before_script:
+    - cd backend/BookHotel.Analyses
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
@@ -220,6 +222,7 @@ docker-push-frontend:
     IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
     DOCKER_TLS_CERTDIR: ""
   before_script:
+    - cd frontend
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
