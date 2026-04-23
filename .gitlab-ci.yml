@@ -59,7 +59,7 @@ docker-build-backend-api:
     paths:
       - book-hotel--backend-api.tar
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
   dependencies:
     - tests-integration-backend
   allow_failure: false
@@ -86,9 +86,10 @@ docker-push-backend-api:
     - docker push $IMAGE_NAME/backend-api:$IMAGE_TAG
     - docker push $IMAGE_NAME/backend-api:latest
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-  dependencies:
-    - docker-build-backend-api
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  needs:
+    - job: docker-build-backend-api
+      artifacts: true
   allow_failure: false
 
 docker-build-backend-analyses:
@@ -110,7 +111,7 @@ docker-build-backend-analyses:
     paths:
       - book-hotel--backend-analyses.tar
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
   dependencies:
     - tests-integration-backend
   allow_failure: false
@@ -137,9 +138,10 @@ docker-push-backend-analyses:
     - docker push $IMAGE_NAME/backend-analyses:$IMAGE_TAG
     - docker push $IMAGE_NAME/backend-analyses:latest
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-  dependencies:
-    - docker-build-backend-analyses
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  needs:
+    - job: docker-build-backend-analyses
+      artifacts: true
   allow_failure: false
 
 
@@ -206,7 +208,7 @@ docker-build-frontend:
     paths:
       - book-hotel--frontend.tar
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
   dependencies:
     - tests-components-frontend
   allow_failure: false
@@ -233,7 +235,8 @@ docker-push-frontend:
     - docker push $IMAGE_NAME/frontend:$IMAGE_TAG
     - docker push $IMAGE_NAME/frontend:latest
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-  dependencies:
-    - docker-build-frontend
+    - if: '$CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "main"'
+  needs:
+    - job: docker-build-frontend
+      artifacts: true
   allow_failure: false
