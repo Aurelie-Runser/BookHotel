@@ -21,6 +21,7 @@
     "vue-router": "^4.6.3"
   },
   "devDependencies": {
+    "@sonar/scan": "^4.3.6",
     "@tailwindcss/postcss": "^4.1.16",
     "@tsconfig/node22": "^22.0.2",
     "@types/jsdom": "^27.0.0",
