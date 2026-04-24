@@ -33,3 +33,7 @@ appsettings.Production.json
 
 ## OS
 .DS_Store
+
+
+## Analyse Sonar
+.sonarqube
