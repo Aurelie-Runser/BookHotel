@@ -204,8 +204,6 @@ sonarqube-frontend:
     - sonar-scanner
       -Dsonar.host.url="${SONAR_HOST_URL}"
       -Dsonar.token="${SONAR_TOKEN_FRONT}"
-  dependencies:
-    - build-frontend
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
       allow_failure: true
