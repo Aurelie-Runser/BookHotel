@@ -201,11 +201,14 @@ sonarqube-frontend:
     - sonar-scanner
       -Dsonar.host.url="${SONAR_HOST_URL}"
       -Dsonar.token="${SONAR_TOKEN_FRONT}"
+      -Dsonar.qualitygate.wait=true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
       allow_failure: true
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
       allow_failure: false
+  tags:
+    - runner-local
 
 docker-build-frontend:
   stage: docker-build
