@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { useRoute } from 'vue-router'
-import { onMounted, onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import { RolesEnum } from "@/application/composables/roleEnum";
 import { useAuth } from "@/application/composables/useAuth.ts";
 const { isLogin, userRole, updateLoginStatus } = useAuth();

@@ -38,9 +38,10 @@ const handleSubmit = async () => {
       <div class="p-4 space-y-3">
         <div class="grid grid-cols-1 gap-3">
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700">Prénom</label>
+            <label for="firstname" class="mb-1 block text-xs font-medium text-gray-700">Prénom</label>
             <input
               type="text"
+              name="firstname"
               v-model="localModel.userFirstname"
               required
               minlength="2"
