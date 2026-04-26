@@ -41,41 +41,6 @@ tests-integration-backend:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
 
-
-
-
-sast-backend:
-  stage: sast
-  image: mcr.microsoft.com/dotnet/sdk:8.0
-  variables:
-    SONAR_HOST_URL: "$SONAR_HOST_URL"
-    SONAR_PROJECT_KEY_BACK: "$SONAR_PROJECT_KEY_BACK"
-    SONAR_TOKEN: "$SONAR_TOKEN"
-    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-    SONAR_SCANNER_SKIP_JRE_PROVISIONING: 'true'
-  script: 
-    - "apt-get update"
-    - "apt-get install --yes --no-install-recommends openjdk-17-jre"
-    - "dotnet tool install --global dotnet-sonarscanner"
-    - "export PATH=\"$PATH:$HOME/.dotnet/tools\""
-    - "dotnet sonarscanner begin /k:\"$SONAR_PROJECT_KEY_BACK\" /d:sonar.token=\"$SONAR_TOKEN\" /d:\"sonar.host.url=$SONAR_HOST_URL\" "
-    - "dotnet build"
-    - "dotnet sonarscanner end /d:sonar.token=\"$SONAR_TOKEN\""
-  dependencies:
-    - test-integration
-  rules:
-    - if: '$CI_MERGE_REQUEST_ID'
-  cache:
-    policy: pull 
-    key: "${CI_COMMIT_SHORT_SHA}"
-    paths:
-      - sonar-scanner/
-  allow_failure: true
-
-
-
-
-
 sonarqube-backend:
   stage: sonarqube
   image: mcr.microsoft.com/dotnet/sdk:8.0
