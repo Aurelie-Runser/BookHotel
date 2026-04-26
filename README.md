@@ -7,7 +7,13 @@ analyser le frontend : `cd frontend && docker run --rm --env-file .env.sonar -v 
 
 commandes pour lancer le scan sonarqube au back :
 ```
-dotnet sonarscanner end /d:sonar.token=SONAR_TOKEN
+dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.host.url="http://localhost:9000"  /d:sonar.token=SONAR_TOKEN
+```
+```
 dotnet build
+```
+
+```
 dotnet sonarscanner end /d:sonar.token=SONAR_TOKEN
 ```
+
