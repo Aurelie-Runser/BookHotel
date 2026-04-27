@@ -56,8 +56,9 @@ sonarqube-backend:
     - cd backend
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
-    - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.host.url="$SONAR_HOST_URL"
-    - dotnet build
+    - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL"
+    - dotnet build --no-incremental
+    - coverlet .\BookHotelApi.Tests.Integration\bin\Debug\net8.0\BookHotelApi.Tests.Integration.dll --target "dotnet" --targetargs "test --no-build" -f=opencover -o="coverage.xml"
     - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN_BACK"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
