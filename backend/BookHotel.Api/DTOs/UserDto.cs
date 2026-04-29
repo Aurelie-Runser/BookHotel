@@ -27,14 +27,12 @@ namespace BookHotelApi.DTOs
 
     public class UserReceiveDto
     {
-        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "Le nom est requis.")]
         [StringLength(20, MinimumLength = 2, ErrorMessage = "Le nom doit contenir entre 2 et 20 caractères.")]
         [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$", 
             ErrorMessage = "Le nom de famille ne peut contenir que des lettres, des espaces, des tirets et des apostrophes.")]
         public string UserLastname { get; set; } = string.Empty;
 
-        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "Le prénom est requis.")]
         [StringLength(20, MinimumLength = 2, ErrorMessage = "Le prénom doit contenir entre 2 et 20 caractères.")]
         [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$", 

@@ -155,7 +155,11 @@ namespace BookHotelApi.Init
             services.AddAuthorization();
 
             // Contrôleurs
-            services.AddControllers();
+            services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.Converters.Add(new CleanStringJsonConverter());
+                });
 
             // Swagger
             services.AddEndpointsApiExplorer();
