@@ -22,16 +22,22 @@ namespace BookHotelApi.Utils
         }
     }
     
-    public static class StringCleaner
-    {
+    public static partial class StringCleaner
+{
+    [GeneratedRegex(@"\p{Cc}")]
+    private static partial Regex ControlCharsRegex();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex MultipleSpacesRegex();
+
         public static string? Clean(string? value)
         {
             if (value == null) return null;
 
             value = value.Trim();
             value = value.Normalize(NormalizationForm.FormKC);
-            value = Regex.Replace(value, @"\p{Cc}", "");
-            value = Regex.Replace(value, @"\s+", " ");
+            value = ControlCharsRegex().Replace(value, "");
+            value = MultipleSpacesRegex().Replace(value, " ");
 
             return value;
         }

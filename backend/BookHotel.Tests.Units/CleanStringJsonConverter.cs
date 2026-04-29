@@ -1,5 +1,7 @@
 using BookHotelApi.Utils;
 
+namespace BookHotel.UnitTests;
+
 public class StringCleanerTests
 {
     [Fact]
