@@ -15,7 +15,9 @@ dotnet build --no-incremental
 ```
 
 ```
-coverlet .\BookHotelApi.Tests.Integration\bin\Debug\net8.0\BookHotelApi.Tests.Integration.dll --target "dotnet"  --targetargs "test --no-build" -f=opencover  -o="coverage.xml"
+coverlet .\BookHotel.Tests.Units\bin\Debug\net8.0\BookHotel.Tests.Units.dll --target "dotnet" --targetargs "test --no-build" -f json -o coverage-unit.json
+```
+coverlet .\BookHotelApi.Tests.Integration\bin\Debug\net8.0\BookHotelApi.Tests.Integration.dll --target "dotnet" --targetargs "test --no-build" -f opencover -o coverage.xml --merge-with coverage-unit.json
 ```
 
 ```

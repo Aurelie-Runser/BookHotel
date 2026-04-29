@@ -37,4 +37,4 @@ appsettings.Production.json
 
 ## Analyse Sonar
 .sonarqube
-coverage.xml
+**coverage**
