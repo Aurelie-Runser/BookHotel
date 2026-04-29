@@ -6,6 +6,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BookHotel.Api", "BookHotel.
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BookHotelApi.Tests.Integration", "BookHotelApi.Tests.Integration\BookHotelApi.Tests.Integration.csproj", "{A13F6512-6702-492E-B194-E10254D01443}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BookHotel.Tests.Units", "BookHotel.Tests.Units\BookHotel.Tests.Units.csproj", "{0375D8DD-6554-4506-A8C9-E95C2B44374C}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,6 +26,10 @@ Global
 		{4040828E-8DBF-41A6-AE47-8A2274FC8765}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{4040828E-8DBF-41A6-AE47-8A2274FC8765}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{4040828E-8DBF-41A6-AE47-8A2274FC8765}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0375D8DD-6554-4506-A8C9-E95C2B44374C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0375D8DD-6554-4506-A8C9-E95C2B44374C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0375D8DD-6554-4506-A8C9-E95C2B44374C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0375D8DD-6554-4506-A8C9-E95C2B44374C}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
