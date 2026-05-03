@@ -20,10 +20,7 @@ namespace BookHotelApi.Controllers
         }
 
         [HttpGet]
-        public IActionResult GetRooms([FromQuery] decimal? minPrice, [FromQuery] decimal? maxPrice, 
-                                       [FromQuery] int? minCapacity, [FromQuery] int? maxCapacity,
-                                       [FromQuery] int? minStar, [FromQuery] int? maxStar, 
-                                       [FromQuery] string? roomName, [FromQuery] bool? admin)
+        public IActionResult GetRooms([FromQuery] bool? admin)
         {
             if (admin == true)
             {
@@ -32,16 +29,6 @@ namespace BookHotelApi.Controllers
                     return NotFound();
 
                 return Ok(allRooms);
-            }
-
-            if (minPrice.HasValue || maxPrice.HasValue || minCapacity.HasValue || 
-                maxCapacity.HasValue || minStar.HasValue || maxStar.HasValue || !string.IsNullOrWhiteSpace(roomName))
-            {
-                var filteredRooms = _roomService.GetRoomsWithFilters(minPrice, maxPrice, minCapacity, maxCapacity, minStar, maxStar, roomName);
-                if (filteredRooms.IsNullOrEmpty())
-                    return NotFound();
-
-                return Ok(filteredRooms);
             }
 
             var rooms = _roomService.GetAvailableRooms();

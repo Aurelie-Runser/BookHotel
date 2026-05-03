@@ -55,14 +55,6 @@ namespace BookHotelApi.Services
             });
         }
 
-        public List<RoomReceiveDto>? GetRoomsWithFilters(decimal? minPrice, decimal? maxPrice, int? minCapacity, int? maxCapacity, int? minStar, int? maxStar, string? roomName)
-        {
-            var rooms = _roomRepo.GetRoomsWithFilters(minPrice, maxPrice, minCapacity, maxCapacity, minStar, maxStar, roomName);
-            if (rooms == null) return null;
-
-            return rooms.Select(RoomMapper.ToRoomReceiveDto).ToList();
-        }
-
         public RoomReceiveDto? GetAvailableRoomById(int roomId)
         {
             var cacheKey = $"room_available_{roomId}";
