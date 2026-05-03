@@ -6,15 +6,26 @@ namespace BookHotel.IntegrationTests.Helpers
 {
     public static class DefaultHelper
     {
-        public static User CreateUser(BookHotelApiContext context, string name = "User Default")
+        public static User CreateUser(BookHotelApiContext context, string name = "User Default", string role = "Administrateur")
         {
-            var adminRole = context.Roles.First(r => r.RoleName == "Administrateur");
+            var adminRole = context.Roles.First(r => r.RoleName == role);
+
+            var normalized = name
+                .ToLower()
+                .Replace(" ", ".")
+                .Replace("é", "e")
+                .Replace("è", "e")
+                .Replace("ê", "e")
+                .Replace("à", "a")
+                .Replace("ç", "c");
+
+            var email = $"{normalized}.{Guid.NewGuid():N}@test.fr";
 
             User user = new User
             {
                 UserLastname = name,
                 UserFirstname = "Firstname Default",
-                UserEmail = "default@user.fr",
+                UserEmail = email,
                 UserPassword = BCrypt.Net.BCrypt.HashPassword("password"),
                 UserRoleId = adminRole.RoleId
             };
@@ -25,7 +36,7 @@ namespace BookHotel.IntegrationTests.Helpers
             return user;
         }
 
-        public static Room CreateRoom(BookHotelApiContext context, string name = "Room Default")
+        public static Room CreateRoom(BookHotelApiContext context, string name = "Room Default", bool isOpen = true)
         {
             Room room = new Room
             {
@@ -34,7 +45,7 @@ namespace BookHotel.IntegrationTests.Helpers
                 RoomPrice = 100,
                 RoomCapacity = 2,
                 RoomStar = 3,
-                RoomIsOpen = true
+                RoomIsOpen = isOpen
             };
 
             context.Rooms.Add(room);
