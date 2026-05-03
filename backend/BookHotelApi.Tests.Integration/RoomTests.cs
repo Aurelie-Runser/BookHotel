@@ -41,7 +41,7 @@ public class RoomTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(rooms);
         Assert.IsType<List<RoomDto>>(rooms);
-        Assert.Equal(1, rooms.Count);
+        Assert.Single(rooms);
         Assert.Equal(room.RoomName, rooms[0].RoomName);
     }
 

@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations;
 using Xunit;
 using BookHotelApi.Utils;
 
+namespace BookHotel.UnitTests;
+
 public class TestModel
 {
     [ImageValidator]
@@ -41,7 +43,7 @@ public class ImageValidatorTests
         var isValid = Validator.TryValidateObject(model, context, results, true);
 
         Assert.False(isValid);
-        Assert.Contains(results, r => r.ErrorMessage.Contains("Format"));
+        Assert.Contains(results, r => r.ErrorMessage?.Contains("Format") == true);
     }
 
     [Fact]
@@ -58,6 +60,6 @@ public class ImageValidatorTests
         var isValid = Validator.TryValidateObject(model, context, results, true);
 
         Assert.False(isValid);
-        Assert.Contains(results, r => r.ErrorMessage.Contains("volumineuse"));
+        Assert.Contains(results, r => r.ErrorMessage?.Contains("volumineuse") == true);
     }
 }
