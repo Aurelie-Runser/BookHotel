@@ -32,6 +32,7 @@ public class RoomTests : IAsyncLifetime
     public async Task TestReadRooms()
     {
         Room room = DefaultHelper.CreateRoom(_context_api);
+        Room room_close = DefaultHelper.CreateRoom(_context_api, "open room", false);
 
         var response = await _client.GetAsync("/room");
 
@@ -40,6 +41,7 @@ public class RoomTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(rooms);
         Assert.IsType<List<RoomDto>>(rooms);
+        Assert.Equal(1, rooms.Count);
         Assert.Equal(room.RoomName, rooms[0].RoomName);
     }
 

@@ -84,6 +84,25 @@ public class UserTestsError : IAsyncLifetime
         Assert.Empty(usersEmpty);
     }
 
+    [Fact]
+    public async void TestUserFailLogin()
+    {
+        // Initiation
+        _context_api.Users.Remove(_user);
+        await _context_api.SaveChangesAsync();
+
+        
+        // Action
+        var userLogin = new UserLoginDto
+        {
+            Email = _user.UserEmail,
+            Password = "bad password"
+        };
+        var response = await _client.PostAsJsonAsync("/user/login", userLogin);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
     public static IEnumerable<object[]> InvalidUsersAdd =>
     new List<object[]>
     {
@@ -429,7 +448,7 @@ public class UserTestsError : IAsyncLifetime
         if(userInvalid.UserEmail == null)
         {
             var userOther = DefaultHelper.CreateUser(_context_api);
-            userInvalid.UserEmail = "default@user.fr";
+            userInvalid.UserEmail = userOther.UserEmail;
         }
         
         // Action
