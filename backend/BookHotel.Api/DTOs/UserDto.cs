@@ -70,6 +70,12 @@ namespace BookHotelApi.DTOs
         public string UserFirstname { get; set; } = string.Empty;
     }
 
+    public class AdminUsersResponseDto
+    {
+        public List<UserAdminDtoExtand>? Users { get; set; }
+        public List<string>? Roles { get; set; }
+    }
+
     public static class UserMapper
     {
         public static UserDto ToUserDto(User user)
