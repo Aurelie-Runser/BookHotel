@@ -1,6 +1,10 @@
 import { describe, expect, vi, beforeEach, test } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import ProfilView from '@/application/views/user/ProfilView.vue'
+import { bookingService } from '@/domain/services/bookingService'
+import * as userService from '@/domain/services/userService'
+import * as authComposable from '@/application/composables/useAuth'
+import { router } from '../setup'
 
 const logoutMock = vi.fn()
 
@@ -10,9 +14,6 @@ vi.mock('@/application/composables/useAuth', () => ({
   })
 }))
 
-import * as userService from '@/domain/services/userService'
-import * as authComposable from '@/application/composables/useAuth'
-import { router } from '../setup'
 
 describe('ProfilView - Tests controller (logique interne)', () => {
 
@@ -37,26 +38,29 @@ describe('ProfilView - Tests controller (logique interne)', () => {
     expect(spy).toHaveBeenCalledTimes(1)
   })
 
-  // test('met loading à true puis false après succès', async () => {
-  //   vi.spyOn(userService, 'GetProfil')
-  //     .mockResolvedValue({
-  //       userLastname: 'Dupont',
-  //       userFirstname: 'Jean',
-  //       userEmail: 'jean@test.com'
-  //     })
+  test('met loading à true puis false après succès', async () => {
+    vi.spyOn(userService, 'GetProfil')
+      .mockResolvedValue({
+        userLastname: 'Dupont',
+        userFirstname: 'Jean',
+        userEmail: 'jean@test.com'
+      })
 
-  //   const wrapper = mount(ProfilView, {
-  //     global: { plugins: [router] }
-  //   })
+    vi.spyOn(bookingService, 'getByUser')
+      .mockResolvedValue([])
 
-  //   // immédiatement après mount → loading doit être true
-  //   expect(wrapper.vm.loading).toBe(true)
+    const wrapper = mount(ProfilView, {
+      global: { plugins: [router] }
+    })
 
-  //   await flushPromises()
+    // immédiatement après mount → loading doit être true
+    expect(wrapper.vm.loading).toBe(true)
 
-  //   expect(wrapper.vm.loading).toBe(false)
-  //   expect(wrapper.vm.user.userLastname).toBe('Dupont')
-  // })
+    await flushPromises()
+
+    expect(wrapper.vm.user.userLastname).toBe('Dupont')
+    expect(wrapper.vm.loading).toBe(false)
+  })
 
   test('affiche toast et appelle logout si erreur', async () => {
     vi.useFakeTimers()
