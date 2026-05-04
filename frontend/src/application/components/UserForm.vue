@@ -50,9 +50,10 @@ const handleSubmit = async () => {
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700">Nom de famille</label>
+            <label for="lastname" class="mb-1 block text-xs font-medium text-gray-700">Nom de famille</label>
             <input
               type="text"
+              name="lastname"
               v-model="localModel.userLastname"
               required
               minlength="2"
@@ -61,9 +62,10 @@ const handleSubmit = async () => {
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700">Email</label>
+            <label for="email" class="mb-1 block text-xs font-medium text-gray-700">Email</label>
             <input
               type="email"
+              name="email"
               v-model="localModel.userEmail"
               required
               class="text-sm"

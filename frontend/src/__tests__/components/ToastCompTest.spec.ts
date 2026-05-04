@@ -3,6 +3,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import ProfilView from '@/application/views/user/ProfilView.vue'
 import { bookingService } from '@/domain/services/bookingService'
 import * as userService from '@/domain/services/userService'
+import * as authComposable from '@/application/composables/useAuth'
 import { router } from '../setup'
 
 const logoutMock = vi.fn()
@@ -12,8 +13,6 @@ vi.mock('@/application/composables/useAuth', () => ({
     logout: logoutMock
   })
 }))
-
-import * as authComposable from '@/application/composables/useAuth'
 
 describe('ProfilView - Tests controller (logique interne)', () => {
 
