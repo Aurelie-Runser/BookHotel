@@ -269,6 +269,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               <div
                 v-for="room in filteredRooms"
                 :key="room.roomId"
+                data-testid="room-card"
                 class="group bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition cursor-pointer overflow-hidden"
                 @click="goToDetail(room.roomId)"
               >

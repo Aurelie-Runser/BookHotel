@@ -1,7 +1,21 @@
 import { describe, test, expect, vi, beforeEach } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
-import RoomSearch from '@/application/views/rooms/RoomSearch.vue'
 import { nextTick } from 'vue'
+import RoomSearch from '@/application/views/rooms/RoomSearch.vue'
+
+const mountRoomSearch = async () => {
+  await router.push('/')
+  await router.isReady()
+
+  return mount(RoomSearch, {
+    global: {
+      plugins: [router],
+      stubs: {
+        RouterLink: true,
+      },
+    },
+  })
+}
 
 // mock service
 vi.mock('@/domain/services/roomService', () => ({
@@ -11,6 +25,7 @@ vi.mock('@/domain/services/roomService', () => ({
 }))
 
 import { roomService } from '@/domain/services/roomService'
+import { router } from '../setup'
 
 const mockRooms = [
   {
@@ -47,20 +62,21 @@ const mockRooms = [
 
 describe('RoomSearch', () => {
 
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
   test('affiche les chambres après chargement', async () => {
     vi.spyOn(roomService, 'getAll').mockResolvedValue(mockRooms)
 
-    const wrapper = mount(RoomSearch)
+    const wrapper = await mountRoomSearch()
 
     await flushPromises()
 
-    const cards = wrapper.findAll('[class*="group bg-white"]')
+    const cards = wrapper.findAll('[data-testid="room-card"]')
 
-    // ⚠️ roomIsOpen false doit être filtrée
+    // roomIsOpen false doit être filtrée
     expect(cards.length).toBe(2)
 
     expect(wrapper.text()).toContain('Chambre Luxe')
@@ -71,7 +87,7 @@ describe('RoomSearch', () => {
   test('filtre par nom', async () => {
     vi.spyOn(roomService, 'getAll').mockResolvedValue(mockRooms)
 
-    const wrapper = mount(RoomSearch)
+    const wrapper = await mountRoomSearch()
     await flushPromises()
 
     const input = wrapper.find('input[placeholder="Nom de la chambre..."]')
@@ -86,7 +102,7 @@ describe('RoomSearch', () => {
   test('filtre par prix minimum', async () => {
     vi.spyOn(roomService, 'getAll').mockResolvedValue(mockRooms)
 
-    const wrapper = mount(RoomSearch)
+    const wrapper = await mountRoomSearch()
     await flushPromises()
 
     const inputs = wrapper.findAll('input[type="number"]')
@@ -102,21 +118,20 @@ describe('RoomSearch', () => {
   test('filtre par étoiles', async () => {
     vi.spyOn(roomService, 'getAll').mockResolvedValue(mockRooms)
 
-    const wrapper = mount(RoomSearch)
+    const wrapper = await mountRoomSearch()
     await flushPromises()
 
     // clique étoile 5
     await wrapper.find('[data-testid="star-5"]').trigger('click')
     await nextTick()
 
-    // ⚠️ selon ton implémentation, ajuste si besoin
     expect(wrapper.text()).toContain('Chambre Luxe')
   })
 
   test('affiche message si aucune chambre', async () => {
     vi.spyOn(roomService, 'getAll').mockResolvedValue(mockRooms)
 
-    const wrapper = mount(RoomSearch)
+    const wrapper = await mountRoomSearch()
     await flushPromises()
 
     // filtre impossible
@@ -131,7 +146,7 @@ describe('RoomSearch', () => {
   test('reset des filtres', async () => {
     vi.spyOn(roomService, 'getAll').mockResolvedValue(mockRooms)
 
-    const wrapper = mount(RoomSearch)
+    const wrapper = await mountRoomSearch()
     await flushPromises()
 
     const input = wrapper.find('input[placeholder="Nom de la chambre..."]')
@@ -145,7 +160,7 @@ describe('RoomSearch', () => {
         .findAll('button')
         .find(btn => btn.text().includes('Réinitialiser'))
 
-    await resetBtn.trigger('click')
+    await resetBtn!.trigger('click')
     await nextTick()
 
     expect(wrapper.text()).toContain('Chambre Luxe')
@@ -155,8 +170,7 @@ describe('RoomSearch', () => {
   test("affiche un toast si erreur backend et n'affiche ni grille ni chambres", async () => {
     vi.spyOn(roomService, 'getAll').mockRejectedValue(new Error('API down'))
 
-    const wrapper = mount(RoomSearch)
-
+    const wrapper = await mountRoomSearch()
     await flushPromises()
     await nextTick()
 

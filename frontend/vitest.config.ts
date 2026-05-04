@@ -1,24 +1,34 @@
-import { fileURLToPath } from 'node:url'
-import { mergeConfig, defineConfig, configDefaults } from 'vitest/config'
-import viteConfig from './vite.config'
+import { fileURLToPath } from "node:url";
+import { mergeConfig, defineConfig, configDefaults } from "vitest/config";
+import viteConfig from "./vite.config";
 
 export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      environment: 'jsdom',
-      exclude: [...configDefaults.exclude, 'e2e/**'],
-      root: fileURLToPath(new URL('./', import.meta.url)),
+      environment: "jsdom",
+      setupFiles: ['./src/__tests__/setup.ts'],
+      root: fileURLToPath(new URL("./", import.meta.url)),
+      exclude: [...configDefaults.exclude, "e2e/**"],
       coverage: {
-        reporter: ['text', 'lcov'],
-        include: ['src/**/*.{ts,vue}'],
+        all: true,
+        provider: 'v8', 
+        reporter: ["text", "lcov"],
+
+        include: ["src/**/*.{ts,vue}"],
+
         exclude: [
-          'src/__tests__/**',
-          '.../models/**',
-          '**/*.test.ts',
-          '**/*.spec.ts'
-        ]
-      }
-    }
+          "node_modules/",
+          "src/__tests__/**",
+          "**/*.test.ts",
+          "**/*.spec.ts",
+
+          "src/domain/models/**",
+
+          "src/main.ts",
+          "src/App.vue",
+        ],
+      },
+    },
   }),
-)
+);

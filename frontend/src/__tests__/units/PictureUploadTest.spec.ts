@@ -1,5 +1,4 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { usePictureUpload } from "@/application/composables/usePictureUpload"
 
 // Mock FileReader
 class MockFileReader {
@@ -11,6 +10,8 @@ class MockFileReader {
     this.onload?.()
   }
 }
+
+import { usePictureUpload } from "@/application/composables/usePictureUpload"
 
 describe("usePictureUpload", () => {
 

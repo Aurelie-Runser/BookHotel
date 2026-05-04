@@ -20,7 +20,7 @@ const toastType = ref<'success' | 'error'>('success');
 
 const { pictureFile, pictureSrc, pictureByte, errorPicture, handlePictureChange, removePicture } = usePictureUpload()
 
-const form = ref(<RoomForm>{
+const form = ref({
   roomName: '',
   roomDescription: '',
   roomPicture: undefined,
@@ -28,7 +28,7 @@ const form = ref(<RoomForm>{
   roomCapacity: 1,
   roomStar: 3,
   roomIsOpen: true
-});
+} as RoomForm);
 
 const errors = ref({
   roomName: '',
