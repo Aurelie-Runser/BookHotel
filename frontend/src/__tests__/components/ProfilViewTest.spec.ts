@@ -19,7 +19,7 @@ vi.mock("@/domain/services/userService", () => ({
 const pushMock = vi.fn();
 
 vi.mock("vue-router", async (importOriginal) => {
-  const actual = await importOriginal() as any;
+  const actual = (await importOriginal()) as any;
 
   return {
     ...actual,
@@ -131,5 +131,62 @@ describe("ProfilView - User profile only", () => {
 
     expect(DeleteUser).toHaveBeenCalled();
     expect(logoutMock).toHaveBeenCalled();
+  });
+
+  it("affiche une erreur si UpdateUser échoue", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    vi.mocked(UpdateUser).mockRejectedValue(new Error("fail"));
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    wrapper.vm.user.userLastname = "Smith";
+
+    await wrapper.vm.updateForm();
+    await flushPromises();
+
+    expect(wrapper.vm.toastType).toBe("error");
+    expect(wrapper.vm.showToast).toBe(true);
+  });
+
+  it("affiche 'Rien à modifier' si aucune modification", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    await wrapper.vm.updateForm();
+
+    expect(wrapper.vm.toastType).toBe("error");
+    expect(wrapper.vm.toastMessage).toContain("Rien à modifier");
+  });
+
+  it("affiche une erreur si DeleteUser échoue", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    vi.mocked(DeleteUser).mockRejectedValue(new Error("fail"));
+
+    window.confirm = vi.fn(() => true);
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    await wrapper.vm.deleteForm();
+    await flushPromises();
+
+    expect(wrapper.vm.toastType).toBe("error");
   });
 });

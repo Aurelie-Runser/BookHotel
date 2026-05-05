@@ -30,7 +30,7 @@ vi.mock("@/domain/services/extraService", () => ({
 }));
 
 vi.mock("vue-router", async (importOriginal) => {
-  const actual = await importOriginal() as any;
+  const actual = (await importOriginal()) as any;
   return {
     ...actual,
     useRouter: () => ({ push: vi.fn() }),
@@ -142,9 +142,7 @@ describe("ProfilView - bookings (coverage renforcée)", () => {
 
     const buttons = wrapper.findAll("button");
 
-    const deleteBtn = buttons.find(b =>
-      b.text().includes("Supprimer")
-    );
+    const deleteBtn = buttons.find((b) => b.text().includes("Supprimer"));
 
     expect(deleteBtn).toBeTruthy();
 
@@ -186,8 +184,9 @@ describe("ProfilView - bookings (coverage renforcée)", () => {
     const wrapper = mountProfil();
     await flushPromises();
 
-    const editBtn = wrapper.findAll("button")
-      .find(b => b.text().includes("Modifier"));
+    const editBtn = wrapper
+      .findAll("button")
+      .find((b) => b.text().includes("Modifier"));
 
     await editBtn!.trigger("click");
     await flushPromises();
@@ -256,5 +255,105 @@ describe("ProfilView - bookings (coverage renforcée)", () => {
     wrapper.vm.cancelEdit();
 
     expect(wrapper.vm.editingBookingId).toBe(null);
+  });
+
+  it("affiche une erreur si deleteBooking échoue", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    vi.mocked(bookingService.getByUser).mockResolvedValue([
+      {
+        bookingId: 1,
+        bookingRoomName: "Suite",
+        bookingStartDate: "2099-01-01",
+        bookingEndDate: "2099-01-02",
+        bookingExtrasNbr: 0,
+      },
+    ]);
+
+    vi.mocked(bookingService.delete).mockRejectedValue(new Error("fail"));
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    await wrapper.vm.deleteBooking(1);
+    await flushPromises();
+
+    expect(wrapper.vm.toastType).toBe("error");
+  });
+
+  it("affiche une erreur si startEdit échoue", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    vi.mocked(bookingService.getByUser).mockResolvedValue([]);
+
+    vi.mocked(bookingService.getById).mockRejectedValue(new Error("fail"));
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    await wrapper.vm.startEdit(1);
+    await flushPromises();
+
+    expect(wrapper.vm.toastType).toBe("error");
+    expect(wrapper.vm.editingBookingId).toBe(null);
+  });
+
+  it("ne fait rien si saveEdit sans id", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    await wrapper.vm.saveEdit();
+
+    expect(bookingService.update).not.toHaveBeenCalled();
+  });
+
+  it("affiche une erreur si saveEdit échoue", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    vi.mocked(bookingService.getByUser).mockResolvedValue([]);
+    vi.mocked(bookingService.update).mockRejectedValue(new Error("fail"));
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    wrapper.vm.editingBookingId = 1;
+
+    await wrapper.vm.saveEdit();
+    await flushPromises();
+
+    expect(wrapper.vm.toastType).toBe("error");
+  });
+
+  it("fallback à [] si getByUser échoue", async () => {
+    vi.mocked(GetProfil).mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    vi.mocked(bookingService.getByUser).mockRejectedValue(new Error("fail"));
+
+    const wrapper = mountProfil();
+    await flushPromises();
+
+    expect(wrapper.vm.bookings).toEqual([]);
   });
 });
