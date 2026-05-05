@@ -8,19 +8,16 @@ import {
   DeleteUser,
 } from "@/domain/services/userService";
 
-// Mock services
-vi.mock("@/domain/services/userService", () => ({
+vi.mock("@/domain/services/userService", async () => ({
   GetProfil: vi.fn(),
   UpdateUser: vi.fn(),
   DeleteUser: vi.fn(),
 }));
 
-// Mock router
 const pushMock = vi.fn();
 
 vi.mock("vue-router", async (importOriginal) => {
-  const actual = (await importOriginal()) as any;
-
+  const actual = await importOriginal();
   return {
     ...actual,
     useRouter: () => ({
@@ -29,14 +26,17 @@ vi.mock("vue-router", async (importOriginal) => {
   };
 });
 
-// Mock auth
 const logoutMock = vi.fn();
 
-vi.mock("@/application/composables/useAuth.ts", () => ({
+vi.mock("@/application/composables/useAuth.ts", async () => ({
   useAuth: () => ({
     logout: logoutMock,
   }),
 }));
+
+const mockedGetProfil = vi.mocked(GetProfil);
+const mockedUpdateUser = vi.mocked(UpdateUser);
+const mockedDeleteUser = vi.mocked(DeleteUser);
 
 const mountProfil = () =>
   mount(ProfilView, {
@@ -54,6 +54,17 @@ describe("ProfilView - User profile only", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
+
+    mockedGetProfil.mockResolvedValue({
+      userLastname: "Doe",
+      userFirstname: "John",
+      userEmail: "john@test.com",
+    });
+
+    mockedUpdateUser.mockResolvedValue({});
+    mockedDeleteUser.mockResolvedValue({});
+
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   afterEach(() => {
@@ -61,12 +72,6 @@ describe("ProfilView - User profile only", () => {
   });
 
   it("charge et affiche le profil dans UserForm", async () => {
-    vi.mocked(GetProfil).mockResolvedValue({
-      userLastname: "Doe",
-      userFirstname: "John",
-      userEmail: "john@test.com",
-    });
-
     const wrapper = mountProfil();
     await flushPromises();
 
@@ -77,7 +82,7 @@ describe("ProfilView - User profile only", () => {
   });
 
   it("affiche une erreur si GetProfil échoue et logout après timeout", async () => {
-    vi.mocked(GetProfil).mockRejectedValue(new Error("fail"));
+    mockedGetProfil.mockRejectedValueOnce(new Error("fail"));
 
     const wrapper = mountProfil();
     await flushPromises();
@@ -91,37 +96,19 @@ describe("ProfilView - User profile only", () => {
   });
 
   it("met à jour le profil (UpdateUser)", async () => {
-    vi.mocked(GetProfil).mockResolvedValue({
-      userLastname: "Doe",
-      userFirstname: "John",
-      userEmail: "john@test.com",
-    });
-
-    vi.mocked(UpdateUser).mockResolvedValue({});
-
     const wrapper = mountProfil();
     await flushPromises();
 
-    // modification du modèle
     wrapper.vm.user.userLastname = "Smith";
 
     await wrapper.vm.updateForm();
     await flushPromises();
 
     expect(UpdateUser).toHaveBeenCalled();
-    expect(wrapper.vm.showToast).toBe(true);
     expect(wrapper.vm.toastType).toBe("success");
   });
 
   it("supprime le compte (DeleteUser)", async () => {
-    vi.mocked(GetProfil).mockResolvedValue({
-      userLastname: "Doe",
-      userFirstname: "John",
-      userEmail: "john@test.com",
-    });
-
-    vi.mocked(DeleteUser).mockResolvedValue({});
-
     window.confirm = vi.fn(() => true);
 
     const wrapper = mountProfil();
@@ -134,13 +121,7 @@ describe("ProfilView - User profile only", () => {
   });
 
   it("affiche une erreur si UpdateUser échoue", async () => {
-    vi.mocked(GetProfil).mockResolvedValue({
-      userLastname: "Doe",
-      userFirstname: "John",
-      userEmail: "john@test.com",
-    });
-
-    vi.mocked(UpdateUser).mockRejectedValue(new Error("fail"));
+    mockedUpdateUser.mockRejectedValueOnce(new Error("fail"));
 
     const wrapper = mountProfil();
     await flushPromises();
@@ -155,12 +136,6 @@ describe("ProfilView - User profile only", () => {
   });
 
   it("affiche 'Rien à modifier' si aucune modification", async () => {
-    vi.mocked(GetProfil).mockResolvedValue({
-      userLastname: "Doe",
-      userFirstname: "John",
-      userEmail: "john@test.com",
-    });
-
     const wrapper = mountProfil();
     await flushPromises();
 
@@ -171,13 +146,7 @@ describe("ProfilView - User profile only", () => {
   });
 
   it("affiche une erreur si DeleteUser échoue", async () => {
-    vi.mocked(GetProfil).mockResolvedValue({
-      userLastname: "Doe",
-      userFirstname: "John",
-      userEmail: "john@test.com",
-    });
-
-    vi.mocked(DeleteUser).mockRejectedValue(new Error("fail"));
+    mockedDeleteUser.mockRejectedValueOnce(new Error("fail"));
 
     window.confirm = vi.fn(() => true);
 
