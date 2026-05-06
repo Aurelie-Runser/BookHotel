@@ -35,7 +35,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8080
       - CORS_URL_AUTHORIZE=http://localhost:5173
-      - SERVICE_ANALYSES_URL=http://book-hotel--back--analyses:8081/
+      - SERVICE_ANALYSES_URL=http://book-hotel--back--analyses--dev:8081/
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - JWT_ISSUER=BookHotelApi
       - JWT_AUDIENCE=http://localhost:5005

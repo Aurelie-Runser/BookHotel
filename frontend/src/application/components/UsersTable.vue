@@ -157,6 +157,11 @@ const showToastMessage = (message: string, type: "success" | "error") => {
       </div>
     </div>
 
+    <div v-else class="px-4 py-8 text-center text-gray-500 text-sm">
+      Aucun utilisateur à afficher.
+      <br/> Vous êtes le seul utilisateur de la plateforme.
+    </div>
+
     <ToastComp
       :show="showToast"
       :message="toastMessage"
