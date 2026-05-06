@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import type { Room, RoomForm } from '@/domain/models/roomModels';
+import type { RoomForm } from '@/domain/models/roomModels';
 import { roomService } from '@/domain/services/roomService';
 import { extractErrorMessage, extractSuccessMessage } from '@/infrastructure/utils/errorHandler';
 import { usePictureUpload } from '@/application/composables/usePictureUpload'

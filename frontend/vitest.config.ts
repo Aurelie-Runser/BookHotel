@@ -12,8 +12,11 @@ export default mergeConfig(
       exclude: [...configDefaults.exclude, "e2e/**"],
       coverage: {
         all: true,
-        provider: 'v8', 
+        provider: 'istanbul', 
+        cleanOnRerun: true,
         reporter: ["text", "lcov"],
+        
+        extension: ['.ts', '.vue'],
 
         include: ["src/**/*.{ts,vue}"],
 

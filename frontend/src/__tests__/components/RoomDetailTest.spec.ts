@@ -63,6 +63,7 @@ const factory = (routeOverride = {}) => {
 describe("RoomDetail.vue", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   it("affiche correctement le mode création", async () => {
