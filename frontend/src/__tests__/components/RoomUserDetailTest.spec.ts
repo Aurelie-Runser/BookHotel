@@ -40,8 +40,8 @@ const mountComponent = () =>
 
 beforeEach(() => {
   vi.clearAllMocks();
-
   vi.mocked(roomService.getById).mockResolvedValue(defaultRoom as Room);
+  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("RoomUserDetail", () => {

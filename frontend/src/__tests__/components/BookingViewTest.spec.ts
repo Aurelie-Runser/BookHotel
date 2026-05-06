@@ -51,6 +51,7 @@ const mountComponent = () =>
 describe("BookingView", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.spyOn(console, "error").mockImplementation(() => {});
   });
 
   // ---------------------------
