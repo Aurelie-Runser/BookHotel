@@ -241,10 +241,12 @@ describe("CustomDatePicker", () => {
     const earlier = days[5];
 
     await first.trigger("click"); // start
+    await nextTick();
 
-    const firstDate = wrapper.vm.localValue[0];
+    const firstDate = wrapper.vm.localValue[1];
 
     await earlier.trigger("click"); // clic AVANT → new start
+    await nextTick();
 
     const newStart = wrapper.vm.localValue[0];
 

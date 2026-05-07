@@ -171,7 +171,9 @@ const goBack = () => {
 };
 
 const getStars = (count: number) => {
-  return '⭐'.repeat(count) + '☆'.repeat(5 - count);
+  const safeCount = Math.max(0, Math.min(5, Number(count) || 0));
+
+  return '⭐'.repeat(safeCount) + '☆'.repeat(5 - safeCount);
 };
 
 const showToastMessage = (message: string, type: 'success' | 'error') => {
