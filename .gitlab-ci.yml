@@ -58,7 +58,7 @@ tests-integration-backend:
     - docker info
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - dotnet test BookHotel.Tests.Integration
+    - dotnet test BookHotelApi.Tests.Integration
   dependencies:
     - build-backend
   rules:
