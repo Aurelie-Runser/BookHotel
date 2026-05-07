@@ -4,6 +4,7 @@ stages:
   - sonarqube
   - docker-build
   - docker-push
+  - deploy
 
 build-backend:
   stage: build
@@ -111,8 +112,44 @@ docker-build-backend-api:
       - book-hotel--backend-api.tar
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
   allow_failure: false
 
+docker-push-backend-api-dev:
+  stage: docker-push
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    IMAGE_NAME: "registry.gitlab.com/aurelierunser/book-hotel--backend-api"
+    IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - set -e
+    - docker load -i book-hotel--backend-api.tar
+    - docker tag book-hotel--backend-api $CI_REGISTRY_IMAGE:backend-api-dev-$CI_COMMIT_SHORT_SHA
+    - docker tag book-hotel--backend-api $CI_REGISTRY_IMAGE:backend-api-dev-latest
+    - docker push $CI_REGISTRY_IMAGE:backend-api-dev-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-api-dev-latest
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+  needs:
+    - job: docker-build-backend-api
+      artifacts: true
+  allow_failure: false
+
+deploy-render-backend-api-dev:
+  stage: deploy
+  image: curlimages/curl:latest
+  script:
+    - curl -X POST "$RENDER_DEPLOY_HOOK_DEV"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+    
 docker-push-backend-api:
   stage: docker-push
   image: docker:27.5.1
