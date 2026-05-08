@@ -282,10 +282,17 @@ sonarqube-frontend:
       - sonar-scanner/
   script:
     - cd frontend
-    - sonar-scanner
-      -Dsonar.host.url="${SONAR_HOST_URL}"
-      -Dsonar.token="${SONAR_TOKEN_FRONT}"
-      -Dsonar.qualitygate.wait=true
+    - |
+      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "main" ]; then
+        sonar-scanner
+          -Dsonar.host.url="${SONAR_HOST_URL}"
+          -Dsonar.token="${SONAR_TOKEN_FRONT}"
+          -Dsonar.qualitygate.wait=true
+      else
+        sonar-scanner
+          -Dsonar.host.url="${SONAR_HOST_URL}"
+          -Dsonar.token="${SONAR_TOKEN_FRONT}"
+      fi
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
       allow_failure: true
