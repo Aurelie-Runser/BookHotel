@@ -3,6 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { roomService } from '@/domain/services/roomService';
 import type { Room } from '@/domain/models/roomModels';
+import ToastComp from "@/application/components/ToastComp.vue";
 
 const route = useRoute();
 const router = useRouter();
@@ -31,13 +32,13 @@ const filteredRooms = computed(() => {
     result = result.filter(r => r.roomPrice <= filters.value.maxPrice!);
   }
   if (filters.value.minCapacity) {
-    result = result.filter(r => r.roomCapacity >= filters.value.minCapacity!);
+    result = result.filter(r => r.roomCapacity == filters.value.minCapacity!);
   }
   if (filters.value.maxCapacity) {
     result = result.filter(r => r.roomCapacity <= filters.value.maxCapacity!);
   }
   if (filters.value.minStar) {
-    result = result.filter(r => r.roomStar >= filters.value.minStar!);
+    result = result.filter(r => r.roomStar == filters.value.minStar!);
   }
   if (filters.value.roomName) {
     const query = filters.value.roomName.toLowerCase();
@@ -53,6 +54,10 @@ const loadRooms = async () => {
     const data = await roomService.getAll();
     rooms.value = Array.isArray(data) ? data : [];
   } catch (error) {
+    showToastMessage(
+      "Échec de la récupération des chambres.",
+      "error"
+    );
     console.error(error);
     rooms.value = [];
   } finally {
@@ -86,6 +91,19 @@ const goToDetail = (id: number) => {
 onMounted(() => {
   loadRooms();
 });
+
+const showToast = ref(false);
+const toastMessage = ref("");
+const toastType = ref<"success" | "error">("success");
+
+const showToastMessage = (message: string, type: "success" | "error") => {
+  toastMessage.value = message;
+  toastType.value = type;
+  showToast.value = true;
+  setTimeout(() => {
+    showToast.value = false;
+  }, 3000);
+};
 </script>
 
 <template>
@@ -214,6 +232,7 @@ onMounted(() => {
                   <button
                     v-for="star in [1, 2, 3, 4, 5]"
                     :key="star"
+                    :data-testid="`star-${star}`"
                     @click="selectStar(star)"
                     :class="[
                       'text-xl transition',
@@ -250,6 +269,7 @@ onMounted(() => {
               <div
                 v-for="room in filteredRooms"
                 :key="room.roomId"
+                data-testid="room-card"
                 class="group bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-md hover:shadow-xl hover:-translate-y-0.5 transition cursor-pointer overflow-hidden"
                 @click="goToDetail(room.roomId)"
               >
@@ -296,7 +316,7 @@ onMounted(() => {
             </div>
           </div>
 
-          <div v-else class="bg-white rounded-lg shadow p-12 text-center">
+          <div v-else-if="!toastMessage" class="bg-white rounded-lg shadow p-12 text-center">
             <div class="text-6xl mb-4">🔍</div>
             <h3 class="text-xl font-bold text-gray-900 mb-2">
               Aucune chambre
@@ -314,6 +334,13 @@ onMounted(() => {
         </main>
       </div>
     </div>
+
+    <ToastComp
+      :show="showToast"
+      :message="toastMessage"
+      :type="toastType"
+      @close="showToast = false"
+    />
   </div>
 </template>
 

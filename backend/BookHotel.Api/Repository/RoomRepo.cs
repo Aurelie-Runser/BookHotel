@@ -22,34 +22,6 @@ namespace BookHotelApi.Repository
             return _context.Rooms.Where(r => r.RoomIsOpen).ToList();
         }
 
-        public List<Room>? GetRoomsWithFilters(decimal? minPrice, decimal? maxPrice, int? minCapacity, int? maxCapacity, int? minStar, int? maxStar, string? roomName)
-        {
-            var query = _context.Rooms.Where(r => r.RoomIsOpen).AsQueryable();
-
-            if (minPrice.HasValue)
-                query = query.Where(r => r.RoomPrice >= minPrice.Value);
-
-            if (maxPrice.HasValue)
-                query = query.Where(r => r.RoomPrice <= maxPrice.Value);
-
-            if (minCapacity.HasValue)
-                query = query.Where(r => r.RoomCapacity >= minCapacity.Value);
-
-            if (maxCapacity.HasValue)
-                query = query.Where(r => r.RoomCapacity <= maxCapacity.Value);
-
-            if (minStar.HasValue)
-                query = query.Where(r => r.RoomStar >= minStar.Value);
-
-            if (maxStar.HasValue)
-                query = query.Where(r => r.RoomStar <= maxStar.Value);
-
-            if (!string.IsNullOrWhiteSpace(roomName))
-                query = query.Where(r => r.RoomName.Contains(roomName));
-
-            return query.ToList();
-        }
-
         public Room? GetRoomById(int roomId)
         {
             var room = _context.Rooms.FirstOrDefault(r => r.RoomId == roomId);

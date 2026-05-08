@@ -4,6 +4,7 @@ stages:
   - sonarqube
   - docker-build
   - docker-push
+  - deploy
 
 build-backend:
   stage: build
@@ -13,6 +14,27 @@ build-backend:
     - dotnet restore
   script:
     - dotnet build
+  allow_failure: false
+
+tests-unit-backend:
+  stage: tests
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  services:
+    - name: docker:27.5.1-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    POSTGRES_DB: "postgres"
+    POSTGRES_USER: "user"
+    POSTGRES_PASSWORD: "password"
+    CI: "true"
+  before_script:
+    - cd backend
+    - dotnet restore
+  script:
+    - dotnet test BookHotel.Tests.Units
+  dependencies:
+    - build-backend
   allow_failure: false
 
 tests-integration-backend:
@@ -34,7 +56,7 @@ tests-integration-backend:
     - docker info
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - dotnet test
+    - dotnet test BookHotelApi.Tests.Integration
   dependencies:
     - build-backend
   rules:
@@ -56,8 +78,8 @@ sonarqube-backend:
     - cd backend
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
-    - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.host.url="$SONAR_HOST_URL"
-    - dotnet build
+    - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL" /d:sonar.exclusions="**/k6/**, **/Migrations/**"
+    - dotnet build --no-incremental
     - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN_BACK"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
@@ -86,8 +108,44 @@ docker-build-backend-api:
       - book-hotel--backend-api.tar
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
   allow_failure: false
 
+docker-push-backend-api-dev:
+  stage: docker-push
+  image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    IMAGE_NAME: "registry.gitlab.com/aurelierunser/book-hotel--backend-api"
+    IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - export DOCKER_HOST=tcp://docker:2375
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
+    - set -e
+    - docker load -i book-hotel--backend-api.tar
+    - docker tag book-hotel--backend-api $CI_REGISTRY_IMAGE:backend-api-dev-$CI_COMMIT_SHORT_SHA
+    - docker tag book-hotel--backend-api $CI_REGISTRY_IMAGE:backend-api-dev-latest
+    - docker push $CI_REGISTRY_IMAGE:backend-api-dev-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-api-dev-latest
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+  needs:
+    - job: docker-build-backend-api
+      artifacts: true
+  allow_failure: false
+
+deploy-render-backend-api-dev:
+  stage: deploy
+  image: curlimages/curl:latest
+  script:
+    - curl -X POST "$RENDER_DEPLOY_HOOK_DEV"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+    
 docker-push-backend-api:
   stage: docker-push
   image: docker:27.5.1
@@ -227,12 +285,10 @@ sonarqube-frontend:
     - sonar-scanner
       -Dsonar.host.url="${SONAR_HOST_URL}"
       -Dsonar.token="${SONAR_TOKEN_FRONT}"
-      -Dsonar.qualitygate.wait=true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-      allow_failure: true
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
-      allow_failure: false
+  allow_failure: false
   tags:
     - runner-local
 

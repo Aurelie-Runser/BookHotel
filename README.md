@@ -7,13 +7,20 @@ analyser le frontend : `cd frontend && docker run --rm --env-file .env.sonar -v 
 
 commandes pour lancer le scan sonarqube au back :
 ```
-dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.host.url="http://localhost:9000"  /d:sonar.token=SONAR_TOKEN
-```
-```
-dotnet build
+dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="<sonar-token>" /d:sonar.host.url="http://localhost:9000" /d:sonar.cs.opencover.reportsPaths=coverage.xml
 ```
 
 ```
-dotnet sonarscanner end /d:sonar.token=SONAR_TOKEN
+dotnet build --no-incremental
+```
+
+```
+coverlet .\BookHotel.Tests.Units\bin\Debug\net8.0\BookHotel.Tests.Units.dll --target "dotnet" --targetargs "test --no-build" -f json -o coverage-unit.json
+```
+coverlet .\BookHotelApi.Tests.Integration\bin\Debug\net8.0\BookHotelApi.Tests.Integration.dll --target "dotnet" --targetargs "test --no-build" -f opencover -o coverage.xml --merge-with coverage-unit.json
+```
+
+```
+dotnet sonarscanner end /d:sonar.token="<sonar-token>"
 ```
 

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest"
 import { mount, flushPromises } from "@vue/test-utils"
+import { router } from '../setup'
 
 vi.mock("@/domain/services/analysesService", () => ({
   GetRevenuesMonthly: vi.fn(),
@@ -36,6 +37,7 @@ describe("AnalyseView - erreur récupération", () => {
     const wrapper = mount(ViewComponent, {
       global: {
         stubs: {
+          RouterLink: true,
           Line: true,
           LoadIcon: true,
           ToastComp: true,

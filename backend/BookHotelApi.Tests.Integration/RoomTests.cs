@@ -32,6 +32,7 @@ public class RoomTests : IAsyncLifetime
     public async Task TestReadRooms()
     {
         Room room = DefaultHelper.CreateRoom(_context_api);
+        Room room_close = DefaultHelper.CreateRoom(_context_api, "open room", false);
 
         var response = await _client.GetAsync("/room");
 
@@ -40,6 +41,7 @@ public class RoomTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.NotNull(rooms);
         Assert.IsType<List<RoomDto>>(rooms);
+        Assert.Single(rooms);
         Assert.Equal(room.RoomName, rooms[0].RoomName);
     }
 
@@ -58,18 +60,38 @@ public class RoomTests : IAsyncLifetime
         Assert.Equal(room.RoomName, roomDto!.RoomName);
     }
 
-    [Fact]
-    public async Task TestAddRoom()
+    public static IEnumerable<object[]> RoomCreate =>
+    new List<object[]>
     {
-        var newRoom = new RoomCreateDto
+        new object[]
         {
-            RoomName = "Room Add",
-            RoomDescription = "Description",
-            RoomPrice = 7,
-            RoomCapacity = 3,
-            RoomStar = 5,
-            RoomIsOpen = true
-        };
+            new RoomCreateDto
+            {
+                RoomName = "Room Add",
+                RoomDescription = "Description",
+                RoomPrice = 7,
+                RoomCapacity = 3,
+                RoomStar = 5,
+                RoomIsOpen = true
+            }
+        },
+        new object[]
+        {
+            new RoomCreateDto
+            {
+                RoomName = "Room  \u0001    Add",
+                RoomDescription = "   Description   ",
+                RoomPrice = 7,
+                RoomCapacity = 3,
+                RoomStar = 5,
+                RoomIsOpen = true
+            }
+        },
+    };
+    [Theory]
+    [MemberData(nameof(RoomCreate))]
+    public async Task TestAddRoom(RoomCreateDto newRoom)
+    {
 
         var response = await _client.PostAsJsonAsync("/room", newRoom);
 
@@ -83,8 +105,8 @@ public class RoomTests : IAsyncLifetime
             .FirstOrDefaultAsync(r => r.RoomId == roomCreatedId);
 
         Assert.NotNull(roomCreated);
-        Assert.Equal(newRoom.RoomName, roomCreated.RoomName);
-        Assert.Equal(newRoom.RoomDescription, roomCreated.RoomDescription);
+        Assert.Equal("Room Add", roomCreated.RoomName);
+        Assert.Equal("Description", roomCreated.RoomDescription);
         Assert.Equal(newRoom.RoomPrice, roomCreated.RoomPrice);
         Assert.Equal(newRoom.RoomCapacity, roomCreated.RoomCapacity);
         Assert.Equal(newRoom.RoomStar, roomCreated.RoomStar);

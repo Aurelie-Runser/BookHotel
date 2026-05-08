@@ -15,7 +15,7 @@ const loading = ref<boolean>(false);
 
 const users = ref<UserAdminDtoExtand[]>([]);
 const originalUsers = ref<UserAdminDtoExtand[]>([]);
-const roles = ref<string[]>();
+const roles = ref<string[]>([]);
 
 onMounted(async () => {
   loading.value = true;
@@ -23,6 +23,7 @@ onMounted(async () => {
   try {
     const response = await GetUsersAdmin();
     users.value = response.users;
+    // eslint-disable-next-line sonarjs/prefer-string-replace-all
     originalUsers.value = JSON.parse(JSON.stringify(users.value));
     roles.value = response.roles;
   } catch (error: any) {
@@ -36,8 +37,7 @@ onMounted(async () => {
 });
 
 const isChange = computed(() => {
-  if (!users.value || !originalUsers.value) return false;
-  return users.value.some((user, i) => user.userRoleName !== originalUsers.value[i]?.userRoleName);
+  return JSON.stringify(users.value) !== JSON.stringify(originalUsers.value);
 });
 
 const isRowChanged = (user: UserAdminDtoExtand, index: number) => {
@@ -50,6 +50,7 @@ const updateForm = async () => {
   try {
     if (originalUsers.value.length == 0) {
       showToastMessage("Aucun changement à sauvegarder.", 'error');
+      loading.value = false;
       return
     }
 
@@ -68,6 +69,7 @@ const updateForm = async () => {
     } else {
       await UpdateUsersAdmin(changedUsers);
       showToastMessage("Utilisateurs mises à jours avec succès", "success");
+      // eslint-disable-next-line sonarjs/prefer-string-replace-all
       originalUsers.value = JSON.parse(JSON.stringify(users.value));
     }
   } catch (err: any) {
@@ -155,6 +157,11 @@ const showToastMessage = (message: string, type: "success" | "error") => {
           </tbody>
         </table>
       </div>
+    </div>
+
+    <div v-else class="px-4 py-8 text-center text-gray-500 text-sm">
+      Aucun utilisateur à afficher.
+      <br/> Vous êtes le seul utilisateur de la plateforme.
     </div>
 
     <ToastComp

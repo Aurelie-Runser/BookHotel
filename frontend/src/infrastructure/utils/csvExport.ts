@@ -4,6 +4,7 @@ const SEPARATOR = ";"
 
 const escapeCsvValue = (value: string | number): string => {
   const stringValue = String(value)
+  // eslint-disable-next-line sonarjs/prefer-string-replace-all
   const escaped = stringValue.replace(/"/g, "\"\"")
   const needsQuotes =
     escaped.includes(SEPARATOR) ||

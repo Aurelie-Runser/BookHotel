@@ -25,10 +25,10 @@ namespace BookHotelApi.Controllers
         {
             var userId = User.GetUserIdFromToken();
             
-            var data = new
+            var data = new AdminUsersResponseDto
             {
-                users = _userService.GetUsersAdmin(userId),
-                roles = _roleService.GetRoles()
+                Users = _userService.GetUsersAdmin(userId),
+                Roles = _roleService.GetRoles()
             };
 
             return Ok(data);

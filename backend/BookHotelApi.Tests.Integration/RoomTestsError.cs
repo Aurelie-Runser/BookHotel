@@ -41,6 +41,19 @@ public class RoomTestsError : IAsyncLifetime
     }
 
     [Fact]
+    public async void TestReadRoomsNullIfAllCloses()
+    {
+        // Initialisation
+        Room room = DefaultHelper.CreateRoom(_context_api, "close room", false);
+
+        // Action
+        var response = await _client.GetAsync("/room");
+
+        // Tests
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async void TestReadRoomByIdNotExist()
     {
         // Initialisation  

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import type { Room, RoomForm } from '@/domain/models/roomModels';
+import type { RoomForm } from '@/domain/models/roomModels';
 import { roomService } from '@/domain/services/roomService';
 import { extractErrorMessage, extractSuccessMessage } from '@/infrastructure/utils/errorHandler';
 import { usePictureUpload } from '@/application/composables/usePictureUpload'
@@ -20,7 +20,7 @@ const toastType = ref<'success' | 'error'>('success');
 
 const { pictureFile, pictureSrc, pictureByte, errorPicture, handlePictureChange, removePicture } = usePictureUpload()
 
-const form = ref(<RoomForm>{
+const form = ref({
   roomName: '',
   roomDescription: '',
   roomPicture: undefined,
@@ -28,7 +28,7 @@ const form = ref(<RoomForm>{
   roomCapacity: 1,
   roomStar: 3,
   roomIsOpen: true
-});
+} as RoomForm);
 
 const errors = ref({
   roomName: '',
@@ -171,7 +171,9 @@ const goBack = () => {
 };
 
 const getStars = (count: number) => {
-  return '⭐'.repeat(count) + '☆'.repeat(5 - count);
+  const safeCount = Math.max(0, Math.min(5, Number(count) || 0));
+
+  return '⭐'.repeat(safeCount) + '☆'.repeat(5 - safeCount);
 };
 
 const showToastMessage = (message: string, type: 'success' | 'error') => {

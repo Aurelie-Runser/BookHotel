@@ -204,7 +204,7 @@ onMounted(() => {
               {{ room.roomIsOpen === false ? 'Indisponible' : 'Réserver cette chambre' }}
             </button>
 
-            <p v-if="room.roomIsOpen === false" class="text-[11px] text-gray-500 text-center">
+            <p v-if="room.roomIsOpen === false" id="text-room-not-open" class="text-[11px] text-gray-500 text-center">
               Cette chambre n'est pas disponible à la réservation pour le moment.
             </p>
 
