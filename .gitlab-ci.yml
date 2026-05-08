@@ -76,6 +76,7 @@ sonarqube-backend:
       - sonar-scanner/
   script:
     - cd backend
+    - dotnet tool install --global coverlet.console
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
     - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL" /d:sonar.exclusions="**/k6/**, **/Migrations/**"
@@ -284,6 +285,7 @@ sonarqube-frontend:
       - sonar-scanner/
   script:
     - cd frontend
+    - npm run test -- --coverage
     - sonar-scanner
       -Dsonar.host.url="${SONAR_HOST_URL}"
       -Dsonar.token="${SONAR_TOKEN_FRONT}"
