@@ -53,7 +53,12 @@ describe("CustomDatePicker", () => {
 
     const days = wrapper
       .findAll("button")
-      .filter((b) => b.text().match(/^\d+$/));
+      .filter(
+        (b) =>
+          b.text().match(/^\d+$/) &&
+          !b.attributes("disabled") &&
+          !b.classes().includes("invisible"),
+      );
 
     await days[10].trigger("click");
 
@@ -69,7 +74,12 @@ describe("CustomDatePicker", () => {
 
     const days = wrapper
       .findAll("button")
-      .filter((b) => b.text().match(/^\d+$/));
+      .filter(
+        (b) =>
+          b.text().match(/^\d+$/) &&
+          !b.attributes("disabled") &&
+          !b.classes().includes("invisible"),
+      );
 
     await days[10].trigger("click"); // start
     await days[15].trigger("click"); // end
@@ -86,7 +96,12 @@ describe("CustomDatePicker", () => {
 
     const days = wrapper
       .findAll("button")
-      .filter((b) => b.text().match(/^\d+$/));
+      .filter(
+        (b) =>
+          b.text().match(/^\d+$/) &&
+          !b.attributes("disabled") &&
+          !b.classes().includes("invisible"),
+      );
 
     await days[10].trigger("click"); // start
     await days[12].trigger("click"); // end
@@ -105,7 +120,12 @@ describe("CustomDatePicker", () => {
 
     const days = wrapper
       .findAll("button")
-      .filter((b) => b.text().match(/^\d+$/));
+      .filter(
+        (b) =>
+          b.text().match(/^\d+$/) &&
+          !b.attributes("disabled") &&
+          !b.classes().includes("invisible"),
+      );
 
     await days[10].trigger("click");
     await days[15].trigger("click");
