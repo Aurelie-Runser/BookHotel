@@ -35,8 +35,6 @@ tests-unit-backend:
     - dotnet test BookHotel.Tests.Units
   dependencies:
     - build-backend
-  rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
 
 tests-integration-backend:
@@ -80,7 +78,7 @@ sonarqube-backend:
     - cd backend
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
-    - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL"
+    - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL" /d:sonar.exclusions="**/k6/**, **/Migrations/**"
     - dotnet build --no-incremental
     - coverlet .\BookHotel.Tests.Units\bin\Debug\net8.0\BookHotel.Tests.Units.dll --target "dotnet" --targetargs "test --no-build" -f json -o coverage-unit.json
     - coverlet .\BookHotelApi.Tests.Integration\bin\Debug\net8.0\BookHotelApi.Tests.Integration.dll --target "dotnet" --targetargs "test --no-build" -f opencover -o coverage.xml --merge-with coverage-unit.json
