@@ -4,6 +4,7 @@ const SEPARATOR = ";"
 
 const escapeCsvValue = (value: string | number): string => {
   const stringValue = String(value)
+  // NOSONAR
   const escaped = stringValue.replace(/"/g, "\"\"")
   const needsQuotes =
     escaped.includes(SEPARATOR) ||

@@ -2,9 +2,8 @@ import apiClient from '@/infrastructure/utils/apiClient'
 import type { UserDto, UserCreateDto, UserLoginDto, UserUpdateDto } from '@/domain/models/userModels'
 
 function initStorage(token: string, role: string) {
-    const cleanToken = JSON.stringify(token).replace(/"/g, '')
-    document.cookie = `token=${cleanToken}; path=/; max-age=${10 * 60 * 60}; SameSite=Strict`
-    localStorage.setItem('role', JSON.stringify(role).replace(/"/g, ''))
+    document.cookie = `token=${token}; path=/; max-age=${10 * 60 * 60}; SameSite=Strict`
+    localStorage.setItem('role', role)
     window.dispatchEvent(new Event('storage'));
 }
 

@@ -74,7 +74,7 @@ onMounted(async () => {
       ...response,
       userPassword: undefined,
     };
-    originalUser.value = JSON.parse(JSON.stringify(toRaw(user.value)));
+    originalUser.value = structuredClone(toRaw(user.value));
     try {
       bookings.value = await bookingService.getByUser();
     } catch {
@@ -106,7 +106,7 @@ const updateForm = async () => {
       await UpdateUser(toRaw(user.value));
       showToastMessage("Compte bien mis à jour", "success");
 
-      originalUser.value = JSON.parse(JSON.stringify(toRaw(user.value)));
+      originalUser.value = structuredClone(toRaw(user.value));
     } catch (err: any) {
       showToastMessage("Échec de la modification.", "error");
     }

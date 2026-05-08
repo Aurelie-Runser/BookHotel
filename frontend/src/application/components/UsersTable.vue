@@ -23,7 +23,7 @@ onMounted(async () => {
   try {
     const response = await GetUsersAdmin();
     users.value = response.users;
-    originalUsers.value = JSON.parse(JSON.stringify(users.value));
+    originalUsers.value = structuredClone(users.value);
     roles.value = response.roles;
   } catch (error: any) {
     showToastMessage(
@@ -68,7 +68,7 @@ const updateForm = async () => {
     } else {
       await UpdateUsersAdmin(changedUsers);
       showToastMessage("Utilisateurs mises à jours avec succès", "success");
-      originalUsers.value = JSON.parse(JSON.stringify(users.value));
+      originalUsers.value = structuredClone(users.value);
     }
   } catch (err: any) {
     showToastMessage("Erreur lors de l'enregistrement des modifications.", "error");
