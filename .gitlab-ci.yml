@@ -66,23 +66,31 @@ tests-integration-backend:
 sonarqube-backend:
   stage: sonarqube
   image: mcr.microsoft.com/dotnet/sdk:8.0
+  services:
+    - name: docker:27.5.1-dind
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    CI: "true"
   cache:
     policy: pull
     key: "sonar-cache-$CI_COMMIT_REF_SLUG"
     paths:
       - "${SONAR_USER_HOME}/cache"
       - sonar-scanner/
-  script:
+  before_script:
     - cd backend
+    - dotnet restore
+    - apt-get update && apt-get install -y docker.io
+  script:
     - dotnet tool install --global coverlet.console
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
     - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL" /d:sonar.exclusions="**/k6/**, **/Migrations/**"
     - dotnet build --no-incremental
-    - coverlet .\BookHotel.Tests.Units\bin\Debug\net8.0\BookHotel.Tests.Units.dll --target "dotnet" --targetargs "test --no-build" -f json -o coverage-unit.json
-    - coverlet .\BookHotelApi.Tests.Integration\bin\Debug\net8.0\BookHotelApi.Tests.Integration.dll --target "dotnet" --targetargs "test --no-build" -f opencover -o coverage.xml --merge-with coverage-unit.json
+    - coverlet ./BookHotel.Tests.Units/bin/Debug/net8.0/BookHotel.Tests.Units.dll --target "dotnet" --targetargs "test --no-build" -f json -o coverage-unit.json
+    - coverlet ./BookHotelApi.Tests.Integration/bin/Debug/net8.0/BookHotelApi.Tests.Integration.dll --target "dotnet" --targetargs "test --no-build" -f opencover -o coverage.xml --merge-with coverage-unit.json
     - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN_BACK"
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
