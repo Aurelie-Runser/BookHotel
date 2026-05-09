@@ -111,12 +111,8 @@ docker-build-backend-api:
         export TAG="prod"
       fi
 
-    - docker build \
-        --build-arg WSDL_URL="$WSDL" \
-        -t book-hotel--backend-api:$TAG \
-        ./backend/BookHotel.Api
-
-    - docker save -o backend-api.tar book-hotel--backend-api:$TAG
+    - docker build --build-arg WSDL_URL="$WSDL" -t backend-api:$TAG ./backend/BookHotel.Api
+    - docker save -o backend-api.tar backend-api:$TAG
   artifacts:
     paths:
       - backend-api.tar
@@ -186,11 +182,8 @@ docker-build-backend-analyses:
         export TAG="prod"
       fi
 
-    - docker build \
-        -t book-hotel--backend-analyses:$TAG \
-        ./backend/BookHotel.Analyses
-
-    - docker save -o backend-analyses.tar book-hotel--backend-analyses:$TAG
+    - docker build -t backend-analyses:$TAG ./backend/BookHotel.Analyses
+    - docker save -o backend-analyses.tar backend-analyses:$TAG
   artifacts:
     paths:
       - backend-analyses.tar
@@ -339,12 +332,8 @@ docker-build-frontend:
         export TAG="prod"
       fi
 
-    - docker build \
-        --build-arg VITE_API_URL="$API_URL" \
-        -t book-hotel--frontend:$TAG \
-        ./frontend
-
-    - docker save -o frontend.tar book-hotel--frontend:$TAG
+    - docker build --build-arg VITE_API_URL="$API_URL" -t frontend:$TAG ./frontend
+    - docker save -o frontend.tar frontend:$TAG
   artifacts:
     paths:
       - frontend.tar
