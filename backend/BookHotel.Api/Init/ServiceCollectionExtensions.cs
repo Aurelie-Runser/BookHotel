@@ -20,11 +20,11 @@ namespace BookHotelApi.Init
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
             string connectionString,
-            string corsUrlAuthorize,
+            string frontendUrl,
             string jwtIssuer,
             string jwtAudience,
             string jwtSecret,
-            string serviceAnalysesUrl
+            string backendAnalysesUrl
         )
         {
             // DbContext
@@ -34,7 +34,7 @@ namespace BookHotelApi.Init
             // Connection Service Analyses
             services.AddHttpClient("AnalysesClient", client =>
             {
-                client.BaseAddress = new Uri(serviceAnalysesUrl);
+                client.BaseAddress = new Uri(backendAnalysesUrl);
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
 
@@ -62,7 +62,7 @@ namespace BookHotelApi.Init
             {
                 options.AddPolicy("AllowGateway", policy =>
                 {
-                    policy.WithOrigins(corsUrlAuthorize)
+                    policy.WithOrigins(frontendUrl)
                           .AllowAnyMethod()
                           .AllowAnyHeader();
                 });

@@ -3,11 +3,11 @@ namespace BookHotelApi.Init
     public class AppConfiguration
     {
         public string ConnectionString { get; private set; } = string.Empty;
-        public string corsUrlAuthorize { get; private set; } = string.Empty;
+        public string frontendUrl { get; private set; } = string.Empty;
         public string jwtIssuer { get; private set; } = string.Empty;
         public string jwtAudience { get; private set; } = string.Empty;
         public string jwtSecret { get; private set; } = string.Empty;
-        public string serviceAnalysesUrl { get; private set; } = string.Empty;
+        public string backendAnalysesUrl { get; private set; } = string.Empty;
         
         public static AppConfiguration LoadFromEnvironment()
         {
@@ -15,30 +15,19 @@ namespace BookHotelApi.Init
 
             // --- BDD ---
             var defaultConn = Environment.GetEnvironmentVariable("DEFAULT_CONNECTION");
-            var scalingoUrl = Environment.GetEnvironmentVariable("SCALINGO_POSTGRESQL_URL");
 
-            if (!string.IsNullOrWhiteSpace(scalingoUrl))
-            {
-                var uri = new Uri(scalingoUrl);
-                var userInfo = uri.UserInfo.Split(':');
 
-                config.ConnectionString =
-                    $"Host={uri.Host};Port={uri.Port};Database={uri.AbsolutePath.TrimStart('/')};Username={userInfo[0]};Password={userInfo[1]};SslMode=Prefer";
-            }
-            else if (!string.IsNullOrWhiteSpace(defaultConn))
-            {
-                config.ConnectionString = defaultConn;
-            }
-
-            if (string.IsNullOrWhiteSpace(config.ConnectionString))
+            if (string.IsNullOrWhiteSpace(defaultConn))
                 throw new InvalidOperationException("La variable pour la Base De Donnée est manquante.");
 
+            config.ConnectionString = defaultConn;
+
             // --- Cors Url ---
-            var corsUrlAuthorize = Environment.GetEnvironmentVariable("CORS_URL_AUTHORIZE");
-            if (string.IsNullOrWhiteSpace(corsUrlAuthorize))
+            var frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL");
+            if (string.IsNullOrWhiteSpace(frontendUrl))
                 throw new InvalidOperationException("La variable pour le Gateway est manquante.");
 
-            config.corsUrlAuthorize = corsUrlAuthorize;
+            config.frontendUrl = frontendUrl;
 
             // Check variables JWT_???
             var jwt_issuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
@@ -57,11 +46,11 @@ namespace BookHotelApi.Init
             config.jwtAudience = jwt_audience;
             config.jwtSecret = jwt_secret;
 
-            var service_analyses_url = Environment.GetEnvironmentVariable("SERVICE_ANALYSES_URL");
-            if (string.IsNullOrWhiteSpace(service_analyses_url))
-                throw new InvalidOperationException("La variable SERVICE_ANALYSES_URL manquante.");
+            var backendAnalysesUrl = Environment.GetEnvironmentVariable("BACKEND_ANALYSES_URL");
+            if (string.IsNullOrWhiteSpace(backendAnalysesUrl))
+                throw new InvalidOperationException("La variable BACKEND_ANALYSES_URL manquante.");
             
-            config.serviceAnalysesUrl = service_analyses_url;
+            config.backendAnalysesUrl = backendAnalysesUrl;
 
             var stripe_secrete_key = Environment.GetEnvironmentVariable("STRIPE_SECRET_KEY");
             if (string.IsNullOrWhiteSpace(stripe_secrete_key))

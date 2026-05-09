@@ -12,7 +12,6 @@ namespace BookHotelApi.Services
         {
             StripeConfiguration.ApiKey = Environment.GetEnvironmentVariable("STRIPE_SECRET_KEY");
             _frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL")
-                ?? Environment.GetEnvironmentVariable("CORS_URL_AUTHORIZE")
                 ?? "http://localhost:5173";
         }
 

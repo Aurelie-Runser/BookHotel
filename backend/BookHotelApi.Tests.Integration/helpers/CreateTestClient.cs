@@ -19,8 +19,8 @@ public static class TestClientHelper
     {
         // Variables d'environnement nécessaires pour le serveur
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Test");
-        Environment.SetEnvironmentVariable("CORS_URL_AUTHORIZE", "/");
-        Environment.SetEnvironmentVariable("SERVICE_ANALYSES_URL", "http://book-hotel--back--analyses:8081/");
+        Environment.SetEnvironmentVariable("FRONTEND_URL", "/");
+        Environment.SetEnvironmentVariable("BACKEND_ANALYSES_URL", "http://book-hotel--back--analyses:8081/");
 
         // IMPORTANT : récupère la connection string depuis le DbContext du test
         Environment.SetEnvironmentVariable("DEFAULT_CONNECTION", context.Database.GetConnectionString());

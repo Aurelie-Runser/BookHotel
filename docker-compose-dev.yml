@@ -34,12 +34,14 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8080
-      - CORS_URL_AUTHORIZE=http://localhost:5173
-      - SERVICE_ANALYSES_URL=http://book-hotel--back--analyses--dev:8081/
+      - FRONTEND_URL=http://localhost:5173
+      - BACKEND_ANALYSES_URL=http://book-hotel--back--analyses--dev:8081/
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - JWT_ISSUER=BookHotelApi
       - JWT_AUDIENCE=http://localhost:5005
       - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
     networks:
       - bookhotel
     depends_on:
@@ -65,7 +67,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8081
-      - CORS_URL_AUTHORIZE=http://localhost:5005
+      - BACKEND_API_URL=http://localhost:5005
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - JWT_ISSUER=BookHotelApi
       - JWT_AUDIENCE=http://localhost:5005

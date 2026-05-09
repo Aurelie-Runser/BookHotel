@@ -17,7 +17,7 @@ namespace BookHotelAnalyses.Init
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
             string connectionString,
-            string corsUrlAuthorize
+            string backendApiUrl
         )
         {
             // DbContext
@@ -44,7 +44,7 @@ namespace BookHotelAnalyses.Init
             {
                 options.AddPolicy("AllowCors", policy =>
                 {
-                    policy.WithOrigins(corsUrlAuthorize)
+                    policy.WithOrigins(backendApiUrl)
                           .AllowAnyMethod()
                           .AllowAnyHeader();
                 });
