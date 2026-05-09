@@ -135,7 +135,7 @@ docker-push-backend-api:
       if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
         TAG_SUFFIX="dev"
       else
-        TAG_SUFFIX=""
+        TAG_SUFFIX="prod"
       fi
 
     - docker tag backend-api:$TAG_SUFFIX $CI_REGISTRY_IMAGE:backend-api-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
@@ -206,7 +206,7 @@ docker-push-backend-analyses:
       if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
         TAG_SUFFIX="dev"
       else
-        TAG_SUFFIX=""
+        TAG_SUFFIX="prod"
       fi
 
     - docker tag backend-analyses:$TAG_SUFFIX $CI_REGISTRY_IMAGE:backend-analyses-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
@@ -356,7 +356,7 @@ docker-push-frontend:
       if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
         TAG_SUFFIX="dev"
       else
-        TAG_SUFFIX=""
+        TAG_SUFFIX="prod"
       fi
 
     - docker tag frontend:$TAG_SUFFIX $CI_REGISTRY_IMAGE:frontend-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
