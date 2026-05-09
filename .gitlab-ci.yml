@@ -102,7 +102,8 @@ docker-build-backend-api:
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build -t book-hotel--backend-api ./backend/BookHotel.Api
+    - echo "WSDL_URL=$WSDL_URL"
+    - docker build --build-arg WSDL_URL="$WSDL_URL" -t book-hotel--backend-api ./backend/BookHotel.Api
     - docker save -o book-hotel--backend-api.tar book-hotel--backend-api
   artifacts:
     paths:
@@ -198,10 +199,7 @@ docker-build-backend-analyses:
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build
-      --build-arg WSDL_URL="$WSDL_URL"
-      -t book-hotel--backend-analyses
-      ./backend/BookHotel.Analyses
+    - docker build -t book-hotel--backend-analyses ./backend/BookHotel.Analyses
 
     - docker save -o book-hotel--backend-analyses.tar book-hotel--backend-analyses
   artifacts:
@@ -369,11 +367,8 @@ docker-build-frontend:
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build
-      --build-arg VITE_API_URL="$VITE_API_URL"
-      -t book-hotel--frontend
-      ./frontend
-      
+    - docker build --build-arg VITE_API_URL="$VITE_API_URL" -t book-hotel--frontend ./frontend
+
     - docker save -o book-hotel--frontend.tar book-hotel--frontend
   artifacts:
     paths:
