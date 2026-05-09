@@ -107,7 +107,7 @@ docker-build-backend-api:
         export WSDL=$WSDL_URL_DEV
         export TAG="dev"
       else
-        export WSDL=$WSDL_URL
+        export WSDL=$WSDL_URL_PROD
         export TAG="prod"
       fi
 
@@ -328,7 +328,7 @@ docker-build-frontend:
         export API_URL=$VITE_API_URL_DEV
         export TAG="dev"
       else
-        export API_URL=$VITE_API_URL
+        export API_URL=$VITE_API_URL_PROD
         export TAG="prod"
       fi
 
