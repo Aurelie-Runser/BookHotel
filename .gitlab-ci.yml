@@ -365,7 +365,10 @@ docker-build-frontend:
     - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - docker build -t book-hotel--frontend ./frontend
+    - docker build
+      --build-arg VITE_API_URL="$VITE_API_URL"
+      -t book-hotel--frontend
+      ./frontend
     - docker save -o book-hotel--frontend.tar book-hotel--frontend
   artifacts:
     paths:
