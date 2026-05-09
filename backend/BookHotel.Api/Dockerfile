@@ -6,6 +6,7 @@ WORKDIR /src
 
 # Build argument pour le WSDL
 ARG WSDL_URL
+RUN echo "BUILD ARG WSDL_URL=$WSDL_URL"
 
 # Copier le fichier projet pour tirer parti du cache
 COPY ["BookHotel.Api.csproj", "./"]
