@@ -154,7 +154,7 @@ deploy-render-backend-api:
   image: curlimages/curl:latest
   script:
     - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
+      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
         curl -X POST "$RENDER_DEPLOY_HOOK_API_DEV"
       else
         curl -X POST "$RENDER_DEPLOY_HOOK_API"
@@ -225,7 +225,7 @@ deploy-render-backend-analyses:
   image: curlimages/curl:latest
   script:
     - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
+      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
         curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES_DEV"
       else
         curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES"
@@ -375,7 +375,7 @@ deploy-render-frontend:
   image: curlimages/curl:latest
   script:
     - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
+      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
         curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND_DEV"
       else
         curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND"
