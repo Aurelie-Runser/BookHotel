@@ -24,7 +24,7 @@ namespace BookHotelAnalyses
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.corsUrlAuthorize);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.backendApiUrl);
 
                 // --- Build app ---
                 var app = builder.Build();

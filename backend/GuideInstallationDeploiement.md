@@ -119,14 +119,14 @@ Des variables sont aussi présentes dans les `docker-compoes` et uniques à chaq
 #### Pour le service Api
 | Variable | Description |
 |----------|-------------|
-| CORS_URL_AUTHORIZE | URL du frontend BookHotel |
-| SERVICE_ANALYSES_URL | URL du service Analyses |
+| FRONTEND_URL | URL du frontend BookHotel |
+| BACKEND_ANALYSES_URL | URL du service Analyses |
 | WSDL_URL | URL du service Analyses + "/AnalysesService.svc?wsdl" |
 
 #### Pour le service Analyses
 | Variable | Description |
 |----------|-------------|
-| CORS_URL_AUTHORIZE | URL du service Api |
+| BACKEND_API_URL | URL du service Api |
 
 
 ## Lancement Local

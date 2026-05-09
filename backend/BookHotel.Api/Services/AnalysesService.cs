@@ -15,7 +15,7 @@ namespace BookHotelApi.Services
         public AnalysesService(IWebHostEnvironment env, IMemoryCache cache)
         {
             _cache = cache;
-            var baseUrl = Environment.GetEnvironmentVariable("SERVICE_ANALYSES_URL");
+            var baseUrl = Environment.GetEnvironmentVariable("BACKEND_ANALYSES_URL");
 
             if (env.IsDevelopment())
             {
