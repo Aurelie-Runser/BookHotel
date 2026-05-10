@@ -21,9 +21,11 @@ const emit = defineEmits(['close'])
       v-if="show"
       class="fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg flex items-center gap-3 z-50"
       :class="type === 'success' ? 'bg-green-600 text-white' : 'bg-red-600 text-white'"
-      role="alert"
+      :role="type === 'error' ? 'alert' : 'status'"
+      :aria-live="type === 'error' ? 'assertive' : 'polite'"
+      aria-atomic="true"
     >
-      <span class="text-xl">
+      <span class="text-xl" aria-hidden="true">
         {{ type === 'success' ? '✓' : '✕' }}
       </span>
       <span>{{ message }}</span>
