@@ -58,6 +58,7 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
               <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 text-sm">@</span>
               <input
                 id="Email"
+                name="Email"
                 v-model="loginRequest.email"
                 type="email"
                 required
@@ -73,6 +74,7 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
               <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 text-sm">•••</span>
               <input
                 id="Password"
+                name="Password"
                 v-model="loginRequest.password"
                 type="password"
                 minlength="3"
