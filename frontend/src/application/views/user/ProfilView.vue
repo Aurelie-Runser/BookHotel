@@ -256,7 +256,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
     <!-- Breadcrumb -->
     <div class="flex items-center gap-2 text-sm mb-4 px-4 py-2 bg-gray-100 rounded-lg">
       <RouterLink to="/" class="text-gray-600">🏠</RouterLink>
-      <span aria-label="separateur"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
+      <span aria-hidden="true" focusable="false"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
           class="w-4 h-4 text-gray-500">
           <path fill="currentColor" d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z" />
         </svg></span>
