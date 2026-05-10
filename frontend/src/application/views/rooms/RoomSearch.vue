@@ -1,12 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
+import { ref, computed, onMounted } from "vue";
 import { roomService } from "@/domain/services/roomService";
 import type { Room } from "@/domain/models/roomModels";
 import ToastComp from "@/application/components/ToastComp.vue";
-
-const route = useRoute();
-const router = useRouter();
 
 const rooms = ref<Room[]>([]);
 const loading = ref(false);
@@ -71,10 +67,6 @@ const resetFilters = () => {
     minStar: undefined,
     roomName: "",
   };
-};
-
-const getStars = (count: number) => {
-  return "⭐".repeat(count);
 };
 
 onMounted(() => {
@@ -398,7 +390,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   <img
                     v-if="room.roomPictureUrl"
                     :src="`data:image/png;base64,${room.roomPictureUrl}`"
-                    alt="photo de la chambre"
+                    :alt="`Photo de la chambre ${room.roomName}`"
                     class="w-full h-full object-cover"
                   />
                   <span v-else class="text-7xl">🏨</span>
@@ -411,7 +403,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       aria-hidden="true"
                       class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold text-yellow-400 bg-black/40 backdrop-blur"
                     >
-                      {{ getStars(room.roomStar) }}
+                      {{ "⭐" . repeat(room.roomStar) }}
                     </span>
                   </div>
                 </div>

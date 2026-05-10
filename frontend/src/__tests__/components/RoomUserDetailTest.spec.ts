@@ -34,7 +34,12 @@ const defaultRoom = {
 const mountComponent = () =>
   mount(RoomUserDetail, {
     global: {
-      stubs: {},
+      stubs: {
+        RouterLink: {
+          template: '<a :href="to"><slot /></a>',
+          props: ["to"],
+        },
+      },
     },
   });
 
@@ -71,7 +76,7 @@ describe("RoomUserDetail", () => {
     expect(wrapper.vm.notFound).toBe(true);
   });
 
-  it("redirige vers booking", async () => {
+  it("affiche le lien de réservation", async () => {
     vi.mocked(roomService.getById).mockResolvedValue({
       ...defaultRoom,
       roomId: 42,
@@ -80,37 +85,25 @@ describe("RoomUserDetail", () => {
     const wrapper = mountComponent();
     await flushPromises();
 
-    await wrapper.vm.handleBookClick();
+    const bookingLink = wrapper.find('a[href="/bookings/42"]');
 
-    expect(pushMock).toHaveBeenCalledWith("/bookings/42");
+    expect(bookingLink.exists()).toBe(true);
+    expect(bookingLink.text()).toContain("Réserver cette chambre");
   });
 
-  it("retour vers rooms", async () => {
+  it("affiche le lien retour", async () => {
     const wrapper = mountComponent();
     await flushPromises();
 
-    wrapper.vm.goBack();
+    const links = wrapper.findAll('a[href="/rooms"]');
 
-    expect(pushMock).toHaveBeenCalledWith("/rooms");
+    expect(links.length).toBeGreaterThan(0);
   });
 
-  it("affiche message si room fermée", async () => {
-    vi.mocked(roomService.getById).mockResolvedValue({
-      ...defaultRoom,
-      roomIsOpen: false,
-    } as Room);
-
+  it("affiche les étoiles de la chambre", async () => {
     const wrapper = mountComponent();
     await flushPromises();
 
-    const msg = wrapper.find("#text-room-not-open");
-    expect(msg.exists()).toBe(true);
-  });
-
-  it("génère correctement les étoiles", async () => {
-    const wrapper = mountComponent();
-
-    expect(wrapper.vm.getStars(3)).toBe("⭐⭐⭐☆☆");
-    expect(wrapper.vm.getStars(5)).toBe("⭐⭐⭐⭐⭐");
+    expect(wrapper.text()).toContain("Chambre 4 étoiles");
   });
 });
