@@ -45,7 +45,7 @@ onMounted(() => {
       <span class="sr-only">
         Chargement de la chambre...
       </span>
-      <div aria-hidden="true" class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-5 py-6">
+      <div aria-hidden="true" focusable="false" class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-5 py-6">
         <div class="animate-pulse space-y-4">
           <div class="h-4 bg-gray-200 rounded w-32"></div>
           <div class="h-64 bg-gray-200 rounded-2xl"></div>
@@ -73,13 +73,9 @@ onMounted(() => {
     </div>
 
     <div v-else-if="room" class="max-w-7xl mx-auto px-4 py-6 space-y-5">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <RouterLink to="/rooms"
-          class="text-xs font-medium text-blue-700 hover:text-blue-800"
-        >
+        <RouterLink to="/rooms" class="block mb-4 text-xs font-medium text-blue-700 hover:text-blue-800">
           ← Retour à la liste des chambres
         </RouterLink>
-      </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section class="lg:col-span-2 space-y-4">
