@@ -245,9 +245,9 @@ watch(filters, () => {
       </div>
     </div>
 
-    <div id="map" style="height: 550px;" class="relative rounded-lg"></div>
+    <div id="map" style="height: 550px;" class="relative rounded-lg z-40"></div>
 
-    <div class="hidden sm:flex flex-col items-end gap-1 absolute bottom-6 -right-12">
+    <div class="flex flex-col items-end gap-1 absolute z-50 bottom-4 right-4">
       <span class="px-2.5 py-1 rounded-full bg-white/95 border border-white/80 text-[11px] font-medium text-slate-700 shadow-sm">
         La Doc
       </span>
@@ -256,8 +256,9 @@ watch(filters, () => {
         target="_blank"
         rel="noopener noreferrer"
         class="flex items-center justify-center w-11 h-11 rounded-full bg-blue-600 border border-white/70 shadow-lg shadow-blue-950/10 text-white hover:bg-blue-500 transition-colors"
+        aria-label="Documentation utilisateur : Guide pour savoir comment utiliser ce site."
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24">
+        <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24">
           <path fill="currentColor" d="M12 20q-1.2-.95-2.6-1.475T6.5 18q-1.05 0-2.062.275T2.5 19.05q-.525.275-1.012-.025T1 18.15V6.1q0-.275.138-.525T1.55 5.2q1.15-.6 2.4-.9T6.5 4q1.85 0 3.15.425t2.8 1.3q.275.15.413.35T13 6.6v10.45q1.1-.525 2.213-.788T17.5 16q.9 0 1.763.15T21 16.6V4.575q.375.125.738.275t.712.35q.275.125.413.375T23 6.1v12.05q0 .575-.488.875t-1.012.025q-.925-.5-1.937-.775T17.5 18q-1.5 0-2.9.525T12 20m3.5-6V3l3-1v11z"/>
         </svg>
       </a>
