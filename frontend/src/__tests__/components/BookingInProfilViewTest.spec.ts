@@ -55,10 +55,11 @@ const mountProfil = () =>
     },
   });
 
-describe("ProfilView - bookings (coverage renforcée)", () => {
+describe("ProfilView - bookings", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01"));
   });
 
   it("affiche les bookings", async () => {
@@ -140,9 +141,7 @@ describe("ProfilView - bookings (coverage renforcée)", () => {
     const wrapper = mountProfil();
     await flushPromises();
 
-    const buttons = wrapper.findAll("button");
-
-    const deleteBtn = buttons.find((b) => b.text().includes("Supprimer"));
+    const deleteBtn = wrapper.find("button#delete-booking");
 
     expect(deleteBtn).toBeTruthy();
 

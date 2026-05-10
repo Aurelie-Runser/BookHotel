@@ -129,9 +129,12 @@ const deleteBooking = async (bookingId: number) => {
   }
 }
 
-const startEdit = async (bookingId: number, event: MouseEvent) => {
+const startEdit = async (bookingId: number, event?: MouseEvent) => {
   loadingEdit.value = true;
-  lastFocusedButton.value = event.currentTarget as HTMLElement
+  
+  if (event?.currentTarget) {
+    lastFocusedButton.value = event.currentTarget as HTMLElement;
+  }
 
   try {
     editingBookingId.value = bookingId;
@@ -402,6 +405,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       <button
                         @click="deleteBooking(b.bookingId)"
                         type="button"
+                        id="delete-booking"
                         :disabled="!canDelete(b)"
                         class="btn border text-xs py-1 px-2 flex items-center gap-1"
                         :class="canDelete(b) ? 'border-red-600 text-red-600 hover:bg-red-100' : 'border-gray-600 text-gray-700 cursor-not-allowed'"
