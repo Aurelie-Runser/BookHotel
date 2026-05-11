@@ -41,7 +41,11 @@ tests-unit-backend:
 tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
+  services:
+    - name: docker:dind
   variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
     POSTGRES_DB: "postgres"
     POSTGRES_USER: "user"
     POSTGRES_PASSWORD: "password"
