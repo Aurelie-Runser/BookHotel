@@ -41,16 +41,22 @@ tests-unit-backend:
 tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
+  services:
+    - name: docker:27.5.1-dind
   variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
     POSTGRES_DB: "postgres"
     POSTGRES_USER: "user"
     POSTGRES_PASSWORD: "password"
-    DOCKER_HOST: "unix:///var/run/docker.sock"
-    TESTCONTAINERS_RYUK_DISABLED: "true"
     CI: "true"
-  script:
+  before_script:
     - cd backend
     - dotnet restore
+    - apt-get update && apt-get install -y docker.io
+    - docker info
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
     - dotnet test BookHotelApi.Tests.Integration
   dependencies:
     - build-backend
@@ -88,7 +94,13 @@ sonarqube-backend:
 docker-build-backend-api:
   stage: docker-build
   image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_TLS_CERTDIR: ""
   before_script:
+    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - |
@@ -112,7 +124,11 @@ docker-build-backend-api:
 docker-push-backend-api:
   stage: docker-push
   image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
   before_script:
+    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker load -i backend-api.tar
@@ -153,7 +169,13 @@ deploy-render-backend-api:
 docker-build-backend-analyses:
   stage: docker-build
   image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_TLS_CERTDIR: ""
   before_script:
+    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - |
@@ -175,7 +197,11 @@ docker-build-backend-analyses:
 docker-push-backend-analyses:
   stage: docker-push
   image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
   before_script:
+    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker load -i backend-analyses.tar
@@ -211,6 +237,9 @@ deploy-render-backend-analyses:
       fi
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+
+
+
 
 
 
@@ -290,7 +319,13 @@ sonarqube-frontend:
 docker-build-frontend:
   stage: docker-build
   image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
+  variables:
+    DOCKER_TLS_CERTDIR: ""
   before_script:
+    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - |
@@ -314,7 +349,11 @@ docker-build-frontend:
 docker-push-frontend:
   stage: docker-push
   image: docker:27.5.1
+  services:
+    - name: docker:27.5.1-dind
+      command: ["--tls=false"]
   before_script:
+    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker load -i frontend.tar
@@ -350,7 +389,6 @@ deploy-render-frontend:
       fi
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-
 
 
 
