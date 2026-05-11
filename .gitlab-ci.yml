@@ -358,8 +358,8 @@ pre-docker-push:
     - echo "Tous les builds Docker ont réussi"
   needs:
     - job: docker-build-backend-api
-      artifacts: true
     - job: docker-build-backend-analyses
-      artifacts: true
     - job: docker-build-frontend
-      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
