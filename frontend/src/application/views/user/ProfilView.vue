@@ -254,14 +254,40 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 <template>
   <main>
     <!-- Breadcrumb -->
-    <div class="flex items-center gap-2 text-sm mb-4 px-4 py-2 bg-gray-100 rounded-lg">
-      <RouterLink to="/" class="text-gray-600">🏠</RouterLink>
-      <span aria-hidden="true" focusable="false"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
-          class="w-4 h-4 text-gray-500">
-          <path fill="currentColor" d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z" />
-        </svg></span>
-      <span class="text-gray-600">Mon profil</span>
-    </div>
+    <nav
+        aria-label="Fil d'Ariane"
+        class="mb-4 px-4 py-2 bg-gray-100 rounded-lg"
+      >
+        <ol class="flex items-center gap-2 text-sm">
+          <li>
+            <RouterLink to="/" class="text-gray-600">
+              <span class="sr-only">Accueil</span>
+              <span aria-hidden="true">🏠</span>
+            </RouterLink>
+          </li>
+
+          <li aria-hidden="true">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              class="w-4 h-4 text-gray-500"
+            >
+              <path
+                fill="currentColor"
+                d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z"
+              />
+            </svg>
+          </li>
+
+          <li>
+            <span aria-current="page" class="text-gray-600">
+              Mon Profil
+            </span>
+          </li>
+        </ol>
+      </nav>
 
     <LoadIcon v-if="loading" />
 

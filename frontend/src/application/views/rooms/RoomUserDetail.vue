@@ -55,7 +55,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div v-else-if="notFound" aria-live="assertive" class="max-w-7xl mx-auto px-4 py-16 flex items-center justify-center">
+    <div v-else-if="notFound" aria-live="assertive" class="flex items-center justify-center">
       <section class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-8 py-10 text-center max-w-md w-full">
         <div class="text-6xl mb-4">😕</div>
         <h1 class="text-2xl font-bold text-gray-900 mb-2">
@@ -72,7 +72,7 @@ onMounted(() => {
       </section>
     </div>
 
-    <div v-else-if="room" class="max-w-7xl mx-auto px-4 py-6 space-y-5">
+    <div v-else-if="room" class="space-y-5">
         <RouterLink to="/rooms" class="block mb-4 text-xs font-medium text-blue-700 hover:text-blue-800">
           ← Retour à la liste des chambres
         </RouterLink>

@@ -88,13 +88,21 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 </script>
 
 <template>
-  <div class="min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 pt-6 pb-3">
-      <div
-        class="flex items-center gap-2 text-sm mb-4 px-4 py-2 bg-gray-100 rounded-lg"
-      >
-        <RouterLink to="/" class="text-gray-600">🏠</RouterLink>
-        <span aria-hidden="true" focusable="false">
+  <main>
+    <!-- Breadcrumb -->
+    <nav
+      aria-label="Fil d'Ariane"
+      class="mb-4 px-4 py-2 bg-gray-100 rounded-lg"
+    >
+      <ol class="flex items-center gap-2 text-sm">
+        <li>
+          <RouterLink to="/" class="text-gray-600">
+            <span class="sr-only">Accueil</span>
+            <span aria-hidden="true">🏠</span>
+          </RouterLink>
+        </li>
+
+        <li aria-hidden="true">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="32"
@@ -107,45 +115,47 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z"
             />
           </svg>
-        </span>
-        <span class="text-gray-600">Les chambres</span>
+        </li>
+
+        <li>
+          <span aria-current="page" class="text-gray-600"> Les chambres </span>
+        </li>
+      </ol>
+    </nav>
+
+    <header
+      class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-lg shadow-blue-950/5 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+    >
+      <div>
+        <p
+          class="text-[11px] font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1"
+        >
+          Chambres
+        </p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
+          Trouvez votre séjour à Strasbourg
+        </h1>
+        <p class="text-xs sm:text-sm text-gray-500 mt-1">
+          Filtrez par prix, capacité et nombre d’étoiles pour affiner votre
+          recherche.
+        </p>
       </div>
-
-      <header
-        class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-lg shadow-blue-950/5 px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-      >
-        <div>
-          <p
-            class="text-[11px] font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1"
-          >
-            Chambres
-          </p>
-          <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
-            Trouvez votre séjour à Strasbourg
-          </h1>
-          <p class="text-xs sm:text-sm text-gray-500 mt-1">
-            Filtrez par prix, capacité et nombre d’étoiles pour affiner votre
-            recherche.
-          </p>
+      <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+        <div
+          class="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-3 py-1"
+        >
+          <span class="w-2 h-2 rounded-full bg-green-500"></span>
+          <span class="text-xs font-medium text-blue-700">
+            {{ filteredRooms.length }} chambre{{
+              filteredRooms.length > 1 ? "s" : ""
+            }}
+            disponible{{ filteredRooms.length > 1 ? "s" : "" }}
+          </span>
         </div>
-        <div class="flex flex-wrap items-center gap-3 sm:justify-end">
-          <div
-            class="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-3 py-1"
-          >
-            <span class="w-2 h-2 rounded-full bg-green-500"></span>
-            <span class="text-xs font-medium text-blue-700">
-              {{ filteredRooms.length }} chambre{{
-                filteredRooms.length > 1 ? "s" : ""
-              }}
-              disponible{{ filteredRooms.length > 1 ? "s" : "" }}
-            </span>
-          </div>
-        </div>
-      </header>
-    </div>
+      </div>
+    </header>
 
-    <div class="max-w-7xl mx-auto px-4 pb-8">
-      <div class="lg:grid lg:grid-cols-4 lg:gap-8">
+      <div class="py-4 lg:grid lg:grid-cols-4 lg:gap-8">
         <!-- Filtres Mobile -->
         <div class="lg:hidden mb-4">
           <button
@@ -327,7 +337,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     />
 
                     <span class="sr-only">
-                      {{ star }} étoile{{ star > 1 ? 's' : '' }}
+                      {{ star }} étoile{{ star > 1 ? "s" : "" }}
                     </span>
 
                     <span
@@ -348,7 +358,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
         </aside>
 
         <!-- Grille de chambres -->
-        <main class="lg:col-span-3">
+        <main class="lg:col-span-3 p-0">
           <!-- Loading -->
           <div
             v-if="loading"
@@ -356,9 +366,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
             role="status"
             aria-live="polite"
           >
-            <span class="sr-only">
-              Chargement des chambres...
-            </span>
+            <span class="sr-only"> Chargement des chambres... </span>
 
             <div
               v-for="i in 6"
@@ -403,7 +411,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       aria-hidden="true"
                       class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold text-yellow-400 bg-black/40 backdrop-blur"
                     >
-                      {{ "⭐" . repeat(room.roomStar) }}
+                      {{ "⭐".repeat(room.roomStar) }}
                     </span>
                   </div>
                 </div>
@@ -411,9 +419,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                 <div class="p-4 space-y-3">
                   <div class="flex items-start justify-between gap-2">
                     <div>
-                      <h3
-                        class="text-base font-semibold text-gray-900"
-                      >
+                      <h3 class="text-base font-semibold text-gray-900">
                         {{ room.roomName }}
                       </h3>
                       <p class="text-[11px] text-gray-500 mt-0.5">
@@ -431,13 +437,12 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     </p>
                   </div>
 
-                  <p
-                    class="text-gray-600 text-xs line-clamp-2"
-                  >
+                  <p class="text-gray-600 text-xs line-clamp-2">
                     {{ room.roomDescription }}
                   </p>
 
-                  <RouterLink :to="`/rooms/${room.roomId}`"
+                  <RouterLink
+                    :to="`/rooms/${room.roomId}`"
                     class="mt-1 w-full px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition flex items-center justify-center gap-1"
                   >
                     <svg
@@ -477,7 +482,6 @@ const showToastMessage = (message: string, type: "success" | "error") => {
           </div>
         </main>
       </div>
-    </div>
 
     <ToastComp
       :show="showToast"
@@ -485,7 +489,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
       :type="toastType"
       @close="showToast = false"
     />
-  </div>
+  </main>
 </template>
 
 <style scoped>
