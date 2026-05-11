@@ -1,5 +1,6 @@
 using BookHotelApi.Data;
 using BookHotelApi.Models;
+using DotNet.Testcontainers.Builders;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
@@ -24,12 +25,19 @@ public class TestDbFixture : IAsyncDisposable
             .WithDatabase($"testdb_{Guid.NewGuid()}")
             .WithUsername("test_user")
             .WithPassword("test_password")
+            .WithCleanUp(true)
+            .WithWaitStrategy(
+                Wait.ForUnixContainer()
+                    .UntilPortIsAvailable(5432)
+                    .UntilCommandIsCompleted("pg_isready")
+            )
             .Build();
     }
 
     public async Task InitializeAsync()
     {
-        await _postgresContainer.StartAsync();
+        await _postgresContainer.StartAsync()
+            .WaitAsync(TimeSpan.FromSeconds(60));
 
         var options = new DbContextOptionsBuilder<BookHotelApiContext>()
             .UseNpgsql(_postgresContainer.GetConnectionString())
