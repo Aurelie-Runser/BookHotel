@@ -28,23 +28,24 @@ public class TestDbFixture : IAsyncDisposable
             .WithCleanUp(true)
             .WithWaitStrategy(
                 Wait.ForUnixContainer()
-                    .UntilPortIsAvailable(5432)
-                    .UntilCommandIsCompleted("pg_isready")
+                .UntilPortIsAvailable(5432)
             )
             .Build();
     }
 
     public async Task InitializeAsync()
     {
-        await _postgresContainer.StartAsync()
-            .WaitAsync(TimeSpan.FromSeconds(60));
+        await _postgresContainer.StartAsync();
+
+        var conn = _postgresContainer.GetConnectionString();
+        Console.WriteLine(conn);
 
         var options = new DbContextOptionsBuilder<BookHotelApiContext>()
             .UseNpgsql(_postgresContainer.GetConnectionString())
             .Options;
 
         Context = new BookHotelApiContext(options);
-        await Context.Database.EnsureCreatedAsync();
+        await Context.Database.EnsureCreatedAsync(new CancellationTokenSource(TimeSpan.FromSeconds(30)).Token);
 
         // Seed minimal
         AdminRole = new Role { RoleName = "Administrateur" };
