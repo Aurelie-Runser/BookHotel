@@ -3,6 +3,7 @@ stages:
   - tests
   - sonarqube
   - docker-build
+  - pre-docker-push
   - docker-push
   - deploy
 
@@ -40,22 +41,14 @@ tests-unit-backend:
 tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
-  services:
-    - name: docker:27.5.1-dind
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
     POSTGRES_DB: "postgres"
     POSTGRES_USER: "user"
     POSTGRES_PASSWORD: "password"
     CI: "true"
-  before_script:
+  script:
     - cd backend
     - dotnet restore
-    - apt-get update && apt-get install -y docker.io
-    - docker info
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
-  script:
     - dotnet test BookHotelApi.Tests.Integration
   dependencies:
     - build-backend
@@ -134,7 +127,9 @@ docker-push-backend-api:
     - docker push $CI_REGISTRY_IMAGE:backend-api-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE:backend-api-$TAG_SUFFIX-latest
   needs:
-    - docker-build-backend-api
+    - pre-docker-push
+    - job: docker-build-backend-api
+      artifacts: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
@@ -195,7 +190,9 @@ docker-push-backend-analyses:
     - docker push $CI_REGISTRY_IMAGE:backend-analyses-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE:backend-analyses-$TAG_SUFFIX-latest
   needs:
-    - docker-build-backend-analyses
+    - pre-docker-push
+    - job: docker-build-backend-analyses
+      artifacts: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
@@ -212,9 +209,6 @@ deploy-render-backend-analyses:
       fi
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-
-
-
 
 
 
@@ -335,7 +329,9 @@ docker-push-frontend:
     - docker push $CI_REGISTRY_IMAGE:frontend-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
     - docker push $CI_REGISTRY_IMAGE:frontend-$TAG_SUFFIX-latest
   needs:
-    - docker-build-frontend
+    - pre-docker-push
+    - job: docker-build-frontend
+      artifacts: true
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
@@ -352,3 +348,18 @@ deploy-render-frontend:
       fi
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+
+
+
+
+pre-docker-push:
+  stage: docker-push
+  script:
+    - echo "Tous les builds Docker ont réussi"
+  needs:
+    - job: docker-build-backend-api
+      artifacts: true
+    - job: docker-build-backend-analyses
+      artifacts: true
+    - job: docker-build-frontend
+      artifacts: true
