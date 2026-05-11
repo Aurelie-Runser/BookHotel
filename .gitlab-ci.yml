@@ -353,7 +353,7 @@ deploy-render-frontend:
 
 
 pre-docker-push:
-  stage: docker-push
+  stage: pre-docker-push
   script:
     - echo "Tous les builds Docker ont réussi"
   needs:
