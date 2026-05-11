@@ -93,13 +93,7 @@ sonarqube-backend:
 docker-build-backend-api:
   stage: docker-build
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - |
@@ -123,11 +117,7 @@ docker-build-backend-api:
 docker-push-backend-api:
   stage: docker-push
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker load -i backend-api.tar
@@ -166,13 +156,7 @@ deploy-render-backend-api:
 docker-build-backend-analyses:
   stage: docker-build
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - |
@@ -194,11 +178,7 @@ docker-build-backend-analyses:
 docker-push-backend-analyses:
   stage: docker-push
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker load -i backend-analyses.tar
@@ -314,13 +294,7 @@ sonarqube-frontend:
 docker-build-frontend:
   stage: docker-build
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - |
@@ -344,11 +318,7 @@ docker-build-frontend:
 docker-push-frontend:
   stage: docker-push
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
     - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
     - docker load -i frontend.tar
