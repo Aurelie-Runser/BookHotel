@@ -45,12 +45,15 @@ tests-integration-backend:
     - name: docker:24.0.5-dind
       command: ["--tls=false"]
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: "/certs"
     POSTGRES_DB: "postgres"
     POSTGRES_USER: "user"
     POSTGRES_PASSWORD: "password"
     CI: "true"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE: /var/run/docker.sock
+    TESTCONTAINERS_HOST_OVERRIDE: localhost
+    TESTCONTAINERS_RYUK_DISABLED: "true"
   before_script:
     - cd backend
     - dotnet restore
