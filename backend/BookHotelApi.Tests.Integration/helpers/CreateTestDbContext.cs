@@ -28,14 +28,14 @@ public class TestDbFixture : IAsyncDisposable
             .WithCleanUp(true)
             .WithWaitStrategy(
                 Wait.ForUnixContainer()
-                .UntilPortIsAvailable(5432)
+                    .UntilPortIsAvailable(5432)
             )
             .Build();
     }
 
     public async Task InitializeAsync()
     {
-        await _postgresContainer.StartAsync();
+        await _postgresContainer.StartAsync(CancellationToken.None);
 
         var conn = _postgresContainer.GetConnectionString();
         Console.WriteLine(conn);

@@ -52,8 +52,8 @@ tests-integration-backend:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
     TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE: /var/run/docker.sock
-    TESTCONTAINERS_HOST_OVERRIDE: localhost
-    TESTCONTAINERS_RYUK_DISABLED: "true"
+    TESTCONTAINERS_HOST_OVERRIDE: docker
+    DOCKER_DRIVER: overlay2
   before_script:
     - cd backend
     - dotnet restore
