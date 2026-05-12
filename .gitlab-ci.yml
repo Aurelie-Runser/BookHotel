@@ -54,6 +54,8 @@ tests-integration-backend:
     TESTCONTAINERS_HOST_OVERRIDE: docker
     DOCKER_DRIVER: overlay2
   before_script:
+    - apt-get update
+    - apt-get install -y docker.io
     - docker info
     - cd backend
     - dotnet restore
