@@ -44,6 +44,7 @@ tests-integration-backend:
   services:
     - name: docker:24.0.5-dind
       alias: docker
+      command: ["--tls=false"]
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
@@ -51,6 +52,9 @@ tests-integration-backend:
   before_script:
     - apt-get update
     - apt-get install -y docker.io
+    - echo "HOSTS:"
+    - cat /etc/hosts
+    - ping -c 2 docker || true
     - docker info
     - cd backend
     - dotnet restore
