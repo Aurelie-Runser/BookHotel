@@ -52,7 +52,6 @@ tests-integration-backend:
     POSTGRES_PASSWORD: "password"
     CI: "true"
   before_script:
-    - docker info
     - cd backend
     - dotnet restore
   script:
