@@ -14,6 +14,12 @@ const mountComponent = (props = {}) =>
 describe("CustomDatePicker", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it("affiche un input vide par défaut", () => {
