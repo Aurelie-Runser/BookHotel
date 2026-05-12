@@ -40,12 +40,12 @@ tests-unit-backend:
 
 tests-integration-backend:
   stage: tests
-  image: mcr.microsoft.com/dotnet/sdk:8.0
+  image: docker:24.0.5-cli
   services:
-    - name: docker:24.0.5-dind
+    - docker:dind
   variables:
     DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/certs"
   before_script:
     - apt-get update && apt-get install -y curl
     - dotnet --version
