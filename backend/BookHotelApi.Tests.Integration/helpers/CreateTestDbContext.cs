@@ -1,6 +1,5 @@
 using BookHotelApi.Data;
 using BookHotelApi.Models;
-using DotNet.Testcontainers.Builders;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
 
@@ -25,27 +24,19 @@ public class TestDbFixture : IAsyncDisposable
             .WithDatabase($"testdb_{Guid.NewGuid()}")
             .WithUsername("test_user")
             .WithPassword("test_password")
-            .WithCleanUp(true)
-            .WithWaitStrategy(
-                Wait.ForUnixContainer()
-                    .UntilPortIsAvailable(5432)
-            )
             .Build();
     }
 
     public async Task InitializeAsync()
     {
-        await _postgresContainer.StartAsync(CancellationToken.None);
-
-        var conn = _postgresContainer.GetConnectionString();
-        Console.WriteLine(conn);
+        await _postgresContainer.StartAsync();
 
         var options = new DbContextOptionsBuilder<BookHotelApiContext>()
             .UseNpgsql(_postgresContainer.GetConnectionString())
             .Options;
 
         Context = new BookHotelApiContext(options);
-        await Context.Database.EnsureCreatedAsync(new CancellationTokenSource(TimeSpan.FromSeconds(30)).Token);
+        await Context.Database.EnsureCreatedAsync();
 
         // Seed minimal
         AdminRole = new Role { RoleName = "Administrateur" };

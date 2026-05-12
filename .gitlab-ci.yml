@@ -51,10 +51,12 @@ tests-integration-backend:
     CI: "true"
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
-    TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE: /var/run/docker.sock
     TESTCONTAINERS_HOST_OVERRIDE: docker
     DOCKER_DRIVER: overlay2
   before_script:
+    - apt-get update && apt-get install -y docker.io
+    - docker info
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - cd backend
     - dotnet restore
   script:
