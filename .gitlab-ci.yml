@@ -43,7 +43,6 @@ tests-integration-backend:
   image: mcr.microsoft.com/dotnet/sdk:8.0
   services:
     - name: docker:24.0.5-dind
-      command: ["--tls=false"]
   variables:
     POSTGRES_DB: "postgres"
     POSTGRES_USER: "user"
