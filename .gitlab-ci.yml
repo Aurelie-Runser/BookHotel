@@ -41,16 +41,17 @@ tests-unit-backend:
 tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
-  services: []
+  services:
+    - name: docker:24.0.5-dind
   variables:
-    DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   before_script:
-    - apt-get update
-    - apt-get install -y docker.io
-    - docker version
+    - apt-get update && apt-get install -y curl
+    - dotnet --version
+  script:
     - cd backend
     - dotnet restore
-  script:
     - dotnet test BookHotelApi.Tests.Integration
   dependencies:
     - build-backend
