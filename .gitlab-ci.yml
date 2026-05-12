@@ -42,15 +42,17 @@ tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
   services:
-    - name: docker:dind
+    - name: docker:24.0.5-dind
+      command: ["--tls=false"]
   variables:
     DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
+    DOCKER_TLS_CERTDIR: "/certs"
     POSTGRES_DB: "postgres"
     POSTGRES_USER: "user"
     POSTGRES_PASSWORD: "password"
     CI: "true"
   before_script:
+    - docker info
     - cd backend
     - dotnet restore
   script:
