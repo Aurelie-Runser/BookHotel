@@ -42,6 +42,8 @@ tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
   before_script:
+    - docker ps
+    - ls /var/run/docker.sock
     - cd backend
     - dotnet restore
   script:
