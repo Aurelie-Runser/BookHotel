@@ -41,21 +41,7 @@ tests-unit-backend:
 tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
-  services:
-    - name: docker:24.0.5-dind
-      alias: docker
-      command: ["--tls=false"]
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-    CI: "true"
   before_script:
-    - apt-get update
-    - apt-get install -y docker.io
-    - echo "HOSTS:"
-    - cat /etc/hosts
-    - ping -c 2 docker || true
-    - docker info
     - cd backend
     - dotnet restore
   script:
