@@ -43,13 +43,11 @@ tests-integration-backend:
   image: mcr.microsoft.com/dotnet/sdk:8.0
   services:
     - name: docker:24.0.5-dind
+      alias: docker
   variables:
-    POSTGRES_DB: "postgres"
-    POSTGRES_USER: "user"
-    POSTGRES_PASSWORD: "password"
-    CI: "true"
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
+    CI: "true"
   before_script:
     - apt-get update
     - apt-get install -y docker.io
