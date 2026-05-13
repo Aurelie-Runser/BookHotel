@@ -43,9 +43,7 @@ tests-integration-backend:
   image: mcr.microsoft.com/dotnet/sdk:8.0
   variables:
     TESTCONTAINERS_RYUK_DISABLED: "true"
-    POSTGRES_DB: "postgres"
-    POSTGRES_USER: "user"
-    POSTGRES_PASSWORD: "password"
+    TESTCONTAINERS_HOST_OVERRIDE: "host.docker.internal"
     CI: "true"
   before_script:
     - cd backend
