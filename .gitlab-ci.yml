@@ -40,18 +40,23 @@ tests-unit-backend:
 
 tests-integration-backend:
   stage: tests
-  image: docker:24.0.5-cli
+  image: mcr.microsoft.com/dotnet/sdk:8.0
   services:
-    - docker:dind
+    - name: docker:27.5.1-dind
   variables:
     DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_CERTDIR: ""
+    POSTGRES_DB: "postgres"
+    POSTGRES_USER: "user"
+    POSTGRES_PASSWORD: "password"
+    CI: "true"
   before_script:
-    - apt-get update && apt-get install -y curl
-    - dotnet --version
-  script:
     - cd backend
     - dotnet restore
+    - apt-get update && apt-get install -y docker.io
+    - docker info
+    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+  script:
     - dotnet test BookHotelApi.Tests.Integration
   dependencies:
     - build-backend
