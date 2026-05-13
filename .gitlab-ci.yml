@@ -73,8 +73,9 @@ tests-integration-backend:
   before_script:
     - cd backend
     - dotnet restore
+    - dotnet build --no-restore
   script:
-    - dotnet test BookHotelApi.Tests.Integration
+    - dotnet test BookHotelApi.Tests.Integration --no-build --no-restore
   dependencies:
     - build-backend
   rules:
