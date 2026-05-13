@@ -46,6 +46,7 @@ tests-integration-backend:
   variables:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
+    TESTCONTAINERS_RYUK_DISABLED: "true"
     POSTGRES_DB: "postgres"
     POSTGRES_USER: "user"
     POSTGRES_PASSWORD: "password"
