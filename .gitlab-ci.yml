@@ -143,8 +143,7 @@ deploy-render-backend-api:
   script:
     curl -X POST "$RENDER_DEPLOY_HOOK_API"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_PIPELINE_SOURCE != "push"'
+    - if: '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $CI_PIPELINE_SOURCE != "push"'
 
 
 docker-build-backend-analyses:
@@ -181,8 +180,7 @@ deploy-render-backend-analyses:
   script:
     curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_PIPELINE_SOURCE != "push"'
+    - if: '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $CI_PIPELINE_SOURCE != "push"'
 
 
 
@@ -209,10 +207,6 @@ tests-unit-frontend:
     - npx vitest run __tests__/units
   dependencies:
     - build-frontend
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules
   rules:
     - if: '$CI_PIPELINE_SOURCE == "push"'
   allow_failure: false
@@ -294,8 +288,7 @@ deploy-render-frontend:
   script:
     curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-    - if: '$CI_PIPELINE_SOURCE != "push"'
+    - if: '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $CI_PIPELINE_SOURCE != "push"'
 
 
 
