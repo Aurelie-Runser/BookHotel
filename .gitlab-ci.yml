@@ -298,7 +298,7 @@ deploy-render-frontend:
 pre-docker-push:
   stage: pre-docker-push
   script:
-    - echo "Toutes les images Docker ont pu être construites. Elles vont être publiées."
+    - echo "Toutes les images Docker ont pu être construites. Elles vont être enregistrées sur le resgitre de Gitlab."
   needs:
     - job: docker-build-backend-api
     - job: docker-build-backend-analyses
