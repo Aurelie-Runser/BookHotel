@@ -1,6 +1,7 @@
 workflow:
   rules:
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+    # Pipeline MR vers dev
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
       variables:
         ENVIRONMENT: "dev"
         IMAGE_TAG: "dev"
@@ -10,7 +11,8 @@ workflow:
         API_URL: "$VITE_API_URL_DEV"
         WSDL_URL: "$WSDL_URL_DEV"
 
-    - if: '$CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    # Pipeline MR vers main
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
       variables:
         ENVIRONMENT: "prod"
         IMAGE_TAG: "prod"
@@ -20,7 +22,11 @@ workflow:
         API_URL: "$VITE_API_URL_PROD"
         WSDL_URL: "$WSDL_URL_PROD"
 
-    - when: always
+    # Pipeline commit simple
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+    # Sinon on ne crée pas de pipeline
+    - when: never
 
 stages:
   - build
@@ -111,8 +117,7 @@ docker-build-backend-api:
     paths:
       - backend-api.tar
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-push-backend-api:
   stage: docker-push
@@ -128,8 +133,7 @@ docker-push-backend-api:
     - job: docker-build-backend-api
       artifacts: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 deploy-render-backend-api:
   stage: deploy
@@ -138,6 +142,7 @@ deploy-render-backend-api:
     curl -X POST "$RENDER_DEPLOY_HOOK_API"
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE != "push"'
 
 
 docker-build-backend-analyses:
@@ -150,8 +155,7 @@ docker-build-backend-analyses:
     paths:
       - backend-analyses.tar
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-push-backend-analyses:
   stage: docker-push
@@ -167,8 +171,7 @@ docker-push-backend-analyses:
     - job: docker-build-backend-analyses
       artifacts: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 deploy-render-backend-analyses:
   stage: deploy
@@ -177,6 +180,7 @@ deploy-render-backend-analyses:
     curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES"
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE != "push"'
 
 
 
@@ -261,8 +265,7 @@ docker-build-frontend:
     paths:
       - frontend.tar
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-push-frontend:
   stage: docker-push
@@ -278,21 +281,17 @@ docker-push-frontend:
     - job: docker-build-frontend
       artifacts: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 deploy-render-frontend:
   stage: deploy
   image: curlimages/curl:latest
   script:
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
-        curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND_DEV"
-      else
-        curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND"
-      fi
+    curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND"
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_PIPELINE_SOURCE != "push"'
+
 
 
 
@@ -305,5 +304,4 @@ pre-docker-push:
     - job: docker-build-backend-analyses
     - job: docker-build-frontend
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
