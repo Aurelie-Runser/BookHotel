@@ -1,8 +1,39 @@
+workflow:
+  rules:
+    # Pipeline MR vers dev
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      variables:
+        ENVIRONMENT: "dev"
+        IMAGE_TAG: "dev"
+        RENDER_DEPLOY_HOOK_ANALYSES: "$RENDER_DEPLOY_HOOK_ANALYSES_DEV"
+        RENDER_DEPLOY_HOOK_API: "$RENDER_DEPLOY_HOOK_API_DEV"
+        RENDER_DEPLOY_HOOK_FRONTEND: "$RENDER_DEPLOY_HOOK_FRONTEND_DEV"
+        API_URL: "$VITE_API_URL_DEV"
+        WSDL_URL: "$WSDL_URL_DEV"
+
+    # Pipeline MR vers main
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      variables:
+        ENVIRONMENT: "prod"
+        IMAGE_TAG: "prod"
+        RENDER_DEPLOY_HOOK_ANALYSES: "$RENDER_DEPLOY_HOOK_ANALYSES_PROD"
+        RENDER_DEPLOY_HOOK_API: "$RENDER_DEPLOY_HOOK_API_PROD"
+        RENDER_DEPLOY_HOOK_FRONTEND: "$RENDER_DEPLOY_HOOK_FRONTEND_PROD"
+        API_URL: "$VITE_API_URL_PROD"
+        WSDL_URL: "$WSDL_URL_PROD"
+
+    # Pipeline commit simple
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+    # Sinon on ne crée pas de pipeline
+    - when: never
+
 stages:
   - build
   - tests
   - sonarqube
   - docker-build
+  - pre-docker-push
   - docker-push
   - deploy
 
@@ -14,20 +45,13 @@ build-backend:
     - dotnet restore
   script:
     - dotnet build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   allow_failure: false
 
 tests-unit-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
-  services:
-    - name: docker:27.5.1-dind
-  variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-    POSTGRES_DB: "postgres"
-    POSTGRES_USER: "user"
-    POSTGRES_PASSWORD: "password"
-    CI: "true"
   before_script:
     - cd backend
     - dotnet restore
@@ -35,28 +59,23 @@ tests-unit-backend:
     - dotnet test BookHotel.Tests.Units
   dependencies:
     - build-backend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   allow_failure: false
 
 tests-integration-backend:
   stage: tests
   image: mcr.microsoft.com/dotnet/sdk:8.0
-  services:
-    - name: docker:27.5.1-dind
   variables:
-    DOCKER_HOST: tcp://docker:2375
-    DOCKER_TLS_CERTDIR: ""
-    POSTGRES_DB: "postgres"
-    POSTGRES_USER: "user"
-    POSTGRES_PASSWORD: "password"
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+    TESTCONTAINERS_HOST_OVERRIDE: "host.docker.internal"
     CI: "true"
   before_script:
     - cd backend
     - dotnet restore
-    - apt-get update && apt-get install -y docker.io
-    - docker info
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - dotnet build --no-restore
   script:
-    - dotnet test BookHotelApi.Tests.Integration
+    - dotnet test BookHotelApi.Tests.Integration --no-build --no-restore
   dependencies:
     - build-backend
   rules:
@@ -74,8 +93,9 @@ sonarqube-backend:
     paths:
       - "${SONAR_USER_HOME}/cache"
       - sonar-scanner/
-  script:
+  before_script:
     - cd backend
+  script:
     - dotnet tool install --global dotnet-sonarscanner
     - export PATH="$PATH:$HOME/.dotnet/tools"
     - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL" /d:sonar.exclusions="**/k6/**, **/Migrations/**"
@@ -93,148 +113,79 @@ sonarqube-backend:
 docker-build-backend-api:
   stage: docker-build
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
-        export WSDL=$WSDL_URL_DEV
-        export TAG="dev"
-      else
-        export WSDL=$WSDL_URL_PROD
-        export TAG="prod"
-      fi
-
-    - docker build --build-arg WSDL_URL="$WSDL" -t backend-api:$TAG ./backend/BookHotel.Api
-    - docker save -o backend-api.tar backend-api:$TAG
+    - docker build --build-arg WSDL_URL="$WSDL_URL" -t backend-api:$IMAGE_TAG ./backend/BookHotel.Api
+    - docker save -o backend-api.tar backend-api:$IMAGE_TAG
   artifacts:
     paths:
       - backend-api.tar
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-push-backend-api:
   stage: docker-push
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
   script:
-    - docker load -i backend-api.tar
-    - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
-        TAG_SUFFIX="dev"
-      else
-        TAG_SUFFIX="prod"
-      fi
+    - docker tag backend-api:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker tag backend-api:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-latest
 
-    - docker tag backend-api:$TAG_SUFFIX $CI_REGISTRY_IMAGE:backend-api-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
-    - docker tag backend-api:$TAG_SUFFIX $CI_REGISTRY_IMAGE:backend-api-$TAG_SUFFIX-latest
-
-    - docker push $CI_REGISTRY_IMAGE:backend-api-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE:backend-api-$TAG_SUFFIX-latest
+    - docker push $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-latest
   needs:
-    - docker-build-backend-api
+    - pre-docker-push
+    - job: docker-build-backend-api
+      artifacts: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 deploy-render-backend-api:
   stage: deploy
   image: curlimages/curl:latest
   script:
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
-        curl -X POST "$RENDER_DEPLOY_HOOK_API_DEV"
-      else
-        curl -X POST "$RENDER_DEPLOY_HOOK_API"
-      fi
+    curl -X POST "$RENDER_DEPLOY_HOOK_API"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $CI_PIPELINE_SOURCE != "push"'
 
 
 docker-build-backend-analyses:
   stage: docker-build
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
-        export TAG="dev"
-      else
-        export TAG="prod"
-      fi
-
-    - docker build -t backend-analyses:$TAG ./backend/BookHotel.Analyses
-    - docker save -o backend-analyses.tar backend-analyses:$TAG
+    - docker build -t backend-analyses:$IMAGE_TAG ./backend/BookHotel.Analyses
+    - docker save -o backend-analyses.tar backend-analyses:$IMAGE_TAG
   artifacts:
     paths:
       - backend-analyses.tar
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-push-backend-analyses:
   stage: docker-push
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
   script:
-    - docker load -i backend-analyses.tar
-    - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
-        TAG_SUFFIX="dev"
-      else
-        TAG_SUFFIX="prod"
-      fi
+    - docker tag backend-analyses:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker tag backend-analyses:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-latest
 
-    - docker tag backend-analyses:$TAG_SUFFIX $CI_REGISTRY_IMAGE:backend-analyses-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
-    - docker tag backend-analyses:$TAG_SUFFIX $CI_REGISTRY_IMAGE:backend-analyses-$TAG_SUFFIX-latest
-
-    - docker push $CI_REGISTRY_IMAGE:backend-analyses-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE:backend-analyses-$TAG_SUFFIX-latest
+    - docker push $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-latest
   needs:
-    - docker-build-backend-analyses
+    - pre-docker-push
+    - job: docker-build-backend-analyses
+      artifacts: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 deploy-render-backend-analyses:
   stage: deploy
   image: curlimages/curl:latest
   script:
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
-        curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES_DEV"
-      else
-        curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES"
-      fi
+    curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-
-
-
+    - if: '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $CI_PIPELINE_SOURCE != "push"'
 
 
 
@@ -247,6 +198,8 @@ build-frontend:
     - npm ci
   script:
     - npm run build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   allow_failure: false
 
 tests-unit-frontend:
@@ -259,10 +212,8 @@ tests-unit-frontend:
     - npx vitest run __tests__/units
   dependencies:
     - build-frontend
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
   allow_failure: false
 
 tests-components-frontend:
@@ -275,10 +226,6 @@ tests-components-frontend:
     - npx vitest run __tests__/components
   dependencies:
     - build-frontend
-  cache:
-    key: ${CI_COMMIT_REF_SLUG}
-    paths:
-      - node_modules
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
   allow_failure: false
@@ -297,8 +244,9 @@ sonarqube-frontend:
     paths:
       - "${SONAR_USER_HOME}/cache"
       - sonar-scanner/
-  script:
+  before_script:
     - cd frontend
+  script:
     - sonar-scanner
       -Dsonar.host.url="${SONAR_HOST_URL}"
       -Dsonar.token="${SONAR_TOKEN_FRONT}"
@@ -314,71 +262,51 @@ sonarqube-frontend:
 docker-build-frontend:
   stage: docker-build
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
-  variables:
-    DOCKER_TLS_CERTDIR: ""
-  before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
   script:
-    - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
-        export API_URL=$VITE_API_URL_DEV
-        export TAG="dev"
-      else
-        export API_URL=$VITE_API_URL_PROD
-        export TAG="prod"
-      fi
-
-    - docker build --build-arg VITE_API_URL="$API_URL" -t frontend:$TAG ./frontend
-    - docker save -o frontend.tar frontend:$TAG
+    - docker build --build-arg VITE_API_URL="$API_URL" -t frontend:$IMAGE_TAG ./frontend
+    - docker save -o frontend.tar frontend:$IMAGE_TAG
   artifacts:
     paths:
       - frontend.tar
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 docker-push-frontend:
   stage: docker-push
   image: docker:27.5.1
-  services:
-    - name: docker:27.5.1-dind
-      command: ["--tls=false"]
   before_script:
-    - export DOCKER_HOST=tcp://docker:2375
-    - echo "$CI_JOB_TOKEN" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
   script:
-    - docker load -i frontend.tar
-    - |
-      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" = "dev" ]; then
-        TAG_SUFFIX="dev"
-      else
-        TAG_SUFFIX="prod"
-      fi
+    - docker tag frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker tag frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-latest
 
-    - docker tag frontend:$TAG_SUFFIX $CI_REGISTRY_IMAGE:frontend-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
-    - docker tag frontend:$TAG_SUFFIX $CI_REGISTRY_IMAGE:frontend-$TAG_SUFFIX-latest
-
-    - docker push $CI_REGISTRY_IMAGE:frontend-$TAG_SUFFIX-$CI_COMMIT_SHORT_SHA
-    - docker push $CI_REGISTRY_IMAGE:frontend-$TAG_SUFFIX-latest
+    - docker push $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-latest
   needs:
-    - docker-build-frontend
+    - pre-docker-push
+    - job: docker-build-frontend
+      artifacts: true
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
 deploy-render-frontend:
   stage: deploy
   image: curlimages/curl:latest
   script:
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "dev" ]; then
-        curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND_DEV"
-      else
-        curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND"
-      fi
+    curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - if: '($CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main") && $CI_PIPELINE_SOURCE != "push"'
+
+
+
+
+pre-docker-push:
+  stage: pre-docker-push
+  script:
+    - echo "Toutes les images Docker ont pu être construites. Elles vont être enregistrées sur le resgitre de Gitlab."
+  needs:
+    - job: docker-build-backend-api
+    - job: docker-build-backend-analyses
+    - job: docker-build-frontend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

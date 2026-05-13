@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, toRaw, computed } from "vue";
+import { onMounted, ref, toRaw, computed, nextTick } from "vue";
 import { useRouter } from "vue-router";
 import type { UserUpdateDto } from "@/domain/models/userModels";
 import {
@@ -19,19 +19,6 @@ import ToastComp from "@/application/components/ToastComp.vue";
 const router = useRouter();
 
 const { logout } = useAuth();
-
-const emojiExtras: Record<number, string> = {
-    1: '🥐',
-    2: '🧖‍♀️',
-    3: '🅿️',
-    4: '🍾',
-    5: '🌹',
-    6: '👶',
-    7: '⏰',
-    8: '🕓',
-    9: '🧺',
-    10: '🛎️'
-};
 
 const originalUser = ref<UserUpdateDto>({
   userLastname: "",
@@ -56,6 +43,9 @@ const loadingEdit = ref<boolean>(false);
 const searchRoom = ref<string>('');
 const extrasCountFilter = ref<'all' | 'none' | 'one' | 'twoPlus'>('all');
 const sortOrder = ref<'recent' | 'oldest'>('recent');
+
+const editPanelTitle = ref()
+const lastFocusedButton = ref<HTMLElement | null>(null)
 
 const formatDate = (s: string) => {
   try {
@@ -139,34 +129,49 @@ const deleteBooking = async (bookingId: number) => {
   }
 }
 
-const startEdit = async (bookingId: number) => {
+const startEdit = async (bookingId: number, event?: MouseEvent) => {
   loadingEdit.value = true;
+  
+  if (event?.currentTarget) {
+    lastFocusedButton.value = event.currentTarget as HTMLElement;
+  }
+
   try {
     editingBookingId.value = bookingId;
     bookingDetail.value = await bookingService.getById(bookingId);
+
     const allExtras = await extraService.getAll();
     extras.value = (allExtras || []).map(e => ({
       extraId: e.extraId,
       extraName: e.extraName,
       extraDescription: e.extraDescription
     }));
+    
     const current = (bookingDetail.value.bookingExtras || [])
       .map(e => e.extraId!)
       .filter((id): id is number => typeof id === 'number');
     editingExtras.value = current;
+
+    await nextTick()
+    editPanelTitle.value?.focus()
+
   } catch (error) {
     showToastMessage(extractErrorMessage(error), 'error');
     editingBookingId.value = null;
     bookingDetail.value = null;
+
   } finally {
     loadingEdit.value = false;
   }
 };
 
-const cancelEdit = () => {
+const cancelEdit = async () => {
   editingBookingId.value = null;
   bookingDetail.value = null;
   editingExtras.value = [];
+
+  await nextTick()
+  lastFocusedButton.value?.focus()
 };
 
 const saveEdit = async () => {
@@ -249,24 +254,54 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 <template>
   <main>
     <!-- Breadcrumb -->
-    <div class="flex items-center gap-2 text-sm mb-4 px-4 py-2 bg-gray-100 rounded-lg">
-      <RouterLink to="/" class="text-gray-600">🏠</RouterLink>
-      <span><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"
-          class="w-4 h-4 text-gray-500">
-          <path fill="currentColor" d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z" />
-        </svg></span>
-      <span class="text-gray-600">Mon profil</span>
-    </div>
+    <nav
+        aria-label="Fil d'Ariane"
+        class="mb-4 px-4 py-2 bg-gray-100 rounded-lg"
+      >
+        <ol class="flex items-center gap-2 text-sm">
+          <li>
+            <RouterLink to="/" class="text-gray-600">
+              <span class="sr-only">Accueil</span>
+              <span aria-hidden="true">🏠</span>
+            </RouterLink>
+          </li>
+
+          <li aria-hidden="true">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="32"
+              height="32"
+              viewBox="0 0 24 24"
+              class="w-4 h-4 text-gray-500"
+            >
+              <path
+                fill="currentColor"
+                d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z"
+              />
+            </svg>
+          </li>
+
+          <li>
+            <span aria-current="page" class="text-gray-600">
+              Mon Profil
+            </span>
+          </li>
+        </ol>
+      </nav>
 
     <LoadIcon v-if="loading" />
 
-    <div v-else-if="user.userLastname">
+    <div v-else-if="user">
       <div class="flex flex-col md:flex-row gap-6 items-start">
+
         <!-- Colonne gauche: formulaire + actions -->
         <div v-if="!editingBookingId" class="w-full md:w-[30%] space-y-4">
           <div class="flex border-b">
             <button
-              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'profil'"
+              aria-controls="panel-profil"
+              id="tab-profil"
               class="px-3 py-2 text-sm"
               :class="activeTab === 'profil' ? 'border-b-2 border-blue-600 text-blue-700' : 'text-gray-600'"
               @click="activeTab = 'profil'"
@@ -274,7 +309,10 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               Profil
             </button>
             <button
-              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'supprimer'"
+              aria-controls="panel-danger-zone"
+              id="tab-danger-zone"
               class="px-3 py-2 text-sm"
               :class="activeTab === 'supprimer' ? 'border-b-2 border-red-600 text-red-700' : 'text-gray-600'"
               @click="activeTab = 'supprimer'"
@@ -283,7 +321,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
             </button>
           </div>
 
-          <div v-if="activeTab === 'profil'" class="space-y-4">
+          <div v-if="activeTab === 'profil'" role="tabpanel" id="panel-profil" aria-labelledby="tab-profil" class="space-y-4">
             <UserForm
               v-model="user"
               submitText="Modifier mon compte"
@@ -296,34 +334,40 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                 class="btn btn-black w-full flex items-center justify-center gap-2 text-sm py-2"
                 @click="logout(router)"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="text-white w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h7v2zm11-4l-1.375-1.45l2.55-2.55H9v-2h8.175l-2.55-2.55L16 7l5 5z"/></svg>
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="text-white w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="M5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h7v2H5v14h7v2zm11-4l-1.375-1.45l2.55-2.55H9v-2h8.175l-2.55-2.55L16 7l5 5z"/></svg>
                 Déconnecter
               </button>
             </div>
           </div>
 
-          <div v-else class="space-y-3">
-            <p class="text-xs font-semibold text-red-600 uppercase tracking-wide">Zone de danger</p>
+          <div v-else role="tabpanel" id="panel-danger-zone" aria-labelledby="tab-danger-zone" class="space-y-3">
+            <h2 class="text-xs font-semibold text-red-600 uppercase tracking-wide">Zone de danger</h2>
             <p class="text-xs text-gray-500">La suppression de votre compte est définitive et irréversible.</p>
+
             <button type="button" class="btn btn-red w-full text-sm py-2 text-white flex items-center justify-center gap-2" @click="deleteForm">
-              <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="text-white w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="m9.4 16.5l2.6-2.6l2.6 2.6l1.4-1.4l-2.6-2.6L16 9.9l-1.4-1.4l-2.6 2.6l-2.6-2.6L8 9.9l2.6 2.6L8 15.1zM7 21q-.825 0-1.412-.587T5 19V6H4V4h5V3h6v1h5v2h-1v13q0 .825-.587 1.413T17 21zM17 6H7v13h10zM7 6v13z"/></svg>
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="text-white w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="m9.4 16.5l2.6-2.6l2.6 2.6l1.4-1.4l-2.6-2.6L16 9.9l-1.4-1.4l-2.6 2.6l-2.6-2.6L8 9.9l2.6 2.6L8 15.1zM7 21q-.825 0-1.412-.587T5 19V6H4V4h5V3h6v1h5v2h-1v13q0 .825-.587 1.413T17 21zM17 6H7v13h10zM7 6v13z"/></svg>
               Oui, poursuivre la suppression
             </button>
+
           </div>
         </div>
+
         <!-- Colonne droite: réservations -->
         <div :class="editingBookingId ? 'w-full md:w-[65%]' : 'w-full md:w-[70%]'">
           <div class="bg-white rounded-lg shadow overflow-hidden">
+
             <div class="flex justify-between items-center gap-4 border-b px-4 py-3">
               <div>
                 <h2 class="text-sm font-semibold text-gray-900">Mes réservations</h2>
                 <p class="text-xs text-gray-500">Historique de vos bookings</p>
               </div>
+
               <button type="button" class="btn btn-red text-xs py-1 px-2 flex items-center gap-1">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="text-white" viewBox="0 0 24 24"><path fill="currentColor" d="M6 7h12l-1 12H7zm2-4h8l1 2H7z"/></svg>
-                Vider la liste
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="text-white" viewBox="0 0 24 24"><path fill="currentColor" d="M6 7h12l-1 12H7zm2-4h8l1 2H7z"/></svg>
+                Supprimer toutes mes réservations
               </button>
             </div>
+            
             <div class="p-4">
               <div class="mb-3 grid grid-cols-1 md:grid-cols-3 gap-2">
                 <div>
@@ -347,39 +391,58 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   </select>
                 </div>
               </div>
+
               <div v-if="!displayedBookings.length" class="text-sm text-gray-500">Aucune réservation pour le moment.</div>
+
               <ul v-else class="divide-y">
                 <li v-for="b in displayedBookings" :key="b.bookingId" class="py-3 flex items-start justify-between gap-4">
-                  <div class="space-y-1">
-                    <div class="text-sm font-semibold text-gray-900">
+                  <article class="space-y-1">
+                    <h3 class="text-sm font-semibold text-gray-900">
                       {{ b.bookingRoomName || 'Chambre' }}
-                    </div>
-                    <div class="text-xs text-gray-600">
+                    </h3>
+
+                    <p class="text-xs text-gray-600">
                       Du {{ formatDate(b.bookingStartDate) }} au {{ formatDate(b.bookingEndDate) }}
-                    </div>
+                    </p>
+
                     <p v-if="b.bookingExtrasNbr === 0" class="text-xs text-gray-500 italic">Aucun extra</p>
-                    <button v-else class="inline-flex items-center px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700">
+                    <p v-else class="inline-flex items-center px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700">
                       {{ b.bookingExtrasNbr }} {{ b.bookingExtrasNbr <= 1 ? 'extra' : 'extras' }}
-                      <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="w-4 h-4" viewBox="0 0 24 24"><path fill="currentColor" d="m12 15.4l-6-6L7.4 8l4.6 4.6L16.6 8L18 9.4z"/></svg>
-                    </button>
-                  </div>
+                    </p>
+                  </article>
+
                   <div class="shrink-0">
                     <div class="flex justify-end gap-2 mt-2">
-                      <button type="button" class="btn btn-invert text-xs py-1 px-2 flex items-center gap-1" @click="startEdit(b.bookingId)">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="text-blue-700" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75l11.06-11.06l-3.75-3.75zM20.71 7.04a.996.996 0 0 0 0-1.41L18.37 3.29a.996.996 0 0 0-1.41 0l-1.83 1.83l3.75 3.75z"/></svg>
+                      <button
+                        type="button"
+                        :disabled="!canDelete(b)"
+                        aria-controls="panel-mise-a-jour-reservation"
+                        class="btn btn-invert text-xs py-1 px-2 flex items-center gap-1"
+                        :class="canDelete(b) ? '' : 'border-gray-600 text-gray-700 cursor-not-allowed'"
+                        aria-describedby="update-booking-help"
+                        @click="startEdit(b.bookingId, $event)">
+                        <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="text-blue-700" viewBox="0 0 24 24"><path fill="currentColor" d="M3 17.25V21h3.75l11.06-11.06l-3.75-3.75zM20.71 7.04a.996.996 0 0 0 0-1.41L18.37 3.29a.996.996 0 0 0-1.41 0l-1.83 1.83l3.75 3.75z"/></svg>
                         Modifier
                       </button>
+                      <p id="update-booking-help" class="sr-only">
+                        La modification d'une réservation n'est possible jusqu'à 2 jours avant qu'elle ne commence.
+                      </p>
+
                       <button
                         @click="deleteBooking(b.bookingId)"
                         type="button"
+                        id="delete-booking"
                         :disabled="!canDelete(b)"
                         class="btn border text-xs py-1 px-2 flex items-center gap-1"
-                        :class="canDelete(b) ? 'border-red-600 text-red-600 hover:bg-red-100' : 'border-gray-300 text-gray-400 cursor-not-allowed'"
-                        title="La suppression est possible jusqu'à J-2"
+                        :class="canDelete(b) ? 'border-red-600 text-red-600 hover:bg-red-100' : 'border-gray-600 text-gray-700 cursor-not-allowed'"
+                        aria-describedby="delete-booking-help"
                       >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="text-red-600" viewBox="0 0 24 24"><path fill="currentColor" d="M6 7h12l-1 12H7zm2-4h8l1 2H7z"/></svg>
+                        <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" class="text-red-600" viewBox="0 0 24 24"><path fill="currentColor" d="M6 7h12l-1 12H7zm2-4h8l1 2H7z"/></svg>
                         Supprimer
                       </button>
+                      <p id="delete-booking-help" class="sr-only">
+                        La suppression d'une réservation n'est possible que jusqu'à 2 jours avant qu'elle ne commence.
+                      </p>
                     </div>
                   </div>
                 </li>
@@ -387,19 +450,29 @@ const showToastMessage = (message: string, type: "success" | "error") => {
             </div>
           </div>
         </div>
+
         <!-- Panneau édition à droite de la liste -->
-        <div v-if="editingBookingId" class="w-full md:w-[35%]">
+        <div v-if="editingBookingId" role="region" id="panel-mise-a-jour-reservation" aria-live="polite" aria-labelledby="edit-panel-title" class="w-full md:w-[35%]">
           <div class="bg-white rounded-lg shadow overflow-hidden">
+
             <div class="px-4 py-3 border-b flex items-center justify-between">
               <div>
-                <h2 class="text-sm font-semibold text-gray-900">Modifier la réservation</h2>
+                <h3 ref="editPanelTitle" tabindex="-1" id="edit-panel-title" class="text-sm font-semibold text-gray-900">Modifier la réservation</h3>
                 <p class="text-xs text-gray-500">Extras et options</p>
               </div>
-              <button type="button" class="btn btn-invert text-xs py-1 px-2" @click="cancelEdit">Annuler</button>
+
+              <button
+                type="button"
+                class="btn btn-invert text-xs py-1 px-2"
+                aria-label="Fermer le panneau de modification de réservation sans enregistrer"
+                aria-controls="panel-mise-a-jour-reservation"
+                @click="cancelEdit">Annuler</button>
             </div>
+            
             <div class="p-4">
               <LoadIcon v-if="loadingEdit" />
               <div v-else-if="bookingDetail">
+
                 <div class="mb-3">
                   <p class="text-xs text-gray-600">
                     Chambre: <span class="font-medium text-gray-900">{{ bookingDetail.bookingRoomName }}</span>
@@ -408,23 +481,26 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     Du {{ formatDate(bookingDetail.bookingStartDate) }} au {{ formatDate(bookingDetail.bookingEndDate) }}
                   </p>
                 </div>
+                
                 <div>
                   <label class="block mb-2 text-xs font-medium text-gray-700">Extras</label>
+
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <label v-for="ex in extras" :key="ex.extraId" class="flex items-start gap-2 cursor-pointer border rounded-md p-2 hover:bg-gray-50">
                       <input type="checkbox" :value="ex.extraId" v-model="editingExtras" class="mt-1 w-4 h-4 text-blue-600 rounded border-gray-300" />
                       <div>
-                        <p class="text-sm font-medium text-gray-800">{{ ex.extraName }} {{ emojiExtras[ex.extraId] || '' }}</p>
+                        <p class="text-sm font-medium text-gray-800">{{ ex.extraName }}</p>
                         <p class="text-xs text-gray-500">{{ ex.extraDescription }}</p>
                       </div>
                     </label>
                   </div>
                 </div>
+
                 <div class="flex justify-end gap-2 mt-4">
                   <button type="button" class="btn bg-green-600 text-white text-xs py-1 px-2" @click="saveEdit">Enregistrer</button>
                 </div>
               </div>
-              <p v-else class="text-sm text-gray-500">Impossible de charger la réservation.</p>
+              <p v-else role="alert" class="text-sm text-red-500">Impossible de charger la réservation.</p>
             </div>
           </div>
         </div>

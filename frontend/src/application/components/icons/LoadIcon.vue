@@ -1,5 +1,5 @@
 <template>
-  <div class="block w-fit mx-auto">
+  <div class="block w-fit mx-auto" aria-label="icon de chargement">
     <svg
       xmlns="http://www.w3.org/2000/svg"
       width="5em"

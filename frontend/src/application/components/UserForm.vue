@@ -31,7 +31,7 @@ const handleSubmit = async () => {
   <form @submit.prevent="handleSubmit">
     <div :class="['bg-white rounded-lg shadow overflow-hidden', {'bg-transparent shadow-none': !props.showHeader}]">
       <div v-if="props.showHeader" class="px-4 py-3 border-b">
-        <h2 class="text-sm font-semibold text-gray-900">Mon profil</h2>
+        <h1 class="text-sm font-semibold text-gray-900">Mon profil</h1>
         <p class="text-xs text-gray-500">Mettez à jour vos informations</p>
       </div>
 
@@ -41,6 +41,7 @@ const handleSubmit = async () => {
             <label for="firstname" class="mb-1 block text-xs font-medium text-gray-700">Prénom</label>
             <input
               type="text"
+              id="firstname"
               name="firstname"
               v-model="localModel.userFirstname"
               required
@@ -53,6 +54,7 @@ const handleSubmit = async () => {
             <label for="lastname" class="mb-1 block text-xs font-medium text-gray-700">Nom de famille</label>
             <input
               type="text"
+              id="lastname"
               name="lastname"
               v-model="localModel.userLastname"
               required
@@ -65,6 +67,7 @@ const handleSubmit = async () => {
             <label for="email" class="mb-1 block text-xs font-medium text-gray-700">Email</label>
             <input
               type="email"
+              id="email"
               name="email"
               v-model="localModel.userEmail"
               required
@@ -72,8 +75,10 @@ const handleSubmit = async () => {
             />
           </div>
           <div>
-            <label class="mb-1 block text-xs font-medium text-gray-700">Mot de passe</label>
+            <label for="password" class="mb-1 block text-xs font-medium text-gray-700">Mot de passe</label>
             <input
+              id="password"
+              name="password"
               type="password"
               v-model="localModel.userPassword"
               minlength="3"

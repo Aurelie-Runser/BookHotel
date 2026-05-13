@@ -121,8 +121,12 @@ describe('RoomSearch', () => {
     const wrapper = await mountRoomSearch()
     await flushPromises()
 
-    // clique étoile 5
-    await wrapper.find('[data-testid="star-5"]').trigger('click')
+    const star5Radio = wrapper.find(
+      'input[type="radio"][name="stars"][value="5"]'
+    )
+
+    await star5Radio.setValue(true)
+
     await nextTick()
 
     expect(wrapper.text()).toContain('Chambre Luxe')
