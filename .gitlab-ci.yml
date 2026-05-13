@@ -125,6 +125,8 @@ docker-build-backend-api:
 docker-push-backend-api:
   stage: docker-push
   image: docker:27.5.1
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
   script:
     - docker tag backend-api:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
     - docker tag backend-api:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-latest
@@ -162,6 +164,8 @@ docker-build-backend-analyses:
 docker-push-backend-analyses:
   stage: docker-push
   image: docker:27.5.1
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
   script:
     - docker tag backend-analyses:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
     - docker tag backend-analyses:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-latest
@@ -270,6 +274,8 @@ docker-build-frontend:
 docker-push-frontend:
   stage: docker-push
   image: docker:27.5.1
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
   script:
     - docker tag frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
     - docker tag frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-latest
