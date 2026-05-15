@@ -336,10 +336,6 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       v-model="filters.minStar"
                     />
 
-                    <span class="sr-only">
-                      {{ star }} étoile{{ star > 1 ? "s" : "" }}
-                    </span>
-
                     <span
                       class="text-xl transition rounded-2xl"
                       :class="
@@ -350,6 +346,10 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       aria-hidden="true"
                       >⭐</span
                     >
+                    <span class="sr-only">
+                      {{ star }} étoile{{ star > 1 ? "s" : "" }}
+                    </span>
+
                   </label>
                 </div>
               </fieldset>
@@ -398,7 +398,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   <img
                     v-if="room.roomPictureUrl"
                     :src="`data:image/png;base64,${room.roomPictureUrl}`"
-                    :alt="`Photo de la chambre ${room.roomName}`"
+                    :alt="`Chambre ${room.roomName}`"
                     class="w-full h-full object-cover"
                   />
                   <span v-else class="text-7xl">🏨</span>

@@ -50,10 +50,10 @@ onMounted(() => {
     <h1 class="sr-only">Confirmation de réservation</h1>
 
     <!-- Loading -->
-    <section v-if="loading" role="status" aria-live="polite" class="text-center">
+    <div v-if="loading" role="status" aria-live="polite" class="text-center">
       <div aria-hidden="true" class="inline-block w-12 h-12 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mb-6"></div>
       <h2 class="text-lg text-gray-600">Confirmation de votre reservation en cours...</h2>
-    </section>
+    </div>
 
     <!-- Success -->
     <section v-else-if="booking" class="max-w-lg w-full bg-white rounded-2xl shadow-lg p-8 text-center">

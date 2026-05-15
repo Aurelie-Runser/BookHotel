@@ -201,7 +201,7 @@ const submitBooking = async () => {
             <section class="lg:col-span-2 bg-white rounded-lg shadow-md overflow-hidden">
                 <header>
                     <figure class="w-full h-64 relative">
-                        <img :src="roomImage" :alt="`Photo de la chambre ${room.roomName}`" class="w-full h-full object-cover">
+                        <img :src="roomImage" :alt="`Chambre ${room.roomName}`" class="w-full h-full object-cover">
                         <figcaption class="absolute inset-0 bg-linear-to-b from-transparent to-black p-4 flex flex-col justify-end items-start">
                             <h1 class="text-2xl font-bold text-white">Réservation pour {{ room.roomName }}</h1>
                             <p class="text-white font-extralight italic text-sm">{{ room.roomDescription }}</p>

@@ -167,7 +167,9 @@ const resetFilters = () => {
 };
 
 const randomLatLng = (center: [number, number]) => {
+  // eslint-disable-next-line sonarjs/pseudo-random
   const latOffset = (Math.random() - 0.5) * 0.04; // ~ +/- 0.02°
+  // eslint-disable-next-line sonarjs/pseudo-random
   const lngOffset = (Math.random() - 0.5) * 0.06; // ~ +/- 0.03°
   return [center[0] + latOffset, center[1] + lngOffset] as [number, number];
 };
@@ -189,8 +191,11 @@ const randomAddress = () => {
     "Rue des Bouchers",
     "Rue du Fossé-des-Tanneurs"
   ];
+  // eslint-disable-next-line sonarjs/pseudo-random
   const num = Math.floor(Math.random() * 98) + 1; // 1..99
+  // eslint-disable-next-line sonarjs/pseudo-random
   const postal = ["67000", "67100", "67200"][Math.floor(Math.random() * 3)];
+  // eslint-disable-next-line sonarjs/pseudo-random
   const street = streets[Math.floor(Math.random() * streets.length)];
   return `${num} ${street}, ${postal} Strasbourg`;
 };
