@@ -43,8 +43,16 @@ FROM base AS final
 # Définit le répertoire de travail final dans le conteneur
 WORKDIR /app
 
+# Création utilisateur non-root
+RUN useradd -m appuser
+
 # Copie les fichiers publiés depuis l’étape précédente dans cette image finale
 COPY --from=publish /app/publish .
+
+# Donner les permissions
+RUN chown -R appuser:appuser /app
+# Utilisateur non-root
+USER appuser
 
 # Commande d’entrée : lance ton application .NET
 ENTRYPOINT ["dotnet", "BookHotel.Analyses.dll"]

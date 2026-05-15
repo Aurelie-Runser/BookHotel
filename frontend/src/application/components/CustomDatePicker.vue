@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { 
   addMonths, 
   subMonths, 
@@ -30,6 +30,8 @@ const emit = defineEmits<{
 const currentMonth = ref(new Date());
 const today = startOfDay(new Date());
 
+// Dropdown
+const dropdownRef = ref<HTMLElement | null>(null);
 // Dropdown visibility
 const isOpen = ref(false);
 
@@ -164,8 +166,8 @@ const validateSelection = () => {
 };
 
 const cancelSelection = () => {
-    isOpen.value = false;
-    // No emit, so parent stays as is.
+  isOpen.value = false;
+  localValue.value = [...props.modelValue];
 };
 
 const togglePicker = () => {
@@ -177,6 +179,33 @@ const clearPicker = () => {
   localValue.value = [null, null];
 };
 
+
+const handleEscape = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && isOpen.value) {
+    cancelSelection();
+  }
+};
+
+const handleClickOutside = (e: MouseEvent) => {
+  if (!isOpen.value) return;
+
+  const el = dropdownRef.value;
+  if (!el) return;
+
+  if (!el.contains(e.target as Node)) {
+    cancelSelection();
+  }
+};
+
+onMounted(() => {
+  globalThis.addEventListener('keydown', handleEscape);
+  globalThis.addEventListener('mousedown', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  globalThis.removeEventListener('keydown', handleEscape);
+  globalThis.removeEventListener('mousedown', handleClickOutside);
+});
 </script>
 
 <template>
@@ -200,7 +229,7 @@ const clearPicker = () => {
     </div>
 
     <!-- Dropdown Calendar -->
-    <div v-if="isOpen"
+    <div v-if="isOpen" ref="dropdownRef"
       role="dialog" aria-modal="true" aria-label="Sélecteur de dates"
       class="absolute z-50 top-full left-0 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 p-4 w-full max-w-[90vw]">
 
@@ -273,7 +302,5 @@ const clearPicker = () => {
       </footer>
     </div>
 
-    <!-- Backdrop for click outside -->
-    <div v-if="isOpen" @click="cancelSelection" class="fixed inset-0 z-40 bg-transparent"></div>
   </div>
 </template>

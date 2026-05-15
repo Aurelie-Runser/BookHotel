@@ -194,6 +194,6 @@
 
 }
 
-.input-next-label:peer-focus+span {
+.input-next-label:focus+span {
     border: var(--color-blue-700) solid 2px;
 }

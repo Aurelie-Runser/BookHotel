@@ -295,7 +295,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
       <div class="flex flex-col md:flex-row gap-6 items-start">
 
         <!-- Colonne gauche: formulaire + actions -->
-        <div v-if="!editingBookingId" class="w-full md:w-[30%] space-y-4">
+        <section v-if="!editingBookingId" class="w-full md:w-[30%] space-y-4">
           <div class="flex border-b">
             <button
               role="tab"
@@ -350,10 +350,10 @@ const showToastMessage = (message: string, type: "success" | "error") => {
             </button>
 
           </div>
-        </div>
+        </section>
 
         <!-- Colonne droite: réservations -->
-        <div :class="editingBookingId ? 'w-full md:w-[65%]' : 'w-full md:w-[70%]'">
+        <section :class="editingBookingId ? 'w-full md:w-[65%]' : 'w-full md:w-[70%]'">
           <div class="bg-white rounded-lg shadow overflow-hidden">
 
             <div class="flex justify-between items-center gap-4 border-b px-4 py-3">
@@ -449,7 +449,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               </ul>
             </div>
           </div>
-        </div>
+        </section>
 
         <!-- Panneau édition à droite de la liste -->
         <div v-if="editingBookingId" role="region" id="panel-mise-a-jour-reservation" aria-live="polite" aria-labelledby="edit-panel-title" class="w-full md:w-[35%]">

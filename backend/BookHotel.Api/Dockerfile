@@ -16,7 +16,8 @@ RUN dotnet restore
 # Copier tout le code source
 COPY . .
 
-# Générer le WSDL si WSDL_URL est défini
+# Seulement pour en ligne ---------------
+# Générer le WSDL si WSDL_URL est défini 
 RUN if [ -n "$WSDL_URL" ]; then \
         dotnet tool install --global dotnet-svcutil \
         && export PATH="$PATH:/root/.dotnet/tools" \
@@ -25,6 +26,7 @@ RUN if [ -n "$WSDL_URL" ]; then \
     else \
         echo "WSDL_URL not set, skipping generation"; \
     fi
+# ---------------------------------------
 
 # Build et publication
 RUN dotnet publish -c Release -o /app/publish
@@ -35,11 +37,19 @@ RUN dotnet publish -c Release -o /app/publish
 FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 
-# Installation de curl pour le test health
-RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+# Installation de curl pour le test health + Création utilisateur non-root
+RUN apt-get update \
+    && apt-get install -y curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd -m appuser
 
 # Copier les fichiers publiés
 COPY --from=build /app/publish .
+
+# Donner les permissions
+RUN chown -R appuser:appuser /app
+# Utilisateur non-root
+USER appuser
 
 # Entrypoint pour démarrer l'application
 ENTRYPOINT ["dotnet", "BookHotel.Api.dll"]
