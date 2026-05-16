@@ -19,9 +19,8 @@ namespace BookHotelApi.Models
         [Column("BookingEndDate")]
         public DateOnly BookingEndDate { get; set; }
 
-        [Required]
         [Column("BookingUserId")]
-        public int BookingUserId { get; set; }
+        public int? BookingUserId { get; set; }
 
         [ForeignKey(nameof(BookingUserId))]
         public virtual User? BookingUser { get; set; }

@@ -79,7 +79,7 @@ namespace BookHotel.Api.Migrations
                         .HasColumnType("numeric")
                         .HasColumnName("BookingTotalPrice");
 
-                    b.Property<int>("BookingUserId")
+                    b.Property<int?>("BookingUserId")
                         .HasColumnType("integer")
                         .HasColumnName("BookingUserId");
 
@@ -255,8 +255,7 @@ namespace BookHotel.Api.Migrations
                     b.HasOne("BookHotelApi.Models.User", "BookingUser")
                         .WithMany("Bookings")
                         .HasForeignKey("BookingUserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("BookingRoom");
 
