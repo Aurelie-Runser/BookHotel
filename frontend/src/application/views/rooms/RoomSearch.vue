@@ -215,9 +215,9 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   <span class="sr-only">Fourchette de</span> Prix
                 </p>
                 <div class="flex gap-2">
-                  <label for="roomPriceMin" class="sr-only"
-                    >Prix minimum en euro</label
-                  >
+                  <label for="roomPriceMin" class="sr-only">
+                    Prix minimum en euro
+                  </label>
                   <input
                     id="roomPriceMin"
                     name="roomPriceMin"
@@ -227,9 +227,9 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     class="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
 
-                  <label for="roomPriceMax" class="sr-only"
-                    >Prix maximum en euro</label
-                  >
+                  <label for="roomPriceMax" class="sr-only">
+                    Prix maximum en euro
+                  </label>
                   <input
                     id="roomPriceMax"
                     name="roomPriceMax"

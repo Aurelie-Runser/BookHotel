@@ -38,7 +38,6 @@ onMounted(() => {
 });
 
 const roomImage = computed(() => {
-  if (!room.value?.roomPictureUrl) return '/room.jpg'
   return `data:image/jpeg;base64,${room.value.roomPictureUrl}`
 })
 
@@ -191,7 +190,7 @@ const submitBooking = async () => {
 </script>
 
 <template>
-    <main class="max-w-7xl mx-auto p-8">
+    <main class="max-w-7xl mx-auto py-8">
 
         <RouterLink to="/rooms" class="block mb-4 text-xs font-medium text-blue-700 hover:text-blue-800">
           ← Retour à la liste des chambres
@@ -201,7 +200,10 @@ const submitBooking = async () => {
             <section class="lg:col-span-2 bg-white rounded-lg shadow-md overflow-hidden">
                 <header>
                     <figure class="w-full h-64 relative">
-                        <img :src="roomImage" :alt="`Chambre ${room.roomName}`" class="w-full h-full object-cover">
+                        <img v-if="room.roomPicture" :src="roomImage" :alt="`Chambre ${room.roomName}`" class="w-full h-full object-cover ">
+                        <div v-else class="h-64 bg-linear-to-br from-blue-100 to-purple-100 grid place-items-center">
+                            <span class="text-7xl">🏨</span>
+                        </div>
                         <figcaption class="absolute inset-0 bg-linear-to-b from-transparent to-black p-4 flex flex-col justify-end items-start">
                             <h1 class="text-2xl font-bold text-white">Réservation pour {{ room.roomName }}</h1>
                             <p class="text-white font-extralight italic text-sm">{{ room.roomDescription }}</p>

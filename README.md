@@ -1,26 +1,276 @@
+# BookHotel
 
-commande créé le container sonar : `docker run --name sonarqube-custom -p 9000:9000 sonarqube:26.4.0.121862-community`
+## Présentation
 
-analyser le frontend : `cd frontend && docker run --rm --env-file .env.sonar -v "$(pwd):/usr/src"  -w /usr/src  sonarsource/sonar-scanner-cli`
+BookHotel est une application web de réservation de chambres d’hôtel développée avec une architecture moderne basée sur :
 
+- ASP.NET Core 8
+- Vue.js 3
+- PostgreSQL
+- Docker
+- GitLab CI/CD
 
+Le projet a été réalisé initialement dans le cadre du module **Web Services** de l’année scolaire 2025/2026 puis repris individuellement afin de valider les blocs RNCP du titre : **Expert(e) en Développement Logiciel — Ynov Campus**
 
-commandes pour lancer le scan sonarqube au back :
-```
-dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="<sonar-token>" /d:sonar.host.url="http://localhost:9000" /d:sonar.cs.opencover.reportsPaths=coverage.xml
+---
+
+# Fonctionnalités principales
+
+L’application permet :
+
+- l’inscription et l’authentification des utilisateurs
+- la réservation de chambres
+- la réservation d’extras
+- l’administration des chambres et extras
+- l’affichage de statistiques
+- l’exposition de services REST et SOAP
+
+---
+
+# Architecture du projet
+
+```text
+Utilisateur
+     │
+     ▼
+Frontend Vue.js
+     │
+     ▼
+Backend API ASP.NET Core
+     │
+ ┌───┴───────────┐
+ │               ▼
+ │          Service Analyses ASP.NET Core
+ │ ──────────────┴
+ ▼
+PostgreSQL
 ```
 
-```
-dotnet build --no-incremental
+---
+
+# Stack technique
+
+## Backend
+
+- ASP.NET Core 8
+- Entity Framework Core 9
+- PostgreSQL
+- JWT Bearer Authentication
+- BCrypt.Net
+- Swagger / OpenAPI
+- SoapCore
+- Stripe
+
+### Tests backend
+
+- xUnit
+- Microsoft.NET.Test.Sdk
+- Microsoft.AspNetCore.Mvc.Testing
+- TestContainers
+
+---
+
+## Frontend
+
+- Vue.js 3
+- TypeScript 5
+- Axios
+- Chart.js
+- Vitest
+
+---
+
+## Infrastructure
+
+- Docker
+- Docker Compose
+- GitLab CI/CD
+- SonarQube
+- Render
+
+---
+
+# Structure du projet
+
+```text
+book-hotel/
+│
+├── frontend/                 # Application Vue.js
+├── backend/
+│   ├── BookHotel.Api/        # API REST principale
+│   ├── BookHotel.Analyses/   # Service SOAP d’analyses
+│   └── BookHotel.Tests.Units/
+│   └── BookHotelApi.Tests.Integration/
+│
+├── docker-compose.yml
+├── docker-compose-dev.yml
+└── .gitlab-ci.yml
 ```
 
-```
-coverlet .\BookHotel.Tests.Units\bin\Debug\net8.0\BookHotel.Tests.Units.dll --target "dotnet" --targetargs "test --no-build" -f json -o coverage-unit.json
-```
-coverlet .\BookHotelApi.Tests.Integration\bin\Debug\net8.0\BookHotelApi.Tests.Integration.dll --target "dotnet" --targetargs "test --no-build" -f opencover -o coverage.xml --merge-with coverage-unit.json
+---
+
+# Prérequis techniques
+
+| Outil | Version recommandée |
+|---|---|
+| Docker | 29+ |
+| Docker Compose | 5+ |
+| Git | Dernière version stable |
+| .NET SDK | 8.0 |
+| Node.js | 22+ |
+| npm | 11+ |
+
+---
+
+# Installation rapide
+
+## Clonage du dépôt
+
+```bash
+git clone https://gitlab.com/ynov9082806/book-hotel.git
+cd blocks--book-hotel
 ```
 
-```
-dotnet sonarscanner end /d:sonar.token="<sonar-token>"
+---
+
+## Installation frontend
+
+```bash
+cd frontend
+npm install
 ```
 
+---
+
+## Installation backend
+
+```bash
+cd backend
+dotnet restore
+```
+
+---
+
+# Lancement du projet
+
+## Variables d'enrironements
+
+Dupliquer le fichier `.env.example` présent à la racine du projet et renommer le `.env`.
+
+---
+
+## Mode développement
+
+```bash
+docker compose -f docker-compose-dev.yml up --build
+```
+
+---
+
+## Mode production
+
+```bash
+docker compose up --build
+```
+
+---
+
+# Accès aux services
+
+| Service | URL |
+|---|---|
+| Frontend local | http://localhost:5173 |
+| API local | http://localhost:5005 |
+| Swagger | http://localhost:5005/swagger |
+| Service Analyses | http://localhost:5006 |
+
+---
+
+# Tests
+
+## Frontend
+
+Coverage actuel : **80.5%**
+
+### Tous les tests
+
+```bash
+cd frontend
+npm run test
+```
+
+### Tests unitaires
+
+```bash
+npm run test __tests__/units
+```
+
+### Tests composants
+
+```bash
+npm run test __tests__/components
+```
+
+---
+
+## Backend
+
+Coverage actuel : **87.5%**
+
+### Tous les tests
+
+```bash
+cd backend
+dotnet test
+```
+
+### Tests unitaires
+
+```bash
+dotnet test BookHotel.Tests.Units
+```
+
+### Tests d’intégration
+
+```bash
+dotnet test BookHotelApi.Tests.Integration
+```
+
+---
+
+# Environnements
+
+## Développement
+
+https://book-hotel-frontend-dev.onrender.com
+
+## Production
+
+https://book-hotel-frontend-7xum.onrender.com
+
+---
+
+# Stripe
+
+Stripe est utilisé comme moyen de payement, en mode `teste` pour ne pas vraiment payer. Voici les informations à renseignez pour réussire la réservation :
+
+| Champ             | Valeur                  |
+|-------------------|-------------------------|
+| Email             | user@bookhotel.com      |
+| Numéro de carte   | 4242 4242 4242 4242     |
+| Date d’expiration | 31/27                   |
+| CVC               | 111                     |
+| Nom sur la carte  | BookHotel               |
+
+---
+
+# Documentation
+
+Les différentes documentations du projet sont disponibles dans le dossier `manuels/`.
+
+| Fichier | Description |
+|---|---|
+| `manuels/ManuelDeDeploiement.md` | Manuel de déploiement |
+| `manuels/ManuelDeMiseAJour.md` | Manuel de mise à jour |
+| `manuels/ManuelDUtilisation.md` | Manuel d'utilisation |
+| `manuels/GuideSonarQube.md` | Quide d'analyse SonarQube |
