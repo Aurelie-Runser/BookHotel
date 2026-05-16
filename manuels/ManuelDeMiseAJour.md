@@ -268,7 +268,7 @@ dotnet restore
 ## Génération d’une migration
 
 ```bash
-dotnet ef migrations add NomMigration
+dotnet ef migrations add <NomMigration>
 ```
 
 ## Application des migrations
