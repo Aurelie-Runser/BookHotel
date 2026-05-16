@@ -1,6 +1,3 @@
-
-commande créé le container sonar : `docker run --name sonarqube-custom -p 9000:9000 sonarqube:26.4.0.121862-community`
-
 # BookHotel
 
 ## Présentation
@@ -43,7 +40,7 @@ Backend API ASP.NET Core
      │
  ┌───┴───────────┐
  │               ▼
- │          Service Analyses
+ │          Service Analyses ASP.NET Core
  │ ──────────────┴
  ▼
 PostgreSQL
@@ -253,6 +250,20 @@ https://book-hotel-frontend-7xum.onrender.com
 
 ---
 
+# Stripe
+
+Stripe est utilisé comme moyen de payement, en mode `teste` pour ne pas vraiment payer. Voici les informations à renseignez pour réussire la réservation :
+
+| Champ             | Valeur                  |
+|-------------------|-------------------------|
+| Email             | user@bookhotel.com      |
+| Numéro de carte   | 4242 4242 4242 4242     |
+| Date d’expiration | 31/27                   |
+| CVC               | 111                     |
+| Nom sur la carte  | BookHotel               |
+
+---
+
 # Documentation
 
 Les différentes documentations du projet sont disponibles dans le dossier `manuels/`.
@@ -261,3 +272,5 @@ Les différentes documentations du projet sont disponibles dans le dossier `manu
 |---|---|
 | `manuels/ManuelDeDeploiement.md` | Manuel de déploiement |
 | `manuels/ManuelDeMiseAJour.md` | Manuel de mise à jour |
+| `manuels/ManuelDUtilisation.md` | Manuel d'utilisation |
+| `manuels/GuideSonarQube.md` | Quide d'analyse SonarQube |
