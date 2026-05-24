@@ -10,7 +10,7 @@ using BookHotelApi.Services;
 
 namespace BookHotel.UnitTests;
 
-public class RoomServiceTests
+public class RoomService_AddRoomTests
 {
     // =========================
     // 1. SUCCESS CASE

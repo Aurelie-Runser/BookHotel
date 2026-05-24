@@ -5,16 +5,15 @@ using BookHotelApi.Models;
 
 namespace BookHotel.UnitTests;
 
-public class RoomTests
+public class RoomMapperTests
 {
     // =========================
-    // 1. MAPPER TEST
+    // 1. MAPPER TEST - CREATE ENTITY
     // =========================
 
     [Fact]
     public void ToRoomEntity_Should_Map_All_Properties()
     {
-        // Arrange
         var dto = new RoomCreateDto
         {
             RoomName = "Suite Deluxe",
@@ -26,10 +25,8 @@ public class RoomTests
             RoomIsOpen = true
         };
 
-        // Act
         var room = RoomMapper.ToRoomEntity(dto);
 
-        // Assert
         Assert.Equal(dto.RoomName, room.RoomName);
         Assert.Equal(dto.RoomDescription, room.RoomDescription);
         Assert.Null(room.RoomPicture);
@@ -40,16 +37,140 @@ public class RoomTests
     }
 
     // =========================
-    // 2. VALIDATION HELPERS
+    // 2. MAPPER TEST - DTO ROOMDTO
+    // =========================
+
+    [Fact]
+    public void ToRoomDto_Should_Map_All_Properties_And_Convert_Image()
+    {
+        var room = new Room
+        {
+            RoomId = 1,
+            RoomName = "Suite Deluxe",
+            RoomDescription = "Grande chambre",
+            RoomPrice = 120,
+            RoomCapacity = 3,
+            RoomStar = 4,
+            RoomIsOpen = true,
+            RoomPicture = new byte[] { 1, 2, 3 }
+        };
+
+        var dto = RoomMapper.ToRoomDto(room);
+
+        Assert.Equal(room.RoomId, dto.RoomId);
+        Assert.Equal(room.RoomName, dto.RoomName);
+        Assert.Equal(room.RoomDescription, dto.RoomDescription);
+        Assert.Equal(room.RoomPrice, dto.RoomPrice);
+        Assert.Equal(room.RoomCapacity, dto.RoomCapacity);
+        Assert.Equal(room.RoomStar, dto.RoomStar);
+        Assert.Equal(room.RoomIsOpen, dto.RoomIsOpen);
+
+        Assert.NotNull(dto.RoomPictureUrl);
+        Assert.Equal(Convert.ToBase64String(room.RoomPicture!), dto.RoomPictureUrl);
+    }
+
+    [Fact]
+    public void ToRoomDto_Should_Return_Null_Image_When_No_Picture()
+    {
+        var room = new Room
+        {
+            RoomId = 1,
+            RoomName = "Suite",
+            RoomDescription = "Desc",
+            RoomPrice = 100,
+            RoomCapacity = 2,
+            RoomStar = 3,
+            RoomIsOpen = true,
+            RoomPicture = null
+        };
+
+        var dto = RoomMapper.ToRoomDto(room);
+
+        Assert.Null(dto.RoomPictureUrl);
+    }
+
+    // =========================
+    // 3. MAPPER TEST - RECEIVE DTO
+    // =========================
+
+    [Fact]
+    public void ToRoomReceiveDto_Should_Map_All_Properties()
+    {
+        var room = new Room
+        {
+            RoomId = 10,
+            RoomName = "Suite Deluxe",
+            RoomDescription = "Grande chambre",
+            RoomPrice = 120,
+            RoomCapacity = 2,
+            RoomStar = 4,
+            RoomIsOpen = true,
+            RoomPicture = new byte[] { 9, 9 }
+        };
+
+        var dto = RoomMapper.ToRoomReceiveDto(room);
+
+        Assert.Equal(room.RoomId, dto.RoomId);
+        Assert.Equal(room.RoomName, dto.RoomName);
+        Assert.Equal(room.RoomDescription, dto.RoomDescription);
+        Assert.Equal(room.RoomPrice, dto.RoomPrice);
+        Assert.Equal(room.RoomCapacity, dto.RoomCapacity);
+        Assert.Equal(room.RoomStar, dto.RoomStar);
+        Assert.Equal(room.RoomIsOpen, dto.RoomIsOpen);
+
+        Assert.Equal(Convert.ToBase64String(room.RoomPicture!), dto.RoomPictureUrl);
+    }
+
+    // =========================
+    // 4. MAPPER TEST - UPDATE ENTITY
+    // =========================
+
+    [Fact]
+    public void UpdateRoomEntity_Should_Update_All_Fields()
+    {
+        var room = new Room
+        {
+            RoomId = 1,
+            RoomName = "Old",
+            RoomDescription = "Old desc",
+            RoomPrice = 10,
+            RoomCapacity = 1,
+            RoomStar = 1,
+            RoomIsOpen = false
+        };
+
+        var dto = new RoomUpdateDto
+        {
+            RoomId = 1,
+            RoomName = "New",
+            RoomDescription = "New desc",
+            RoomPrice = 200,
+            RoomCapacity = 5,
+            RoomStar = 5,
+            RoomIsOpen = true,
+            RoomPicture = new byte[] { 1, 1, 1 }
+        };
+
+        RoomMapper.UpdateRoomEntity(room, dto);
+
+        Assert.Equal(dto.RoomName, room.RoomName);
+        Assert.Equal(dto.RoomDescription, room.RoomDescription);
+        Assert.Equal(dto.RoomPrice, room.RoomPrice);
+        Assert.Equal(dto.RoomCapacity, room.RoomCapacity);
+        Assert.Equal(dto.RoomStar, room.RoomStar);
+        Assert.Equal(dto.RoomIsOpen, room.RoomIsOpen);
+        Assert.Equal(dto.RoomPicture, room.RoomPicture);
+    }
+
+    // =========================
+    // VALIDATION HELPERS
     // =========================
 
     private IList<ValidationResult> Validate(Room room)
     {
         var results = new List<ValidationResult>();
         var context = new ValidationContext(room);
-
         Validator.TryValidateObject(room, context, results, true);
-
         return results;
     }
 
@@ -67,7 +188,7 @@ public class RoomTests
     }
 
     // =========================
-    // 3. NAME VALIDATION
+    // VALIDATION TESTS (EXISTANTS)
     // =========================
 
     [Fact]
@@ -93,10 +214,6 @@ public class RoomTests
         Assert.NotEmpty(result);
     }
 
-    // =========================
-    // 4. DESCRIPTION VALIDATION
-    // =========================
-
     [Fact]
     public void Room_Should_Be_Invalid_When_Description_Is_Too_Short()
     {
@@ -120,10 +237,6 @@ public class RoomTests
         Assert.NotEmpty(result);
     }
 
-    // =========================
-    // 5. PRICE VALIDATION
-    // =========================
-
     [Fact]
     public void Room_Should_Be_Invalid_When_Price_Is_Negative()
     {
@@ -146,10 +259,6 @@ public class RoomTests
         Assert.NotEmpty(result);
     }
 
-    // =========================
-    // 6. CAPACITY VALIDATION
-    // =========================
-
     [Fact]
     public void Room_Should_Be_Invalid_When_Capacity_Is_Too_Low()
     {
@@ -171,10 +280,6 @@ public class RoomTests
 
         Assert.NotEmpty(result);
     }
-
-    // =========================
-    // 7. STAR VALIDATION
-    // =========================
 
     [Fact]
     public void Room_Should_Be_Invalid_When_Star_Is_Too_Low()
