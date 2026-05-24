@@ -1,9 +1,10 @@
 using BookHotelApi.Data;
 using BookHotelApi.Models;
+using BookHotelApi.Repository;
 
 namespace BookHotelApi.Repository
 {
-    public class RoomRepo
+    public class RoomRepo : IRoomRepo
     {
         private readonly BookHotelApiContext _context;
 
@@ -24,8 +25,7 @@ namespace BookHotelApi.Repository
 
         public Room? GetRoomById(int roomId)
         {
-            var room = _context.Rooms.FirstOrDefault(r => r.RoomId == roomId);
-            return room;
+            return _context.Rooms.FirstOrDefault(r => r.RoomId == roomId);
         }
 
         public Room? GetAvailableRoomById(int roomId)
@@ -35,7 +35,7 @@ namespace BookHotelApi.Repository
 
         public bool IsSameNameExists(string roomName, int? roomId = null)
         {
-            return _context.Rooms.Any(e => 
+            return _context.Rooms.Any(e =>
                 e.RoomName == roomName &&
                 (!roomId.HasValue || e.RoomId != roomId.Value)
             );
