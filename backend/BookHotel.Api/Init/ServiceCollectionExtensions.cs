@@ -44,7 +44,7 @@ namespace BookHotelApi.Init
             services.AddScoped<RoleRepo>();
             services.AddScoped<UserRepo>();
             services.AddScoped<ExtraRepo>();
-            services.AddScoped<RoomRepo>();
+            services.AddScoped<IRoomRepo, RoomRepo>();
             services.AddScoped<BookingRepo>();
             services.AddScoped<AssociateRepo>();
 

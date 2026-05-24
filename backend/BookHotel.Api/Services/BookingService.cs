@@ -12,12 +12,12 @@ namespace BookHotelApi.Services
     {
         private readonly BookHotelApiContext _context;
         private readonly BookingRepo _bookingRepo;
-        private readonly RoomRepo _roomRepo;
+        private readonly IRoomRepo _roomRepo;
         private readonly ExtraRepo _extraRepo;
         private readonly AssociateService _associateService;
         private readonly IStripeService _stripeService;
 
-        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, RoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, IStripeService stripeService)
+        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, IRoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, IStripeService stripeService)
         {
             _context = context;
             _bookingRepo = bookingRepo;

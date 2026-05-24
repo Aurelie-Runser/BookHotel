@@ -8,14 +8,14 @@ namespace BookHotelApi.Services
 {
     public class RoomService
     {
-        private readonly RoomRepo _roomRepo;
+        private readonly IRoomRepo _roomRepo;
         private readonly IMemoryCache _cache;
 
         private const string CacheKeyRoomsList = "rooms_list";
         private const string CacheKeyAvailableRooms = "rooms_available";
         private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
 
-        public RoomService(RoomRepo roomRepo, IMemoryCache cache)
+        public RoomService(IRoomRepo roomRepo, IMemoryCache cache)
         {
             _roomRepo = roomRepo;
             _cache = cache;

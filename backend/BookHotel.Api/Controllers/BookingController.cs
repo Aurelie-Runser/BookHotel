@@ -21,6 +21,7 @@ namespace BookHotelApi.Controllers
             _bookingService = bookingService;
         }
 
+        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
         [HttpGet]
         public IActionResult GetBookings()
         {
@@ -31,6 +32,7 @@ namespace BookHotelApi.Controllers
             return Ok(bookings);
         }
 
+        [Authorize]
         [HttpGet("user")]
         public IActionResult GetBookingsByUserId()
         {
@@ -43,6 +45,7 @@ namespace BookHotelApi.Controllers
             return Ok(bookings);
         }
 
+        [Authorize]
         [HttpGet("{bookingId}")]
         public IActionResult GetBookingById(int bookingId)
         {
