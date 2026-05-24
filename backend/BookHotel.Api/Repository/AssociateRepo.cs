@@ -1,9 +1,10 @@
 using BookHotelApi.Data;
 using BookHotelApi.Models;
+using BookHotelApi.Repository.Interface;
 
 namespace BookHotelApi.Repository
 {
-    public class AssociateRepo
+    public class AssociateRepo : IAssociateRepo
     {
         private readonly BookHotelApiContext _context;
 

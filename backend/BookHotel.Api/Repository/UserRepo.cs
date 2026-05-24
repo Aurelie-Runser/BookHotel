@@ -23,11 +23,11 @@ namespace BookHotelApi.Repository
                 .ToList();
         }
 
-        public User? GetUserById(int UserId)
+        public User? GetUserById(int userId)
         {
             var user = _context.Users
                 .Include(u => u.Role)
-                .FirstOrDefault(u => u.UserId == UserId);
+                .FirstOrDefault(u => u.UserId == userId);
 
             return user;
         }
