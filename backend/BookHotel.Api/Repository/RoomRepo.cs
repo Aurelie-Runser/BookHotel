@@ -1,5 +1,6 @@
 using BookHotelApi.Data;
 using BookHotelApi.Models;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.Repository;
 
 namespace BookHotelApi.Repository

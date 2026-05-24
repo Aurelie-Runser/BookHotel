@@ -1,5 +1,5 @@
 using BookHotelApi.Models;
-using BookHotelApi.Repository;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.Caching.Memory;

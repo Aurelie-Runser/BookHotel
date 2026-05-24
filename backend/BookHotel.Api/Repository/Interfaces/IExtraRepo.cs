@@ -1,6 +1,6 @@
 using BookHotelApi.Models;
 
-namespace BookHotelApi.Repository
+namespace BookHotelApi.Repository.Interface
 {
     public interface IExtraRepo
     {

@@ -2,7 +2,7 @@ using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
 using BookHotelApi.Services;
-using BookHotelApi.Repository;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 
