@@ -8,7 +8,7 @@ namespace BookHotel.UnitTests;
 public class UserMapperTests
 {
     // ARRANGE / ACT helper
-    private IList<ValidationResult> Validate(object model)
+    private List<ValidationResult> Validate(object model)
     {
         var results = new List<ValidationResult>();
         var context = new ValidationContext(model);

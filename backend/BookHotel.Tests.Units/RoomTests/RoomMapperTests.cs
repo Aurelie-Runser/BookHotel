@@ -166,7 +166,7 @@ public class RoomMapperTests
     // VALIDATION HELPERS
     // =========================
 
-    private IList<ValidationResult> Validate(Room room)
+    private List<ValidationResult> Validate(Room room)
     {
         var results = new List<ValidationResult>();
         var context = new ValidationContext(room);

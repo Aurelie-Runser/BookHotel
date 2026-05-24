@@ -1,6 +1,7 @@
 using Stripe.Checkout;
 using BookHotelApi.Models;
 using BookHotelApi.Services;
+using BookHotelApi.Services.Interface;
 using BookHotelApi.Data;
 
 public class FakeStripeService : IStripeService

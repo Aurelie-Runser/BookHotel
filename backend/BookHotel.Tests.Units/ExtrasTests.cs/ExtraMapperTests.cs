@@ -77,7 +77,7 @@ public class ExtraMapperTests
         Assert.Equal(25, entity.ExtraPrice);
     }
 
-    private IList<ValidationResult> Validate(object obj)
+    private List<ValidationResult> Validate(object obj)
     {
         var results = new List<ValidationResult>();
         var context = new ValidationContext(obj);
