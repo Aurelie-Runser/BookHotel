@@ -1,17 +1,18 @@
 using BookHotelApi.Models;
-using BookHotelApi.Repository;
+using BookHotelApi.Repository.Interface;
+using BookHotelApi.Services.Interface;
 using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.IdentityModel.Tokens;
 
 namespace BookHotelApi.Services
 {
-    public class AssociateService
+    public class AssociateService : IAssociateService
     {
-        private readonly AssociateRepo _associateRepo;
-        private readonly ExtraRepo _extraRepo;
+        private readonly IAssociateRepo _associateRepo;
+        private readonly IExtraRepo _extraRepo;
 
-        public AssociateService(AssociateRepo associateRepo, ExtraRepo extraRepo)
+        public AssociateService(IAssociateRepo associateRepo, IExtraRepo extraRepo)
         {
             _associateRepo = associateRepo;
             _extraRepo = extraRepo;

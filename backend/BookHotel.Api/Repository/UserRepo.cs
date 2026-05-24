@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using BookHotelApi.Data;
 using BookHotelApi.Models;
+using BookHotelApi.Repository.Interface;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookHotelApi.Repository
 {
-    public class UserRepo
+    public class UserRepo : IUserRepo
     {
         private readonly BookHotelApiContext _context;
 
@@ -22,11 +23,11 @@ namespace BookHotelApi.Repository
                 .ToList();
         }
 
-        public User? GetUserById(int UserId)
+        public User? GetUserById(int userId)
         {
             var user = _context.Users
                 .Include(u => u.Role)
-                .FirstOrDefault(u => u.UserId == UserId);
+                .FirstOrDefault(u => u.UserId == userId);
 
             return user;
         }

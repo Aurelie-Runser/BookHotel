@@ -5,12 +5,12 @@ using Xunit;
 using Microsoft.Extensions.Caching.Memory;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
-using BookHotelApi.Repository;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.Services;
 
 namespace BookHotel.UnitTests;
 
-public class RoomServiceTests
+public class RoomService_AddRoomTests
 {
     // =========================
     // 1. SUCCESS CASE

@@ -3,8 +3,10 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 using BookHotelApi.Data;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.Repository;
 using BookHotelApi.Services;
+using BookHotelApi.Services.Interface;
 using BookHotelApi.Utils;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
@@ -41,19 +43,19 @@ namespace BookHotelApi.Init
             services.AddScoped<JwtService>();
 
             // Dépendances métier (Repo & Services)
-            services.AddScoped<RoleRepo>();
-            services.AddScoped<UserRepo>();
-            services.AddScoped<ExtraRepo>();
+            services.AddScoped<IRoleRepo, RoleRepo>();
+            services.AddScoped<IUserRepo, UserRepo>();
+            services.AddScoped<IExtraRepo, ExtraRepo>();
             services.AddScoped<IRoomRepo, RoomRepo>();
-            services.AddScoped<BookingRepo>();
-            services.AddScoped<AssociateRepo>();
+            services.AddScoped<IBookingRepo, BookingRepo>();
+            services.AddScoped<IAssociateRepo, AssociateRepo>();
 
             services.AddScoped<RoleService>();
             services.AddScoped<UserService>();
             services.AddScoped<ExtraService>();
             services.AddScoped<RoomService>();
             services.AddScoped<BookingService>();
-            services.AddScoped<AssociateService>();
+            services.AddScoped<IAssociateService, AssociateService>();
             services.AddScoped<AnalysesService>();
             services.AddScoped<IStripeService, StripeService>();
 

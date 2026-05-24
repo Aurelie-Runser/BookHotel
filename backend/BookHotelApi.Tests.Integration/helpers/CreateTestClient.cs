@@ -7,6 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using RoomBookingApi;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using BookHotelApi.Services;
+using BookHotelApi.Services.Interface;
 
 namespace BookHotel.IntegrationTests.Helpers;
 

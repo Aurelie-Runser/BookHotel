@@ -1,14 +1,14 @@
 using System.ComponentModel.DataAnnotations;
 using BookHotelApi.Models;
-using BookHotelApi.Repository;
+using BookHotelApi.Repository.Interface;
 
 namespace BookHotelApi.Services
 {
     public class RoleService
     {
-        private readonly RoleRepo _roleRepo;
+        private readonly IRoleRepo _roleRepo;
 
-        public RoleService(RoleRepo roleRepo)
+        public RoleService(IRoleRepo roleRepo)
         {
             _roleRepo = roleRepo;
         }

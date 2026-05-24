@@ -1,7 +1,7 @@
 using BookHotelApi.Models;
 using Stripe.Checkout;
 
-namespace BookHotelApi.Services
+namespace BookHotelApi.Services.Interface
 {
     public interface IStripeService
     {

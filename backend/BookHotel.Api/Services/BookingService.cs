@@ -1,9 +1,11 @@
+using BookHotelApi.Data;
 using BookHotelApi.Models;
-using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
+using BookHotelApi.Repository.Interface;
+using BookHotelApi.Repository;
+using BookHotelApi.Services.Interface;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.IdentityModel.Tokens;
-using BookHotelApi.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookHotelApi.Services
@@ -11,13 +13,13 @@ namespace BookHotelApi.Services
     public class BookingService
     {
         private readonly BookHotelApiContext _context;
-        private readonly BookingRepo _bookingRepo;
+        private readonly IBookingRepo _bookingRepo;
         private readonly IRoomRepo _roomRepo;
-        private readonly ExtraRepo _extraRepo;
-        private readonly AssociateService _associateService;
+        private readonly IExtraRepo _extraRepo;
+        private readonly IAssociateService _associateService;
         private readonly IStripeService _stripeService;
 
-        public BookingService(BookHotelApiContext context, BookingRepo bookingRepo, IRoomRepo roomRepo, ExtraRepo extraRepo, AssociateService associateService, IStripeService stripeService)
+        public BookingService(BookHotelApiContext context, IBookingRepo bookingRepo, IRoomRepo roomRepo, IExtraRepo extraRepo, IAssociateService associateService, IStripeService stripeService)
         {
             _context = context;
             _bookingRepo = bookingRepo;

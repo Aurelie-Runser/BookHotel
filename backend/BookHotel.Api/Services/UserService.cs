@@ -1,5 +1,5 @@
 using BookHotelApi.Models;
-using BookHotelApi.Repository;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.DTOs;
 using Microsoft.IdentityModel.Tokens;
 using BookHotelApi.Utils;
@@ -8,10 +8,10 @@ namespace BookHotelApi.Services
 {
     public class UserService
     {
-        private readonly UserRepo _userRepo;
-        private readonly RoleRepo _roleRepo;
+        private readonly IUserRepo _userRepo;
+        private readonly IRoleRepo _roleRepo;
 
-        public UserService(UserRepo userRepo, RoleRepo roleRepo)
+        public UserService(IUserRepo userRepo, IRoleRepo roleRepo)
         {
             _userRepo = userRepo;
             _roleRepo = roleRepo;

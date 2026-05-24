@@ -1,6 +1,7 @@
 using Stripe;
 using Stripe.Checkout;
 using BookHotelApi.Models;
+using BookHotelApi.Services.Interface;
 
 namespace BookHotelApi.Services
 {
@@ -11,8 +12,7 @@ namespace BookHotelApi.Services
         public StripeService()
         {
             StripeConfiguration.ApiKey = Environment.GetEnvironmentVariable("STRIPE_SECRET_KEY");
-            _frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL")
-                ?? "http://localhost:5173";
+            _frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL");
         }
 
         public Session CreateCheckoutSession(Room room, List<Extra>? extras, DateOnly startDate, DateOnly endDate, int? userId = null)
