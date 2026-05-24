@@ -1,4 +1,5 @@
 using BookHotelApi.Models;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.Repository;
 using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;

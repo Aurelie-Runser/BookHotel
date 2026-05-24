@@ -3,6 +3,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 using BookHotelApi.Data;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.Repository;
 using BookHotelApi.Services;
 using BookHotelApi.Utils;
@@ -41,8 +42,8 @@ namespace BookHotelApi.Init
             services.AddScoped<JwtService>();
 
             // Dépendances métier (Repo & Services)
-            services.AddScoped<RoleRepo>();
-            services.AddScoped<UserRepo>();
+            services.AddScoped<IRoleRepo, RoleRepo>();
+            services.AddScoped<IUserRepo, UserRepo>();
             services.AddScoped<IExtraRepo, ExtraRepo>();
             services.AddScoped<IRoomRepo, RoomRepo>();
             services.AddScoped<BookingRepo>();

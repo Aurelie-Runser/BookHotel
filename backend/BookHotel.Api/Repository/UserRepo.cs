@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using BookHotelApi.Data;
 using BookHotelApi.Models;
+using BookHotelApi.Repository.Interface;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookHotelApi.Repository
 {
-    public class UserRepo
+    public class UserRepo : IUserRepo
     {
         private readonly BookHotelApiContext _context;
 
