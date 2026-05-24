@@ -3,7 +3,7 @@ using BookHotelApi.Models;
 
 namespace BookHotelApi.Repository
 {
-    public class ExtraRepo
+    public class ExtraRepo : IExtraRepo
     {
         private readonly BookHotelApiContext _context;
 

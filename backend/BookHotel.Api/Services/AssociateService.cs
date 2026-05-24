@@ -9,9 +9,9 @@ namespace BookHotelApi.Services
     public class AssociateService
     {
         private readonly AssociateRepo _associateRepo;
-        private readonly ExtraRepo _extraRepo;
+        private readonly IExtraRepo _extraRepo;
 
-        public AssociateService(AssociateRepo associateRepo, ExtraRepo extraRepo)
+        public AssociateService(AssociateRepo associateRepo, IExtraRepo extraRepo)
         {
             _associateRepo = associateRepo;
             _extraRepo = extraRepo;

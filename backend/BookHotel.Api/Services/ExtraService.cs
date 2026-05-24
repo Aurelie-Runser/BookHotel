@@ -8,13 +8,13 @@ namespace BookHotelApi.Services
 {
     public class ExtraService
     {
-        private readonly ExtraRepo _extraRepo;
+        private readonly IExtraRepo _extraRepo;
         private readonly IMemoryCache _cache;
 
         private const string CacheKeyExtrasList = "extras_list";
         private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(10);
 
-        public ExtraService(ExtraRepo extraRepo, IMemoryCache cache)
+        public ExtraService(IExtraRepo extraRepo, IMemoryCache cache)
         {
             _extraRepo = extraRepo;
             _cache = cache;

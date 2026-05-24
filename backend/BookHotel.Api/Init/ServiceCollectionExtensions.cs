@@ -43,7 +43,7 @@ namespace BookHotelApi.Init
             // Dépendances métier (Repo & Services)
             services.AddScoped<RoleRepo>();
             services.AddScoped<UserRepo>();
-            services.AddScoped<ExtraRepo>();
+            services.AddScoped<IExtraRepo, ExtraRepo>();
             services.AddScoped<IRoomRepo, RoomRepo>();
             services.AddScoped<BookingRepo>();
             services.AddScoped<AssociateRepo>();
