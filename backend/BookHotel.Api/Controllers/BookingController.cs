@@ -49,7 +49,9 @@ namespace BookHotelApi.Controllers
         [HttpGet("{bookingId}")]
         public IActionResult GetBookingById(int bookingId)
         {
-            var booking = _bookingService.GetBookingById(bookingId);
+            var userId = User.GetUserIdFromToken();
+
+            var booking = _bookingService.GetBookingById(bookingId, userId);
             if (booking == null)
                 return NotFound();
 

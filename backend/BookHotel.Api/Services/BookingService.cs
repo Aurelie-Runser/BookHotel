@@ -45,10 +45,14 @@ namespace BookHotelApi.Services
             return BookingMapper.ToBookingDtoList(bookings);
         }
 
-        public BookingDto? GetBookingById(int bookingId)
+        public BookingDto? GetBookingById(int bookingId, int userId)
         {
             var booking = _bookingRepo.GetBookingById(bookingId);
+            
             if (booking == null) return null;
+
+            if (booking.BookingUserId != userId) 
+                throw new UnauthorizedAccessException("Vous n'avez pas les droits pour consulter cette réservation.");
 
             return BookingMapper.ToBookingDto(booking);
         }
