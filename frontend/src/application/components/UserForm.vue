@@ -43,6 +43,7 @@ const handleSubmit = async () => {
               type="text"
               id="firstname"
               name="firstname"
+              :autocomplete="props.showHeader ? 'off' : 'given-name'"
               v-model="localModel.userFirstname"
               required
               minlength="2"
@@ -56,6 +57,7 @@ const handleSubmit = async () => {
               type="text"
               id="lastname"
               name="lastname"
+              :autocomplete="props.showHeader ? 'off' : 'family-name'"
               v-model="localModel.userLastname"
               required
               minlength="2"
@@ -69,6 +71,7 @@ const handleSubmit = async () => {
               type="email"
               id="email"
               name="email"
+              :autocomplete="props.showHeader ? 'off' : 'email'"
               v-model="localModel.userEmail"
               required
               class="text-sm"
