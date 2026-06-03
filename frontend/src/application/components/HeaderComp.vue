@@ -34,16 +34,6 @@ onUnmounted(() => {
         </div>
       </RouterLink>
 
-      <a
-        href="https://documentation-bookhotel.vercel.app/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="btn btn-green text-sm text-nowrap font-semibold text-white hover:text-green-100 md:hidden flex justify-center items-center gap-2"
-      >
-        Guide utilisateur
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link-icon lucide-external-link w-4 h-4"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-      </a>
-
       <button
         type="button"
         class="inline-flex items-center justify-center rounded-full border border-gray-200 bg-white/70 p-1.5 text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 md:hidden"
