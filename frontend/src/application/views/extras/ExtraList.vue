@@ -278,16 +278,16 @@ onMounted(() => {
     <div class="space-y-4">
       <div class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1">Administration</p>
+          <p class="text-xs font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1">Administration</p>
           <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Gestion des extras</h1>
-          <p class="text-xs sm:text-sm text-gray-500 mt-1">
+          <p class="text-sm sm:text-sm text-gray-500 mt-1">
             Gérez les services additionnels proposés lors de la réservation.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:justify-end">
           <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-100 px-3 py-1">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span class="text-xs font-medium text-blue-800">
+            <span class="text-sm font-medium text-blue-800">
               {{ sortedExtras.length }} extra{{ sortedExtras.length > 1 ? 's' : '' }}
             </span>
           </div>
@@ -300,7 +300,7 @@ onMounted(() => {
             <button
               @click="addNewRow"
               :disabled="loading || saving || hasNewExtra"
-              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
+              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <span class="text-base leading-none">＋</span>
               Ajouter un extra
@@ -310,7 +310,7 @@ onMounted(() => {
               v-if="hasNewExtra"
               @click="saveNewExtra"
               :disabled="saving"
-              class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
+              class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {{ saving ? "Enregistrement..." : "Sauvegarder" }}
             </button>
@@ -319,7 +319,7 @@ onMounted(() => {
               v-if="hasModifiedExtras"
               @click="saveModifications"
               :disabled="saving"
-              class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-amber-600 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
+              class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-amber-600 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {{ saving ? "Enregistrement..." : "Valider les modifs" }}
             </button>
@@ -328,7 +328,7 @@ onMounted(() => {
               v-if="selectedIds.size > 0"
               @click="deleteSelected"
               :disabled="saving"
-              class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
+              class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
             >
               Supprimer ({{ selectedIds.size }})
             </button>
@@ -349,19 +349,19 @@ onMounted(() => {
                     :disabled="paginatedExtras.filter((e) => !e.isNew).length === 0"
                   >
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 cursor-pointer" @click="sort('extraId')">
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600 cursor-pointer" @click="sort('extraId')">
                   ID
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 cursor-pointer" @click="sort('extraName')">
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600 cursor-pointer" @click="sort('extraName')">
                   Nom
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 cursor-pointer" @click="sort('extraDescription')">
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600 cursor-pointer" @click="sort('extraDescription')">
                   Description
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 cursor-pointer w-32" @click="sort('extraPrice')">
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600 cursor-pointer w-32" @click="sort('extraPrice')">
                   Prix (€)
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600 w-40">
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600 w-40">
                   Actions
                 </th>
               </tr>
@@ -402,7 +402,7 @@ onMounted(() => {
                   >
                 </td>
 
-                <td class="px-4 py-3 text-xs text-gray-500">
+                <td class="px-4 py-3 text-sm text-gray-500">
                   {{ extra.isNew ? "-" : extra.extraId }}
                 </td>
 
@@ -419,7 +419,7 @@ onMounted(() => {
                         extra.errors?.extraName ? 'border-red-500' : 'border-gray-200'
                       ]"
                     >
-                    <p v-if="extra.errors?.extraName" class="text-xs text-red-600">
+                    <p v-if="extra.errors?.extraName" class="text-sm text-red-600">
                       {{ extra.errors.extraName }}
                     </p>
                   </div>
@@ -441,7 +441,7 @@ onMounted(() => {
                         extra.errors?.extraDescription ? 'border-red-500' : 'border-gray-200'
                       ]"
                     />
-                    <p v-if="extra.errors?.extraDescription" class="text-xs text-red-600">
+                    <p v-if="extra.errors?.extraDescription" class="text-sm text-red-600">
                       {{ extra.errors.extraDescription }}
                     </p>
                   </div>
@@ -463,7 +463,7 @@ onMounted(() => {
                         extra.errors?.extraPrice ? 'border-red-500' : 'border-gray-200'
                       ]"
                     >
-                    <p v-if="extra.errors?.extraPrice" class="text-xs text-red-600">
+                    <p v-if="extra.errors?.extraPrice" class="text-sm text-red-600">
                       {{ extra.errors.extraPrice }}
                     </p>
                   </div>
@@ -477,14 +477,14 @@ onMounted(() => {
                     <button
                       v-if="!extra.isEditing"
                       @click="editRow(extra)"
-                      class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 transition"
+                      class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 hover:bg-blue-100 transition"
                     >
                       Modifier
                     </button>
                     <button
                       v-if="extra.isEditing"
                       @click="cancelEdit(extra, index)"
-                      class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-200 transition"
+                      class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700 hover:bg-slate-200 transition"
                     >
                       Annuler
                     </button>
@@ -496,21 +496,21 @@ onMounted(() => {
         </div>
 
         <div v-if="totalPages > 1" class="flex items-center justify-between px-4 py-3 border-t border-slate-100 bg-slate-50/80">
-          <div class="text-xs text-gray-600">
+          <div class="text-sm text-gray-600">
             Page {{ currentPage }} / {{ totalPages }} ({{ sortedExtras.length }} extras)
           </div>
           <div class="flex gap-2">
             <button
               @click="currentPage--"
               :disabled="currentPage === 1"
-              class="px-3 py-1.5 text-xs rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-3 py-1.5 text-sm rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Précédent
             </button>
             <button
               @click="currentPage++"
               :disabled="currentPage === totalPages"
-              class="px-3 py-1.5 text-xs rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              class="px-3 py-1.5 text-sm rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Suivant
             </button>

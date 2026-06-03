@@ -73,7 +73,7 @@ onMounted(() => {
     </div>
 
     <div v-else-if="room" class="space-y-5">
-        <RouterLink to="/rooms" class="block mb-4 text-xs font-medium text-blue-700 hover:text-blue-800">
+        <RouterLink to="/rooms" class="block mb-4 text-sm font-medium text-blue-700 hover:text-blue-800">
           ← Retour à la liste des chambres
         </RouterLink>
 
@@ -116,7 +116,7 @@ onMounted(() => {
                   <span class="text-4xl font-bold text-blue-600">
                     {{ room.roomPrice.toFixed(0) }}€
                   </span>
-                  <span class="text-xs text-gray-500">
+                  <span class="text-sm text-gray-500">
                     par nuit
                   </span>
                 </p>
@@ -140,7 +140,7 @@ onMounted(() => {
               Réserver cette chambre
             </RouterLink>
 
-            <p class="text-[11px] text-gray-500 text-center">
+            <p class="text-xs text-gray-500 text-center">
               Annulation selon conditions de l'établissement. Aucun paiement immédiat.
             </p>
           </div>

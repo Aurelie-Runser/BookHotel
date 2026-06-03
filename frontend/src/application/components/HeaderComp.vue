@@ -30,7 +30,7 @@ onUnmounted(() => {
         </div>
         <div class="hidden sm:flex flex-col leading-tight">
           <span class="text-sm font-semibold text-gray-900">BookHotel</span>
-          <span class="text-[11px] text-gray-500">Réservez à Strasbourg</span>
+          <span class="text-xs text-gray-500">Réservez à Strasbourg</span>
         </div>
       </RouterLink>
 
@@ -38,7 +38,7 @@ onUnmounted(() => {
         href="https://documentation-bookhotel.vercel.app/"
         target="_blank"
         rel="noopener noreferrer"
-        class="btn btn-green text-xs text-nowrap font-semibold text-white hover:text-green-100 md:hidden flex justify-center items-center gap-2"
+        class="btn btn-green text-sm text-nowrap font-semibold text-white hover:text-green-100 md:hidden flex justify-center items-center gap-2"
       >
         Guide utilisateur
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-external-link-icon lucide-external-link w-4 h-4"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
@@ -57,39 +57,39 @@ onUnmounted(() => {
       </button>
 
       <nav class="hidden md:flex items-center gap-4 text-sm">
-        <RouterLink to="/rooms" active-class="nav-active" class="border border-green-500 px-4 py-2 rounded-md text-xs text-green-700 hover:text-green-700">
+        <RouterLink to="/rooms" active-class="nav-active" class="border border-green-500 px-4 py-2 rounded-md text-sm text-green-700 hover:text-green-700">
           Nos Chambres
         </RouterLink>
 
         <template v-if="!isLogin">
-          <RouterLink to="/login" class="btn btn-neutral text-xs" active-class="btn-nav-active">
+          <RouterLink to="/login" class="btn btn-neutral text-sm" active-class="btn-nav-active">
             Connexion
           </RouterLink>
-          <RouterLink to="/register" class="btn btn-invert text-xs" active-class="btn-nav-active">
+          <RouterLink to="/register" class="btn btn-invert text-sm" active-class="btn-nav-active">
             Inscription
           </RouterLink>
         </template>
 
         <template v-else>
           <template v-if="userRole === RolesEnum.Responsable || userRole === RolesEnum.Administrateur">
-            <RouterLink to="/analyses" class="btn btn-invert text-xs" active-class="btn-nav-active">
+            <RouterLink to="/analyses" class="btn btn-invert text-sm" active-class="btn-nav-active">
               Dashboard Analyses
             </RouterLink>
-            <RouterLink to="/admin/rooms" class="btn btn-invert text-xs" active-class="btn-nav-active">
+            <RouterLink to="/admin/rooms" class="btn btn-invert text-sm" active-class="btn-nav-active">
               Gérer Chambres
             </RouterLink>
-            <RouterLink to="/admin/extras" class="btn btn-invert text-xs" active-class="btn-nav-active">
+            <RouterLink to="/admin/extras" class="btn btn-invert text-sm" active-class="btn-nav-active">
               Gérer Extras
             </RouterLink>
           </template>
 
           <template v-if="userRole === RolesEnum.Administrateur">
-            <RouterLink to="/admin/users" class="btn btn-invert text-xs" active-class="btn-nav-active">
+            <RouterLink to="/admin/users" class="btn btn-invert text-sm" active-class="btn-nav-active">
               Gérer les Rôles
             </RouterLink>
           </template>
 
-          <RouterLink to="/profil" class="btn btn-neutral text-xs" active-class="btn-nav-active">
+          <RouterLink to="/profil" class="btn btn-neutral text-sm" active-class="btn-nav-active">
             Mon Compte
           </RouterLink>
         </template>
@@ -100,7 +100,7 @@ onUnmounted(() => {
           <RouterLink
             to="/rooms"
             active-class="nav-active"
-            class="w-full text-center border border-green-500 px-4 py-2 rounded-md text-xs text-green-700 hover:text-green-700 hover:bg-green-50"
+            class="w-full text-center border border-green-500 px-4 py-2 rounded-md text-sm text-green-700 hover:text-green-700 hover:bg-green-50"
             @click="isMobileOpen = false"
           >
             Nos Chambres
@@ -109,7 +109,7 @@ onUnmounted(() => {
           <template v-if="!isLogin">
             <RouterLink
               to="/login"
-              class="btn btn-neutral text-xs w-full text-center"
+              class="btn btn-neutral text-sm w-full text-center"
               active-class="btn-nav-active"
               @click="isMobileOpen = false"
             >
@@ -117,7 +117,7 @@ onUnmounted(() => {
             </RouterLink>
             <RouterLink
               to="/register"
-              class="btn btn-invert text-xs w-full text-center"
+              class="btn btn-invert text-sm w-full text-center"
               active-class="btn-nav-active"
               @click="isMobileOpen = false"
             >
@@ -129,7 +129,7 @@ onUnmounted(() => {
             <template v-if="userRole === RolesEnum.Responsable || userRole === RolesEnum.Administrateur">
               <RouterLink
                 to="/analyses"
-                class="btn btn-invert text-xs w-full text-center"
+                class="btn btn-invert text-sm w-full text-center"
                 active-class="btn-nav-active"
                 @click="isMobileOpen = false"
               >
@@ -137,7 +137,7 @@ onUnmounted(() => {
               </RouterLink>
               <RouterLink
                 to="/admin/rooms"
-                class="btn btn-invert text-xs w-full text-center"
+                class="btn btn-invert text-sm w-full text-center"
                 active-class="btn-nav-active"
                 @click="isMobileOpen = false"
               >
@@ -145,7 +145,7 @@ onUnmounted(() => {
               </RouterLink>
               <RouterLink
                 to="/admin/extras"
-                class="btn btn-invert text-xs w-full text-center"
+                class="btn btn-invert text-sm w-full text-center"
                 active-class="btn-nav-active"
                 @click="isMobileOpen = false"
               >
@@ -156,7 +156,7 @@ onUnmounted(() => {
             <template v-if="userRole === RolesEnum.Administrateur">
               <RouterLink
                 to="/admin/users"
-                class="btn btn-invert text-xs w-full text-center"
+                class="btn btn-invert text-sm w-full text-center"
                 active-class="btn-nav-active"
                 @click="isMobileOpen = false"
               >
@@ -166,7 +166,7 @@ onUnmounted(() => {
 
             <RouterLink
               to="/profil"
-              class="btn btn-neutral text-xs w-full text-center"
+              class="btn btn-neutral text-sm w-full text-center"
               active-class="btn-nav-active"
               @click="isMobileOpen = false"
             >

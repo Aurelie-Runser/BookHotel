@@ -93,10 +93,6 @@ const applyFilters = () => {
       ? `data:image/png;base64,${room.roomPictureUrl}`
       : '/room.jpg';
 
-    const availabilityBadge = room.roomIsOpen
-      ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold text-green-700 bg-green-100 border border-green-200">Ouvert</span>'
-      : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold text-red-700 bg-red-100 border border-red-200">Complet</span>';
-
     const hotelPopupContent = `
      <div class="w-full max-w-[350px] sm:max-w-[350px] rounded-lg overflow-hidden font-sans text-gray-900">
        <div class="relative">
@@ -105,7 +101,7 @@ const applyFilters = () => {
           <div class="w-full h-full flex flex-col justify-end gap-2 pointer-events-auto">
             <div class="text-white p-3 pointer-events-auto">
               <h3 class="text-lg font-bold m-0">${room.roomName}</h3>
-              <div class="flex items-center gap-4 text-xs mt-1">
+              <div class="flex items-center gap-4 text-sm mt-1">
                 <div class="flex items-center gap-1">
                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="w-4 h-4" viewBox="0 0 24 24"><!-- Icon from Material Symbols by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="M2 19v-6q0-.675.275-1.225T3 10.8V8q0-1.25.875-2.125T6 5h4q.575 0 1.075.213T12 5.8q.425-.375.925-.587T14 5h4q1.25 0 2.125.875T21 8v2.8q.45.425.725.975T22 13v6h-2v-2H4v2zm11-9h6V8q0-.425-.288-.712T18 7h-4q-.425 0-.712.288T13 8zm-8 0h6V8q0-.425-.288-.712T10 7H6q-.425 0-.712.288T5 8zm-1 5h16v-2q0-.425-.288-.712T19 12H5q-.425 0-.712.288T4 13zm16 0H4z"/></svg>
                   <span>${room.roomCapacity}</span>
@@ -123,9 +119,8 @@ const applyFilters = () => {
          <div class="flex items-baseline justify-between">
            <div class="flex items-baseline">
              <span class="text-3xl font-extrabold text-gray-900">${room.roomPrice}</span>
-             <span class="text-xs text-gray-500">€ / nuit</span>
+             <span class="text-sm text-gray-500">€ / nuit</span>
            </div>
-           ${availabilityBadge}
          </div>
          <div class="flex items-center gap-1 text-sm text-gray-700 font-medium">
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><!-- Icon from Material Symbols by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="M12 12q.825 0 1.413-.587T14 10t-.587-1.412T12 8t-1.412.588T10 10t.588 1.413T12 12m0 7.35q3.05-2.8 4.525-5.087T18 10.2q0-2.725-1.737-4.462T12 4T7.738 5.738T6 10.2q0 1.775 1.475 4.063T12 19.35M12 22q-4.025-3.425-6.012-6.362T4 10.2q0-3.75 2.413-5.975T12 2t5.588 2.225T20 10.2q0 2.5-1.987 5.438T12 22m0-12"/></svg>
@@ -231,7 +226,7 @@ watch(filters, () => {
       <div class="flex flex-wrap items-center gap-2">
         <select
           v-model="filters.priceRange"
-          class="px-3 py-2 text-xs border text-gray-500 border-gray-200 rounded-lg bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="px-3 py-2 text-sm border text-gray-500 border-gray-200 rounded-lg bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">Tous les prix</option>
           <option value="lte80"><= 80€</option>
@@ -243,7 +238,7 @@ watch(filters, () => {
         <button
           type="button"
           @click="resetFilters"
-          class="px-3 py-2 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100"
+          class="px-3 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100"
         >
           Réinitialiser
         </button>
