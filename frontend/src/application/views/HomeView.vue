@@ -213,7 +213,7 @@ watch(filters, () => {
 </script>
 
 <template>
-  <main class="home-main relative">
+  <main id="main" class="home-main relative">
     <div class="mt-4 mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
         <h1 class="text-3xl font-bold">Trouvez la chambre idéale</h1>

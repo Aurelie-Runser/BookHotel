@@ -45,7 +45,7 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
 </script>
 
 <template>
-  <main class="min-h-[calc(100vh-6rem)] flex items-center justify-center px-4 py-8">
+  <main id="main" class="min-h-[calc(100vh-6rem)] flex items-center justify-center px-4 py-8">
     <div class="w-full max-w-md">
       <div class="bg-white/90 backdrop-blur rounded-2xl shadow-xl border border-white/60 overflow-hidden">
         <div class="px-6 pt-6 pb-4 border-b border-gray-100">

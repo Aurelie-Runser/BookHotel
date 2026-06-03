@@ -358,7 +358,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
         </aside>
 
         <!-- Grille de chambres -->
-        <main class="lg:col-span-3 p-0">
+        <main id="main" class="lg:col-span-3 p-0">
           <!-- Loading -->
           <div
             v-if="loading"

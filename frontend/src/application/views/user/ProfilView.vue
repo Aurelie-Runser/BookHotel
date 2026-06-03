@@ -291,7 +291,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
     <LoadIcon v-if="loading" />
 
-    <div v-else-if="user">
+    <div v-else-if="user" id="main">
       <div class="flex flex-col md:flex-row gap-6 items-start">
 
         <!-- Colonne gauche: formulaire + actions -->

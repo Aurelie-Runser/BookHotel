@@ -1,5 +1,5 @@
 <template>
-  <main class="text-center">
+  <main id="main" class="text-center">
     <h1 class="title text-7xl text-red-500">Erreur 404</h1>
     <p class="text-xl mb-6">Page non trouvée</p>
     <div>

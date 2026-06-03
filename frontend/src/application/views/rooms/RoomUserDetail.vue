@@ -39,7 +39,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="bg-slate-50/60">
+  <main id="main" class="bg-slate-50/60">
 
     <div v-if="loading" role="status" aria-live="polite" class="max-w-7xl mx-auto px-4 py-8">
       <span class="sr-only">

@@ -274,7 +274,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="min-h-[calc(100vh-4rem)] bg-slate-50/60">
+  <main id="main" class="min-h-[calc(100vh-4rem)] bg-slate-50/60">
     <div class="space-y-4">
       <div class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>

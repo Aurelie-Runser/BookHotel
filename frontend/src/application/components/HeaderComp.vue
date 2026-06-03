@@ -18,6 +18,9 @@ onUnmounted(() => {
 
 <template>
   <header class="sticky z-50 top-4 px-4">
+
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-white focus:p-2 focus:z-50">Aller au contenu</a>
+    
     <div
       class="max-w-7xl mx-auto bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-lg shadow-blue-950/5 px-4 sm:px-6 py-3 flex items-center gap-4"
     >

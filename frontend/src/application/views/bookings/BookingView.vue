@@ -190,7 +190,7 @@ const submitBooking = async () => {
 </script>
 
 <template>
-    <main class="max-w-7xl mx-auto py-8">
+    <main id="main" class="max-w-7xl mx-auto py-8">
 
         <RouterLink to="/rooms" class="block mb-4 text-sm font-medium text-blue-700 hover:text-blue-800">
           ← Retour à la liste des chambres
