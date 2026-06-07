@@ -10,8 +10,7 @@ const loading = ref(false);
 const filters = ref({
   minPrice: undefined as number | undefined,
   maxPrice: undefined as number | undefined,
-  minCapacity: undefined as number | undefined,
-  maxCapacity: undefined as number | undefined,
+  capacity: undefined as number | undefined,
   minStar: undefined as number | undefined,
   roomName: "",
 });
@@ -27,11 +26,8 @@ const filteredRooms = computed(() => {
   if (filters.value.maxPrice) {
     result = result.filter((r) => r.roomPrice <= filters.value.maxPrice!);
   }
-  if (filters.value.minCapacity) {
-    result = result.filter((r) => r.roomCapacity == filters.value.minCapacity!);
-  }
-  if (filters.value.maxCapacity) {
-    result = result.filter((r) => r.roomCapacity <= filters.value.maxCapacity!);
+  if (filters.value.capacity) {
+    result = result.filter((r) => r.roomCapacity == filters.value.capacity!);
   }
   if (filters.value.minStar) {
     result = result.filter((r) => r.roomStar == filters.value.minStar!);
@@ -62,8 +58,7 @@ const resetFilters = () => {
   filters.value = {
     minPrice: undefined,
     maxPrice: undefined,
-    minCapacity: undefined,
-    maxCapacity: undefined,
+    capacity: undefined,
     minStar: undefined,
     roomName: "",
   };
@@ -204,9 +199,9 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     placeholder="Nom de la chambre..."
                     class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg bg-gray-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
-                  <span class="absolute left-3 top-2.5 text-gray-400 text-sm"
-                    >🔍</span
-                  >
+                  <span class="absolute left-3 top-2.5 text-gray-400 text-sm">
+                    🔍
+                  </span>
                 </div>
               </div>
 
@@ -248,19 +243,19 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                 </legend>
 
                 <div class="grid grid-cols-2 gap-2">
-                  <label class="col-span-full cursor-pointer">
+                  <label class="cursor-pointer">
                     <input
                       type="radio"
                       name="capacity"
                       class="sr-only input-next-label"
                       :value="undefined"
-                      v-model="filters.minCapacity"
+                      v-model="filters.capacity"
                     />
 
                     <span
                       :class="[
                         'block px-3 py-1.5 border rounded-full text-sm font-medium text-center transition',
-                        filters.minCapacity == null
+                        filters.capacity == null
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-white text-gray-700 border-gray-300 hover:border-blue-600',
                       ]"
@@ -270,7 +265,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   </label>
 
                   <label
-                    v-for="cap in [1, 2, 3, 4]"
+                    v-for="cap in [1, 2, 3, 4, 5]"
                     :key="cap"
                     class="cursor-pointer"
                   >
@@ -279,18 +274,18 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       name="capacity"
                       class="sr-only input-next-label"
                       :value="cap"
-                      v-model="filters.minCapacity"
+                      v-model="filters.capacity"
                     />
 
                     <span
                       :class="[
                         'block px-3 py-1.5 border rounded-full text-sm font-medium text-center transition',
-                        filters.minCapacity === cap
+                        filters.capacity === cap
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-white text-gray-700 border-gray-300 hover:border-blue-600',
                       ]"
                     >
-                      {{ cap }}{{ cap === 4 ? "+" : "" }} pers.
+                      {{ cap }} pers.
                     </span>
                   </label>
                 </div>
