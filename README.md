@@ -164,6 +164,7 @@ Dupliquer le fichier `.env.example` présent à la racine du projet et renommer 
 ```bash
 docker compose -f docker-compose-dev.yml up --build
 ```
+Swagger n'est disponible qu'avec ce mode.
 
 ---
 
@@ -172,6 +173,7 @@ docker compose -f docker-compose-dev.yml up --build
 ```bash
 docker compose up --build
 ```
+Les outils de metrics ne sont disponibles qu'avec ce mode.
 
 ---
 
@@ -183,6 +185,9 @@ docker compose up --build
 | API local | http://localhost:5005 |
 | Swagger | http://localhost:5005/swagger |
 | Service Analyses | http://localhost:5006 |
+| Jeager | http://localhost:16686 |
+| Prometheus | http://localhost:9090/targets |
+| Grafana | http://localhost:3000 |
 
 ---
 
@@ -190,7 +195,7 @@ docker compose up --build
 
 ## Frontend
 
-Coverage actuel : **80.5%**
+Coverage actuel : **71.8%**
 
 ### Tous les tests
 
@@ -215,7 +220,7 @@ npm run test __tests__/components
 
 ## Backend
 
-Coverage actuel : **87.5%**
+Coverage actuel : **68.4%**
 
 ### Tous les tests
 

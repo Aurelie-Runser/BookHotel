@@ -1,51 +1,53 @@
 services:
-  # book-hotel--jaeger:
-  #   image: jaegertracing/jaeger:latest
-  #   container_name: book-hotel--jaeger
-  #   ports:
-  #     - "16686:16686"
-  #     - "4317:4317"
-  #     - "4318:4318"
-  #   environment:
-  #     - COLLECTOR_OTLP_ENABLED=true
-  #   networks:
-  #     - bookhotel
+  book-hotel--jaeger:
+    image: jaegertracing/jaeger:latest
+    container_name: book-hotel--jaeger
+    ports:
+      - "16686:16686"
+      - "4317:4317"
+      - "4318:4318"
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    networks:
+      - bookhotel
 
-  # book-hotel--prometheus:
-  #   image: prom/prometheus:latest
-  #   container_name: book-hotel--prometheus
-  #   volumes:
-  #     - ./backend/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
-  #   ports:
-  #     - "9090:9090"
-  #   command:
-  #     - "--config.file=/etc/prometheus/prometheus.yml"
-  #   networks:
-  #     - bookhotel
-  #   healthcheck:
-  #     test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
-  #     interval: 15s
-  #     timeout: 5s
-  #     retries: 3
+  book-hotel--prometheus:
+    image: prom/prometheus:latest
+    container_name: book-hotel--prometheus
+    ports:
+      - "9090:9090"
+    env_file:
+      - .env
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+    networks:
+      - bookhotel
+    volumes:
+      - ./backend/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/ready"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
 
-  # book-hotel--grafana:
-  #   image: grafana/grafana:latest
-  #   container_name: book-hotel--grafana
-  #   ports:
-  #     - "3000:3000"
-  #   volumes:
-  #     - grafana-data:/var/lib/grafana
-  #     - ./backend/grafana/provisioning:/etc/grafana/provisioning
-  #     - ./backend/grafana/dashboards:/var/lib/grafana/dashboards
-  #   environment:
-  #     - GF_SECURITY_ADMIN_USER=admin
-  #     - GF_SECURITY_ADMIN_PASSWORD=admin
-  #     - GF_AUTH_ANONYMOUS_ENABLED=false
-  #   networks:
-  #     - bookhotel
-  #   depends_on:
-  #     book-hotel--prometheus:
-  #       condition: service_healthy
+  book-hotel--grafana:
+    image: grafana/grafana:latest
+    container_name: book-hotel--grafana
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./backend/grafana/provisioning:/etc/grafana/provisioning
+      - ./backend/grafana/dashboards:/var/lib/grafana/dashboards
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_AUTH_ANONYMOUS_ENABLED=false
+    networks:
+      - bookhotel
+    depends_on:
+      book-hotel--prometheus:
+        condition: service_healthy
 
   book-hotel--front:
     container_name: book-hotel--front

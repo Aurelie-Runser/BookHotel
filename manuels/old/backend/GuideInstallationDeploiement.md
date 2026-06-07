@@ -102,7 +102,7 @@ Dupliquer les fichier `.env.example` et renommez les `.env`. Ces variables sont 
 | POSTGRES_PORT | Port de la Base de Données |
 | POSTGRES_USER | Nom de l'utilisateur de la Base de Données |
 | POSTGRES_PASSWORD | Mot de passe de la Base de Données |
-| PROMETHEUS_KEY | Clé de prometheus (pas obligatoire) |
+| PROMETHEUS_KEY | Clé pour permettre à prometheus d'accéder aux metrics |
 | JWT_ISSUER | Nom du service qui émet le token |
 | JWT_AUDIENCE | Url du service qui émet le token (le service Api) |
 | JWT_KEY | Clé secrète du token, une clé HS256 |
