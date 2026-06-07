@@ -11,7 +11,6 @@ export default mergeConfig(
       root: fileURLToPath(new URL("./", import.meta.url)),
       exclude: [...configDefaults.exclude, "e2e/**"],
       coverage: {
-        all: true,
         provider: 'istanbul', 
         cleanOnRerun: true,
         reporter: ["text", "lcov"],
