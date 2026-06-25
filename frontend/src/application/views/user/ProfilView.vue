@@ -452,7 +452,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
         </section>
 
         <!-- Panneau édition à droite de la liste -->
-        <div v-if="editingBookingId" role="region" id="panel-mise-a-jour-reservation" aria-live="polite" aria-labelledby="edit-panel-title" class="w-full md:w-[35%]">
+        <section v-if="editingBookingId" id="panel-mise-a-jour-reservation" aria-live="polite" aria-labelledby="edit-panel-title" class="w-full md:w-[35%]">
           <div class="bg-white rounded-lg shadow overflow-hidden">
 
             <div class="px-4 py-3 border-b flex items-center justify-between">
@@ -482,8 +482,8 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   </p>
                 </div>
                 
-                <div>
-                  <label class="block mb-2 text-sm font-medium text-gray-700">Extras</label>
+                <fieldset>
+                  <legend class="block mb-2 text-sm font-medium text-gray-700">Extras</legend>
 
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <label v-for="ex in extras" :key="ex.extraId" class="flex items-start gap-2 cursor-pointer border rounded-md p-2 hover:bg-gray-50">
@@ -494,7 +494,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       </div>
                     </label>
                   </div>
-                </div>
+                </fieldset>
 
                 <div class="flex justify-end gap-2 mt-4">
                   <button type="button" class="btn bg-green-600 text-white text-sm py-1 px-2" @click="saveEdit">Enregistrer</button>
@@ -503,7 +503,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               <p v-else role="alert" class="text-sm text-red-500">Impossible de charger la réservation.</p>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
 

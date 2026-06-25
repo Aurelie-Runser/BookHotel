@@ -215,13 +215,15 @@ onMounted(() => {
 
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="roomName" class="block text-sm font-medium text-gray-700 mb-1">
                 Nom de la chambre
                 <span class="text-gray-500 text-sm ml-2">({{ nameCharCount }}/20)</span>
               </label>
               <input
                 v-model="form.roomName"
                 type="text"
+                id="roomName"
+                name="roomName"
                 maxlength="20"
                 class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                 :class="errors.roomName ? 'border-red-500' : 'border-gray-300'"
@@ -230,12 +232,14 @@ onMounted(() => {
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="roomDescription" class="block text-sm font-medium text-gray-700 mb-1">
                 Description
                 <span class="text-gray-500 text-sm ml-2">({{ descCharCount }}/100)</span>
               </label>
               <textarea
                 v-model="form.roomDescription"
+                id="roomDescription"
+                name="roomDescription"
                 rows="3"
                 maxlength="100"
                 class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 resize-none"
@@ -246,9 +250,11 @@ onMounted(() => {
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Prix (€)</label>
+                <label for="roomPrice" class="block text-sm font-medium text-gray-700 mb-1">Prix (€)</label>
                 <input
                   v-model.number="form.roomPrice"
+                  id="roomPrice"
+                  name="roomPrice"
                   type="number"
                   step="0.01"
                   min="0"
@@ -259,9 +265,11 @@ onMounted(() => {
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Capacité</label>
+                <label for="roomCapacity" class="block text-sm font-medium text-gray-700 mb-1">Capacité</label>
                 <input
                   v-model.number="form.roomCapacity"
+                  id="roomCapacity"
+                  name="roomCapacity"
                   type="number"
                   min="1"
                   max="20"
@@ -275,9 +283,9 @@ onMounted(() => {
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Étoiles</label>
+                  <label for="roomStar" class="block text-sm font-medium text-gray-700 mb-1">Étoiles</label>
                   <select
-                    v-model.number="form.roomStar"
+                    v-model.number="form.roomStar" id="roomStar" name="roomStar"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     <option :value="1">1 ⭐</option>
@@ -308,13 +316,14 @@ onMounted(() => {
               </div>
 
               <div>
-                <label class="flex-none w-full block text-sm font-medium text-gray-700 mb-1">
+                <label for="picture" class="flex-none w-full block text-sm font-medium text-gray-700 mb-1">
                   Photo
                   <span class="text-gray-500 text-sm ml-2">(2 Mo maximum)</span>
                 </label>
                 <input
                   type="file"
                   id="picture"
+                  name="picture"
                   accept="image/png, image/jpg, image/jpeg, image/webp"
                   @change="handlePictureChange"
                   class="w-full px-3 py-2 bg-blue-700 text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 cursor-pointer"
@@ -362,7 +371,7 @@ onMounted(() => {
           <div class="border rounded-lg p-4 space-y-3">
 
             <div class="h-48 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
-              <img v-if="pictureSrc" :src="pictureSrc" alt="Photo de la chambre" class="w-full h-full object-cover">
+              <img v-if="pictureSrc" :src="pictureSrc" alt="" class="w-full h-full object-cover">
               <span v-else class="text-6xl">🏨</span>
             </div>
 

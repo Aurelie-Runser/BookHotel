@@ -49,7 +49,7 @@ onUnmounted(() => {
         </svg>
       </button>
 
-      <nav class="hidden md:flex items-center gap-4 text-sm">
+      <nav aria-label="Menu Principal" class="hidden md:flex items-center gap-4 text-sm">
         <RouterLink to="/rooms" active-class="nav-active" class="border border-green-500 px-4 py-2 rounded-md text-sm text-green-700 hover:text-green-700">
           Nos Chambres
         </RouterLink>
@@ -89,7 +89,7 @@ onUnmounted(() => {
       </nav>
 
       <div v-if="isMobileOpen" class="w-full fixed top-14 p-2 left-0 bg-white md:hidden mt-3 z-50 shadow-lg shadow-blue-950/5 rounded-md">
-        <nav class="grid grid-cols-2 gap-2">
+        <nav aria-label="Menu Principal" class="grid grid-cols-2 gap-2">
           <RouterLink
             to="/rooms"
             active-class="nav-active"

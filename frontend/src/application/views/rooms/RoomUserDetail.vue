@@ -128,7 +128,7 @@ onMounted(() => {
               <img
                 v-if="room.roomPictureUrl"
                 :src="`data:image/png;base64,${room.roomPictureUrl}`"
-                :alt="`Photo de la chambre ${room.roomName}`"
+                :alt="`Chambre ${room.roomName}`"
                 class="w-full h-full object-cover"
               >
               <span v-else aria-hidden="true" class="text-7xl sm:text-8xl">🏨</span>
