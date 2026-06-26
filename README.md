@@ -220,7 +220,7 @@ npm run test __tests__/components
 
 ## Backend
 
-Coverage actuel : **68.4%**
+Coverage actuel : **68.9%**
 
 ### Tous les tests
 
@@ -271,11 +271,8 @@ Stripe est utilisé comme moyen de payement, en mode `teste` pour ne pas vraimen
 
 # Documentation
 
-Les différentes documentations du projet sont disponibles dans le dossier `manuels/`.
-
-| Fichier | Description |
-|---|---|
-| `manuels/ManuelDeDeploiement.md` | Manuel de déploiement |
-| `manuels/ManuelDeMiseAJour.md` | Manuel de mise à jour |
-| `manuels/ManuelDUtilisation.md` | Manuel d'utilisation |
-| `manuels/GuideSonarQube.md` | Quide d'analyse SonarQube |
+Les différentes documentations du projet sont disponibles dans le dossier `manuels/` :
+- [Manuel de déploiement](/manuels/ManuelDeDeploiement.md)
+- [Manuel de mise à jour](/manuels/ManuelDeMiseAJour.md)
+- [Manuel d'utilisation](/manuels/ManuelDUtilisation.md)
+- [Guide d'analyse SonarQube](/manuels/GuideSonarQube.md)
