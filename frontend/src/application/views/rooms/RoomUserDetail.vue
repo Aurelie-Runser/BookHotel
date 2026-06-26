@@ -130,6 +130,7 @@ onMounted(() => {
                 :src="`data:image/png;base64,${room.roomPictureUrl}`"
                 :alt="`Chambre ${room.roomName}`"
                 class="w-full h-full object-cover"
+                loading="lazy"
               >
               <span v-else aria-hidden="true" class="text-7xl sm:text-8xl">🏨</span>
             </div>

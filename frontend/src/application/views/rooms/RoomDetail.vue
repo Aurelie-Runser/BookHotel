@@ -371,7 +371,7 @@ onMounted(() => {
           <div class="border rounded-lg p-4 space-y-3">
 
             <div class="h-48 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
-              <img v-if="pictureSrc" :src="pictureSrc" alt="" class="w-full h-full object-cover">
+              <img v-if="pictureSrc" :src="pictureSrc" alt="" class="w-full h-full object-cover" loading="lazy">
               <span v-else class="text-6xl">🏨</span>
             </div>
 

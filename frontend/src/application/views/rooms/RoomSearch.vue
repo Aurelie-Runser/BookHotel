@@ -395,6 +395,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     :src="`data:image/png;base64,${room.roomPictureUrl}`"
                     :alt="`Chambre ${room.roomName}`"
                     class="w-full h-full object-cover"
+                    loading="lazy"
                   />
                   <span v-else class="text-7xl">🏨</span>
                   <div

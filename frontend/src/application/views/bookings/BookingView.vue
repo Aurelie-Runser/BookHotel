@@ -301,6 +301,7 @@ const submitBooking = async () => {
               :src="roomImage"
               :alt="`Chambre ${room.roomName}`"
               class="w-full h-full object-cover"
+              loading="lazy"
             />
             <div
               v-else
