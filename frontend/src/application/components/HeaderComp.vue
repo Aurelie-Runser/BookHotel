@@ -50,7 +50,7 @@ onUnmounted(() => {
       </button>
 
       <nav aria-label="Menu Principal" class="hidden md:flex items-center gap-4 text-sm">
-        <RouterLink to="/rooms" active-class="nav-active" class="border border-green-500 px-4 py-2 rounded-md text-sm text-green-700 hover:text-green-700">
+        <RouterLink to="/rooms" active-class="nav-active" class="border border-green-500 px-4 py-2 rounded-md text-sm text-center text-green-700 hover:text-green-700">
           Nos Chambres
         </RouterLink>
 

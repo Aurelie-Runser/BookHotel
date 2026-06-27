@@ -84,10 +84,13 @@ const handleSubmit = async () => {
               name="password"
               type="password"
               v-model="localModel.userPassword"
-              minlength="3"
-              maxlength="20"
+              minlength="12"
+              maxlength="254"
               class="text-sm"
             />
+            <p class="mt-1 block text-xs font-medium text-gray-500">
+              Dois faire plus de 12 caractères et contenir au moins&nbsp;: 1 lettre, 1 chiffre, 1 caractère spécial.
+            </p>
           </div>
         </div>
       </div>

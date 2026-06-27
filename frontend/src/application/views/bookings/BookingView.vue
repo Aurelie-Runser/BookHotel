@@ -76,7 +76,7 @@ const priceOverview = computed<PriceOverview>(() => {
 
   const basePrice = room.value.roomPrice || 0;
 
-  const extraPrice = extras.value.reduce((acc, extra) => {
+  const extraPrice = extras.value.reduce((acc:number, extra:Extra) => {
     if (bookingData.value.extrasId.includes(extra.extraId)) {
       return acc + (extra.extraPrice || 0);
     }

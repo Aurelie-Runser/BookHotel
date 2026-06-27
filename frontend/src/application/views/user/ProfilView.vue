@@ -92,10 +92,11 @@ const updateForm = async () => {
     try {
       if (user.value?.userPassword?.length == 0)
         user.value.userPassword = undefined;
-
+      
       await UpdateUser(toRaw(user.value));
       showToastMessage("Compte bien mis à jour", "success");
-
+      
+      user.value.userPassword = undefined;
       originalUser.value = structuredClone(toRaw(user.value));
     } catch (err: any) {
       showToastMessage("Échec de la modification.", "error");

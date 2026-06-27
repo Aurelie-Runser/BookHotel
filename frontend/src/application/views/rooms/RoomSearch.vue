@@ -18,7 +18,7 @@ const filters = ref({
 const showFilters = ref(false);
 
 const filteredRooms = computed(() => {
-  let result = rooms.value.filter((room) => room.roomIsOpen !== false);
+  let result = rooms.value.filter((room:Room) => room.roomIsOpen !== false);
 
   if (filters.value.minPrice) {
     result = result.filter((r) => r.roomPrice >= filters.value.minPrice!);
