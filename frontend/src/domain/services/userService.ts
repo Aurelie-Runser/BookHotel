@@ -2,9 +2,11 @@ import apiClient from '@/infrastructure/utils/apiClient'
 import type { UserDto, UserCreateDto, UserLoginDto, UserUpdateDto } from '@/domain/models/userModels'
 
 function initStorage(token: string, role: string) {
-    document.cookie = `token=${token}; path=/; max-age=${10 * 60 * 60}; SameSite=Strict`
-    localStorage.setItem('role', role)
-    window.dispatchEvent(new Event('storage'));
+  const age = 10 * 60 * 60 // 10h
+
+  document.cookie = `token=${token}; path=/; max-age=${age}; SameSite=Strict; Secure`
+  localStorage.setItem('role', role)
+  window.dispatchEvent(new Event('storage'));
 }
 
 export async function GetProfil(): Promise<UserDto> {
