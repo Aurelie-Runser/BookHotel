@@ -1,6 +1,8 @@
 using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
@@ -20,7 +22,7 @@ public class ExtraService_DeleteExtraTests
 
         repoMock.Setup(r => r.GetExtraById(1)).Returns(extra);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         // ACT
         service.DeleteExtra(1);
@@ -39,7 +41,7 @@ public class ExtraService_DeleteExtraTests
         repoMock.Setup(r => r.GetExtraById(It.IsAny<int>()))
                 .Returns((Extra?)null);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         // ACT
         var ex = Assert.Throws<KeyNotFoundException>(() =>

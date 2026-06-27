@@ -4,6 +4,8 @@ using BookHotelApi.Services;
 using BookHotelApi.Services.Interface;
 using BookHotelApi.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BookHotel.UnitTests.BookingServiceBase;
 
@@ -28,7 +30,8 @@ public abstract class BookingServiceTestBase
             RoomRepoMock.Object,
             ExtraRepoMock.Object,
             AssociateServiceMock.Object,
-            StripeServiceMock.Object
+            StripeServiceMock.Object,
+            NullLogger<BookingService>.Instance
         );
     }
 }

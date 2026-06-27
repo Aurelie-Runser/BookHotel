@@ -89,7 +89,7 @@ onMounted(() => {
         </li>
 
         <li>
-          <span aria-current="page" class="text-gray-600"> Détail de la Chambre {{ room?.roomName ?? '(en chargement)'  }} </span>
+          <span aria-current="page" class="text-gray-600"> Détail de la Chambre {{ room?.roomName ? room?.roomName : notFound ? '(non trouvée)' : '(en chargement)'  }} </span>
         </li>
       </ol>
     </nav>

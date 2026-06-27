@@ -1,11 +1,13 @@
 using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 using System.ComponentModel.DataAnnotations;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BookHotel.UnitTests;
 
@@ -32,7 +34,7 @@ public class RoomService_UpdateRoomTests
         repoMock.Setup(r => r.GetRoomById(1)).Returns(room);
         repoMock.Setup(r => r.IsSameNameExists(It.IsAny<string>(), 1)).Returns(false);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         var dto = new RoomUpdateDto
         {
@@ -62,7 +64,7 @@ public class RoomService_UpdateRoomTests
         repoMock.Setup(r => r.GetRoomById(It.IsAny<int>()))
                 .Returns((Room?)null);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         var dto = new RoomUpdateDto
         {
@@ -95,7 +97,7 @@ public class RoomService_UpdateRoomTests
         repoMock.Setup(r => r.GetRoomById(1)).Returns(room);
         repoMock.Setup(r => r.IsSameNameExists(It.IsAny<string>(), 1)).Returns(true);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         var dto = new RoomUpdateDto
         {
