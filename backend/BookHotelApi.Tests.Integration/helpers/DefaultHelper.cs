@@ -26,7 +26,7 @@ namespace BookHotel.IntegrationTests.Helpers
                 UserLastname = name,
                 UserFirstname = "Firstname Default",
                 UserEmail = email,
-                UserPassword = BCrypt.Net.BCrypt.HashPassword("password"),
+                UserPassword = BCrypt.Net.BCrypt.HashPassword("password123!"),
                 UserRoleId = adminRole.RoleId
             };
 

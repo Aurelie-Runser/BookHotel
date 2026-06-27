@@ -54,7 +54,7 @@ public class UserTests : IAsyncLifetime
         var userLogin = new UserLoginDto
         {
             Email = _user.UserEmail,
-            Password = "testpassword"
+            Password = "testpassword1!"
         };
 
         // Action
@@ -79,7 +79,7 @@ public class UserTests : IAsyncLifetime
             UserLastname = "UserCreatedLastname",
             UserFirstname = "UserCreatedFirstname",
             UserEmail = "user@add.com",
-            UserPassword = "password"
+            UserPassword = "password123!"
         };
 
         // Action
@@ -113,7 +113,7 @@ public class UserTests : IAsyncLifetime
                 UserLastname = "LastnameUpdate",
                 UserFirstname = "FirstnameUpdate",
                 UserEmail = "user@newmail.fr",
-                UserPassword = "password Upadated"
+                UserPassword = "password Upadated 1!"
             }
         },
         new object[]

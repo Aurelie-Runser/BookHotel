@@ -22,7 +22,7 @@ public class UserService_AddUserTests
             UserLastname = "Dupont",
             UserFirstname = "Jean",
             UserEmail = "jean@test.com",
-            UserPassword = "password123"
+            UserPassword = "password123!"
         };
 
         var createdUser = new User
