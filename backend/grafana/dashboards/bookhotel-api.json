@@ -348,40 +348,7 @@
       "fieldConfig": {
         "defaults": {
           "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "axisBorderShow": false,
-            "axisCenteredZero": false,
-            "axisColorMode": "text",
-            "axisLabel": "",
-            "axisPlacement": "auto",
-            "barAlignment": 0,
-            "barWidthFactor": 0.6,
-            "drawStyle": "line",
-            "fillOpacity": 0,
-            "gradientMode": "none",
-            "hideFrom": {
-              "legend": false,
-              "tooltip": false,
-              "viz": false
-            },
-            "insertNulls": false,
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "pointSize": 5,
-            "scaleDistribution": {
-              "type": "linear"
-            },
-            "showPoints": "auto",
-            "spanNulls": false,
-            "stacking": {
-              "group": "A",
-              "mode": "none"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
+            "mode": "thresholds"
           },
           "mappings": [],
           "thresholds": {
@@ -423,17 +390,21 @@
       },
       "id": 20,
       "options": {
-        "legend": {
-          "calcs": [],
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
         },
-        "tooltip": {
-          "hideZeros": false,
-          "mode": "single",
-          "sort": "none"
-        }
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
       },
       "pluginVersion": "12.0.2",
       "targets": [
@@ -441,7 +412,7 @@
           "disableTextWrap": false,
           "editorMode": "code",
           "exemplar": false,
-          "expr": "sum(rate(http_requests_received_total{endpoint=\"user/login\", code=\"200\"}[5m]))",
+          "expr": "sum(increase(http_requests_received_total{endpoint=\"user/login\",code=\"200\"}[$__range]))",
           "fullMetaSearch": false,
           "includeNullMetadata": true,
           "legendFormat": "Success",
@@ -451,14 +422,14 @@
         },
         {
           "editorMode": "code",
-          "expr": "sum(rate(http_requests_received_total{endpoint=\"user/login\", code=\"401\"}[5m]))",
+          "expr": "sum(increase(http_requests_received_total{endpoint=\"user/login\",code=\"401\"}[$__range]))",
           "legendFormat": "Fail",
           "range": true,
           "refId": "B"
         }
       ],
       "title": "Login Attempts (Success / Fail)",
-      "type": "timeseries"
+      "type": "stat"
     },
     {
       "collapsed": false,
@@ -1125,8 +1096,10 @@
       "pluginVersion": "12.0.2",
       "targets": [
         {
-          "expr": "sum(rate(http_requests_received_total{code=\"429\"}[5m]))",
+          "editorMode": "code",
+          "expr": "sum(increase(http_requests_received_total{code=\"429\"}[$__range]))",
           "legendFormat": "429 Rate Limited",
+          "range": true,
           "refId": "A"
         }
       ],
@@ -1433,5 +1406,5 @@
   "timezone": "browser",
   "title": "BookHotel API - Performance & Quality",
   "uid": "bookhotel-api-perf",
-  "version": 1
+  "version": 2
 }

@@ -77,8 +77,6 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
                 name="Password"
                 v-model="loginRequest.password"
                 type="password"
-                minlength="3"
-                maxlength="20"
                 required
                 class="w-full pl-10 pr-3 py-2 rounded-lg border border-gray-200 bg-gray-50/60 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 placeholder="Votre mot de passe"

@@ -187,7 +187,7 @@ Les outils de metrics ne sont disponibles qu'avec ce mode.
 | Service Analyses | http://localhost:5006 |
 | Jeager | http://localhost:16686 |
 | Prometheus | http://localhost:9090/targets |
-| Grafana | http://localhost:3000 |
+| Grafana | http://localhost:3000 (login : admin/admin) |
 
 ---
 
