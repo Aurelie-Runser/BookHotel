@@ -80,9 +80,6 @@ services:
       - FRONTEND_URL=http://localhost:5173
       - BACKEND_ANALYSES_URL=http://book-hotel--back--analyses:8081/
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - JWT_ISSUER=BookHotelApi
-      - JWT_AUDIENCE=http://localhost:5005
-      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://book-hotel--jaeger:4317
       - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
       - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
@@ -110,9 +107,6 @@ services:
       - ASPNETCORE_URLS=http://+:8081
       - BACKEND_API_URL=http://localhost:5005
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - JWT_ISSUER=BookHotelApi
-      - JWT_AUDIENCE=http://localhost:5005
-      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
     networks:
       - bookhotel
     depends_on:

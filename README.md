@@ -175,6 +175,12 @@ docker compose up --build
 ```
 Les outils de metrics ne sont disponibles qu'avec ce mode.
 
+
+### Le Contrat SOAP
+
+Le service **Analyses** et le service **Api** communique via un contrat SOAP, ce qui est fortement typé.\
+Le contrat disponible dans le dépot est fonctionnel lorsque le projet est lancé en mode *développement*, ce qui fait qu'en mode *production*, les données des endpoints "analyses" ne sont pas disponibles.
+
 ---
 
 # Accès aux services
@@ -245,7 +251,7 @@ dotnet test BookHotelApi.Tests.Integration
 
 # Environnements
 
-## Développement
+## Développement / Recette
 
 https://book-hotel-frontend-dev.onrender.com
 

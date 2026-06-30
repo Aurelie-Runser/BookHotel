@@ -54,7 +54,7 @@ et le renommer :
 
 ---
 
-## Variables backend
+## Variables du Projet
 
 | Variable | Description |
 |---|---|

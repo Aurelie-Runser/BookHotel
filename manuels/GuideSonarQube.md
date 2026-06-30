@@ -84,7 +84,7 @@ cd frontend
 npm install
 ```
 
-#### Si vous voulez le coverage dans l'analyse
+#### Analysez la couverture des tests (optionnel)
 
 ```bash
 npm run test -- --coverage
