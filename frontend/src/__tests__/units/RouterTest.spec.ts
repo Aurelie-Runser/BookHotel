@@ -12,6 +12,7 @@ describe("Router Redirections", () => {
     "/profil",
     "/admin",
     "/admin/rooms",
+    "/admin/extras",
     "/admin/users",
     "/analyses",
     "/analyses/revenues-monthly",
@@ -32,7 +33,7 @@ describe("Router Redirections", () => {
     { role: RolesEnum.Responsable, route: "/admin/users" },
     { role: RolesEnum.Utilisateur, route: "/analyses" },
   ])("Redirige $role si $route pas autorisé", async ({ role, route }) => {
-    localStorage.setItem("token", "fake");
+    document.cookie = "token=fake";
     localStorage.setItem("role", role);
 
     await router.push(route);
@@ -40,4 +41,5 @@ describe("Router Redirections", () => {
 
     expect(router.currentRoute.value.fullPath).toBe("/profil");
   });
+
 });

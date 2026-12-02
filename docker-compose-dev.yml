@@ -1,8 +1,32 @@
 services:
 
-  book-hotel--back--api:
-    container_name: book-hotel--back--api
-    build: ./BookHotel.Api
+  book-hotel--front--dev:
+    container_name: book-hotel--front--dev
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "5173:5173"
+    env_file:
+      - .env
+    environment:
+      - CHOKIDAR_USEPOLLING=true
+    volumes:
+      - ./frontend/:/app
+      - /app/node_modules
+    command: ["npm", "run", "dev", "--", "--host"]
+    networks:
+      - bookhotel
+    depends_on:
+      book-hotel--back--api--dev:
+        condition: service_healthy
+
+
+  book-hotel--back--api--dev:
+    container_name: book-hotel--back--api--dev
+    build:
+      context: ./backend/BookHotel.Api
+      dockerfile: Dockerfile.dev
     ports:
       - "5005:8080"
     env_file:
@@ -10,28 +34,29 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8080
-      - CORS_URL_AUTHORIZE=http://localhost:5173
-      - SERVICE_ANALYSES_URL=http://book-hotel--back--analyses:8081/
+      - FRONTEND_URL=http://localhost:5173
+      - BACKEND_ANALYSES_URL=http://book-hotel--back--analyses--dev:8081/
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - JWT_ISSUER=BookHotelApi
-      - JWT_AUDIENCE=http://localhost:5005
-      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY}
     networks:
-      - bookhotel-backend
+      - bookhotel
     depends_on:
       book-hotel--db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--api:8081/health || exit 1"]
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--api--dev:8080/health || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 3
       start_period: 5s
 
 
-  book-hotel--back--analyses:
-    container_name: book-hotel--back--analyses
-    build: ./BookHotel.Analyses
+  book-hotel--back--analyses--dev:
+    container_name: book-hotel--back--analyses--dev
+    build:
+      context: ./backend/BookHotel.Analyses
+      dockerfile: Dockerfile
     ports:
       - "5006:8081"
     env_file:
@@ -39,18 +64,15 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:8081
-      - CORS_URL_AUTHORIZE=http://localhost:5005
+      - BACKEND_API_URL=http://localhost:5005
       - DEFAULT_CONNECTION=Host=book-hotel--db;Port=${POSTGRES_PORT};Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
-      - JWT_ISSUER=BookHotelApi
-      - JWT_AUDIENCE=http://localhost:5005
-      - JWT_KEY=MxXTAq35KmpaDSPNB2CnBcreBdXRL4uImLFRFahNF7mrbKtztTl8dHmUaoqqiE+dt9bOTUKY3J8LPJbsSuBQ4w==
     networks:
-      - bookhotel-backend
+      - bookhotel
     depends_on:
       book-hotel--db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--analyses:8081/health || exit 1"]
+      test: ["CMD-SHELL", "curl --fail http://book-hotel--back--analyses--dev:8081/health || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
@@ -65,7 +87,7 @@ services:
     ports:
       - "${POSTGRES_PORT}:5432"
     networks:
-      - bookhotel-backend
+      - bookhotel
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -75,9 +97,9 @@ services:
       retries: 3
 
 networks:
-  bookhotel-backend:
+  bookhotel:
     driver: bridge
 
 volumes:
   pgdata:
-  
+  node_modules:

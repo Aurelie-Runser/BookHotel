@@ -27,14 +27,12 @@ namespace BookHotelApi.DTOs
 
     public class UserReceiveDto
     {
-        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "Le nom est requis.")]
         [StringLength(20, MinimumLength = 2, ErrorMessage = "Le nom doit contenir entre 2 et 20 caractères.")]
         [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$", 
             ErrorMessage = "Le nom de famille ne peut contenir que des lettres, des espaces, des tirets et des apostrophes.")]
         public string UserLastname { get; set; } = string.Empty;
 
-        [ModelBinder(BinderType = typeof(CleanStringModelBinder))]
         [Required(ErrorMessage = "Le prénom est requis.")]
         [StringLength(20, MinimumLength = 2, ErrorMessage = "Le prénom doit contenir entre 2 et 20 caractères.")]
         [RegularExpression("^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$", 
@@ -50,13 +48,21 @@ namespace BookHotelApi.DTOs
     public class UserCreateDto : UserReceiveDto
     {
         [Required(ErrorMessage = "Le mot de passe est requis.")]
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le mot de passe doit contenir entre 3 et 20 caractères.")]
+        [StringLength(254, MinimumLength = 12, ErrorMessage = "Le mot de passe doit contenir entre 12 et 254 caractères.")]
+        [RegularExpression(
+            @"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$",
+            ErrorMessage = "Le mot de passe doit contenir au moins une lettre, un chiffre et un caractère spécial."
+        )]
         public string UserPassword { get; set; } = string.Empty;
     }
 
     public class UserUpdateDto : UserReceiveDto
     {
-        [StringLength(20, MinimumLength = 3, ErrorMessage = "Le mot de passe doit contenir entre 3 et 20 caractères.")]
+        [StringLength(254, MinimumLength = 12, ErrorMessage = "Le mot de passe doit contenir entre 12 et 254 caractères.")]
+        [RegularExpression(
+            @"^(?=.*[a-zA-Z])(?=.*\d)(?=.*[^a-zA-Z0-9]).+$",
+            ErrorMessage = "Le mot de passe doit contenir au moins une lettre, un chiffre et un caractère spécial."
+        )]
         public string? UserPassword { get; set; }
     }
 
@@ -70,6 +76,12 @@ namespace BookHotelApi.DTOs
     {
         public string UserLastname { get; set; } = string.Empty;
         public string UserFirstname { get; set; } = string.Empty;
+    }
+
+    public class AdminUsersResponseDto
+    {
+        public List<UserAdminDtoExtand>? Users { get; set; }
+        public List<string>? Roles { get; set; }
     }
 
     public static class UserMapper

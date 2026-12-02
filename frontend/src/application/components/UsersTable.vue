@@ -15,7 +15,7 @@ const loading = ref<boolean>(false);
 
 const users = ref<UserAdminDtoExtand[]>([]);
 const originalUsers = ref<UserAdminDtoExtand[]>([]);
-const roles = ref<string[]>();
+const roles = ref<string[]>([]);
 
 onMounted(async () => {
   loading.value = true;
@@ -23,6 +23,7 @@ onMounted(async () => {
   try {
     const response = await GetUsersAdmin();
     users.value = response.users;
+    // eslint-disable-next-line sonarjs/prefer-string-replace-all
     originalUsers.value = JSON.parse(JSON.stringify(users.value));
     roles.value = response.roles;
   } catch (error: any) {
@@ -36,8 +37,7 @@ onMounted(async () => {
 });
 
 const isChange = computed(() => {
-  if (!users.value || !originalUsers.value) return false;
-  return users.value.some((user, i) => user.userRoleName !== originalUsers.value[i]?.userRoleName);
+  return JSON.stringify(users.value) !== JSON.stringify(originalUsers.value);
 });
 
 const isRowChanged = (user: UserAdminDtoExtand, index: number) => {
@@ -50,6 +50,7 @@ const updateForm = async () => {
   try {
     if (originalUsers.value.length == 0) {
       showToastMessage("Aucun changement à sauvegarder.", 'error');
+      loading.value = false;
       return
     }
 
@@ -68,6 +69,7 @@ const updateForm = async () => {
     } else {
       await UpdateUsersAdmin(changedUsers);
       showToastMessage("Utilisateurs mises à jours avec succès", "success");
+      // eslint-disable-next-line sonarjs/prefer-string-replace-all
       originalUsers.value = JSON.parse(JSON.stringify(users.value));
     }
   } catch (err: any) {
@@ -99,13 +101,13 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
     <div v-else-if="users && roles" class="px-4 py-4 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="text-xs text-gray-500">
+        <div class="text-sm text-gray-500">
           {{ users.length }} utilisateur{{ users.length > 1 ? 's' : '' }}
         </div>
         <button
           @click="updateForm"
           :disabled="loading || !isChange"
-          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
+          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition disabled:opacity-60 disabled:cursor-not-allowed"
         >
           {{ loading ? 'Enregistrement...' : 'Mettre à jour les rôles' }}
         </button>
@@ -115,9 +117,9 @@ const showToastMessage = (message: string, type: "success" | "error") => {
         <table class="w-full text-sm">
           <thead class="bg-slate-50/80 border-b border-slate-200">
             <tr>
-              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Id</th>
-              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Prénom Nom</th>
-              <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Rôle</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Id</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Prénom Nom</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Rôle</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100 bg-white/80">
@@ -129,7 +131,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                 isRowChanged(user, index) ? 'bg-blue-50/40' : ''
               ]"
             >
-              <td class="px-4 py-3 text-xs text-gray-500">
+              <td class="px-4 py-3 text-sm text-gray-500">
                 {{ user.userId }}
               </td>
               <td class="px-4 py-3 text-sm font-medium text-gray-900">
@@ -140,7 +142,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   v-model="user.userRoleName"
                   name="userRole"
                   id="userRole"
-                  class="min-w-[160px] rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  class="min-w-[160px] rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 >
                   <option
                     v-for="(role, index) in roles"
@@ -155,6 +157,11 @@ const showToastMessage = (message: string, type: "success" | "error") => {
           </tbody>
         </table>
       </div>
+    </div>
+
+    <div v-else class="px-4 py-8 text-center text-gray-500 text-sm">
+      Aucun utilisateur à afficher.
+      <br/> Vous êtes le seul utilisateur de la plateforme.
     </div>
 
     <ToastComp

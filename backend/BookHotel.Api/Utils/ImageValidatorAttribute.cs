@@ -32,8 +32,6 @@ namespace BookHotelApi.Utils
 
         private bool IsAllowedImageType(byte[] bytes)
         {
-            if (bytes.Length < 12) return false;
-
             // JPEG : FF D8 FF
             if (bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) return true;
 

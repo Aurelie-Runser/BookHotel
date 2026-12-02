@@ -1,0 +1,318 @@
+workflow:
+  rules:
+    # Pipeline MR vers dev
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      variables:
+        ENVIRONMENT: "dev"
+        IMAGE_TAG: "dev"
+        API_URL: "$VITE_API_URL_DEV"
+        WSDL_URL: "$WSDL_URL_DEV"
+
+    # Pipeline MR vers main
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      variables:
+        ENVIRONMENT: "prod"
+        IMAGE_TAG: "prod"
+        API_URL: "$VITE_API_URL_PROD"
+        WSDL_URL: "$WSDL_URL_PROD"
+
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+      variables:
+        RENDER_DEPLOY_HOOK_ANALYSES: "$RENDER_DEPLOY_HOOK_ANALYSES_DEV"
+        RENDER_DEPLOY_HOOK_API: "$RENDER_DEPLOY_HOOK_API_DEV"
+        RENDER_DEPLOY_HOOK_FRONTEND: "$RENDER_DEPLOY_HOOK_FRONTEND_DEV"
+
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      variables:
+        RENDER_DEPLOY_HOOK_ANALYSES: "$RENDER_DEPLOY_HOOK_ANALYSES_PROD"
+        RENDER_DEPLOY_HOOK_API: "$RENDER_DEPLOY_HOOK_API_PROD"
+        RENDER_DEPLOY_HOOK_FRONTEND: "$RENDER_DEPLOY_HOOK_FRONTEND_PROD"
+
+    # Pipeline commit simple
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+
+    # Sinon on ne crée pas de pipeline
+    - when: never
+
+stages:
+  - build
+  - tests
+  - sonarqube
+  - docker-build
+  - pre-docker-push
+  - docker-push
+  - deploy
+
+build-backend:
+  stage: build
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  before_script:
+    - cd backend
+    - dotnet restore
+  script:
+    - dotnet build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" &&  $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != "main"'
+  allow_failure: false
+
+tests-unit-backend:
+  stage: tests
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  before_script:
+    - cd backend
+    - dotnet restore
+  script:
+    - dotnet test BookHotel.Tests.Units
+  dependencies:
+    - build-backend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" &&  $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != "main"'
+  allow_failure: false
+
+tests-integration-backend:
+  stage: tests
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  variables:
+    TESTCONTAINERS_RYUK_DISABLED: "true"
+    TESTCONTAINERS_HOST_OVERRIDE: "host.docker.internal"
+    CI: "true"
+  before_script:
+    - cd backend
+    - dotnet restore
+    - dotnet build --no-restore
+  script:
+    - dotnet test BookHotelApi.Tests.Integration --no-build --no-restore
+  dependencies:
+    - build-backend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+
+sonarqube-backend:
+  stage: sonarqube
+  image: mcr.microsoft.com/dotnet/sdk:8.0
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+  cache:
+    policy: pull
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+  before_script:
+    - cd backend
+  script:
+    - dotnet tool install --global dotnet-sonarscanner
+    - export PATH="$PATH:$HOME/.dotnet/tools"
+    - dotnet sonarscanner begin /k:"Book-Hotel--Backend" /d:sonar.token="$SONAR_TOKEN_BACK" /d:sonar.cs.opencover.reportsPaths=coverage.xml /d:sonar.host.url="$SONAR_HOST_URL" /d:sonar.exclusions="**/k6/**, **/Migrations/**"
+    - dotnet build --no-incremental
+    - dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN_BACK"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      allow_failure: true
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      allow_failure: false
+  tags:
+    - runner-local
+
+
+docker-build-backend-api:
+  stage: docker-build
+  image: docker:27.5.1
+  script:
+    - docker build --build-arg WSDL_URL="$WSDL_URL" -t backend-api:$IMAGE_TAG ./backend/BookHotel.Api
+    - docker save -o backend-api.tar backend-api:$IMAGE_TAG
+  artifacts:
+    paths:
+      - backend-api.tar
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+docker-push-backend-api:
+  stage: docker-push
+  image: docker:27.5.1
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  script:
+    - docker tag backend-api:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker tag backend-api:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-latest
+
+    - docker push $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-api-$IMAGE_TAG-latest
+  needs:
+    - pre-docker-push
+    - job: docker-build-backend-api
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+deploy-render-backend-api:
+  stage: deploy
+  image: curlimages/curl:latest
+  script:
+    curl -X POST "$RENDER_DEPLOY_HOOK_API"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+
+
+docker-build-backend-analyses:
+  stage: docker-build
+  image: docker:27.5.1
+  script:
+    - docker build -t backend-analyses:$IMAGE_TAG ./backend/BookHotel.Analyses
+    - docker save -o backend-analyses.tar backend-analyses:$IMAGE_TAG
+  artifacts:
+    paths:
+      - backend-analyses.tar
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+docker-push-backend-analyses:
+  stage: docker-push
+  image: docker:27.5.1
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  script:
+    - docker tag backend-analyses:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker tag backend-analyses:$IMAGE_TAG $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-latest
+
+    - docker push $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:backend-analyses-$IMAGE_TAG-latest
+  needs:
+    - pre-docker-push
+    - job: docker-build-backend-analyses
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+deploy-render-backend-analyses:
+  stage: deploy
+  image: curlimages/curl:latest
+  script:
+    curl -X POST "$RENDER_DEPLOY_HOOK_ANALYSES"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+
+
+
+
+build-frontend:
+  stage: build
+  image: node:22-alpine
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npm run build
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" &&  $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != "main"'
+  allow_failure: false
+
+tests-unit-frontend:
+  stage: tests
+  image: node:22-alpine
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npx vitest run __tests__/units
+  dependencies:
+    - build-frontend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push" &&  $CI_COMMIT_BRANCH != "dev" && $CI_COMMIT_BRANCH != "main"'
+  allow_failure: false
+
+tests-components-frontend:
+  stage: tests
+  image: node:22-alpine
+  before_script:
+    - cd frontend
+    - npm ci
+  script:
+    - npx vitest run __tests__/components
+  dependencies:
+    - build-frontend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+  allow_failure: false
+
+sonarqube-frontend:
+  stage: sonarqube
+  image: 
+    name: sonarsource/sonar-scanner-cli:11
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    policy: pull
+    key: "sonar-cache-$CI_COMMIT_REF_SLUG"
+    paths:
+      - "${SONAR_USER_HOME}/cache"
+      - sonar-scanner/
+  before_script:
+    - cd frontend
+  script:
+    - sonar-scanner
+      -Dsonar.host.url="${SONAR_HOST_URL}"
+      -Dsonar.token="${SONAR_TOKEN_FRONT}"
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "dev"'
+      allow_failure: true
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == "main"'
+      allow_failure: false
+  tags:
+    - runner-local
+
+
+docker-build-frontend:
+  stage: docker-build
+  image: docker:27.5.1
+  script:
+    - docker build --build-arg VITE_API_URL="$API_URL" -t frontend:$IMAGE_TAG ./frontend
+    - docker save -o frontend.tar frontend:$IMAGE_TAG
+  artifacts:
+    paths:
+      - frontend.tar
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+docker-push-frontend:
+  stage: docker-push
+  image: docker:27.5.1
+  before_script:
+    - docker login -u gitlab-ci-token -p $CI_JOB_TOKEN $CI_REGISTRY
+  script:
+    - docker tag frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker tag frontend:$IMAGE_TAG $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-latest
+
+    - docker push $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:frontend-$IMAGE_TAG-latest
+  needs:
+    - pre-docker-push
+    - job: docker-build-frontend
+      artifacts: true
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+deploy-render-frontend:
+  stage: deploy
+  image: curlimages/curl:latest
+  script:
+    curl -X POST "$RENDER_DEPLOY_HOOK_FRONTEND"
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+
+
+
+
+pre-docker-push:
+  stage: pre-docker-push
+  script:
+    - echo "Toutes les images Docker ont pu être construites. Elles vont être enregistrées sur le resgitre de Gitlab."
+  needs:
+    - job: docker-build-backend-api
+    - job: docker-build-backend-analyses
+    - job: docker-build-frontend
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'

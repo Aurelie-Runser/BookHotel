@@ -26,7 +26,7 @@ namespace BookHotelApi.Data
                 .HasOne(b => b.BookingUser)
                 .WithMany(u => u.Bookings)
                 .HasForeignKey(b => b.BookingUserId)
-                .OnDelete(DeleteBehavior.Restrict);
+                .OnDelete(DeleteBehavior.SetNull);
 
             // Booking → Room
             modelBuilder.Entity<Booking>()

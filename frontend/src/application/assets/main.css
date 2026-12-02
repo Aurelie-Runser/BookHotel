@@ -189,7 +189,11 @@
     }
 
     .table-error-text {
-        @apply text-xs text-red-600 mt-1;
+        @apply text-sm text-red-600 mt-1;
     }
 
+}
+
+.input-next-label:focus+span {
+    border: var(--color-blue-700) solid 2px;
 }

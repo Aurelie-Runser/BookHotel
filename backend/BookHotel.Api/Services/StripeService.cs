@@ -1,23 +1,27 @@
 using Stripe;
 using Stripe.Checkout;
 using BookHotelApi.Models;
+using BookHotelApi.Services.Interface;
+using Microsoft.Extensions.Logging;
 
 namespace BookHotelApi.Services
 {
     public class StripeService : IStripeService
     {
         private readonly string _frontendUrl;
+        private readonly ILogger<StripeService> _logger;
 
-        public StripeService()
+        public StripeService(ILogger<StripeService> logger)
         {
             StripeConfiguration.ApiKey = Environment.GetEnvironmentVariable("STRIPE_SECRET_KEY");
-            _frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL")
-                ?? Environment.GetEnvironmentVariable("CORS_URL_AUTHORIZE")
-                ?? "http://localhost:5173";
+            _frontendUrl = Environment.GetEnvironmentVariable("FRONTEND_URL");
+            _logger = logger;
         }
 
         public Session CreateCheckoutSession(Room room, List<Extra>? extras, DateOnly startDate, DateOnly endDate, int? userId = null)
         {
+            _logger.LogInformation("BH: Tentative création session Stripe pour chambre {RoomId} utilisateur {UserId}", room.RoomId, userId);
+
             int nights = endDate.DayNumber - startDate.DayNumber;
             if (nights <= 0) nights = 1;
 
@@ -81,17 +85,23 @@ namespace BookHotelApi.Services
             };
 
             var service = new SessionService();
-            return service.Create(options);
+            var session = service.Create(options);
+            _logger.LogInformation("BH: Session Stripe créée avec succès {SessionId} pour chambre {RoomId} utilisateur {UserId}", session.Id, room.RoomId, userId);
+            return session;
         }
 
         public Session GetSession(string sessionId)
         {
+            _logger.LogInformation("BH: Tentative récupération session Stripe {SessionId}", sessionId);
             var service = new SessionService();
-            return service.Get(sessionId);
+            var session = service.Get(sessionId);
+            _logger.LogInformation("BH: Récupération session Stripe réussie avec succès {SessionId}", sessionId);
+            return session;
         }
 
         public decimal CalculateTotal(Room room, List<Extra>? extras, DateOnly startDate, DateOnly endDate)
         {
+            _logger.LogInformation("BH: Tentative calcul du total Stripe pour la chambre {RoomId}", room.RoomId);
             int nights = endDate.DayNumber - startDate.DayNumber;
             if (nights <= 0) nights = 1;
 
@@ -102,6 +112,7 @@ namespace BookHotelApi.Services
                 total += extras.Sum(e => (decimal)e.ExtraPrice);
             }
 
+            _logger.LogInformation("BH: Calcul total Stripe réussi avec succès pour chambre {RoomId} montant {Total}", room.RoomId, total);
             return total;
         }
     }

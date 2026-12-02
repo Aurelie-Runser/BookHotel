@@ -59,7 +59,7 @@ public class UserTestsError : IAsyncLifetime
             var userLogin = new UserLoginDto
             {
                 Email = _user.UserEmail,
-                Password = "testpassword"
+                Password = "password123!"
             };
             response = await _client.PostAsJsonAsync("/user/login", userLogin);
         }
@@ -70,7 +70,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "LastnameUpdate",
                 UserFirstname = "FirstnameUpdate",
                 UserEmail = "user@newmail.fr",
-                UserPassword = "password Upadated"
+                UserPassword = "password Upadated 1!"
             };
             response = await _client.PutAsJsonAsync($"/user", userUpdate);
         }
@@ -84,6 +84,25 @@ public class UserTestsError : IAsyncLifetime
         Assert.Empty(usersEmpty);
     }
 
+    [Fact]
+    public async void TestUserFailLogin()
+    {
+        // Initiation
+        _context_api.Users.Remove(_user);
+        await _context_api.SaveChangesAsync();
+
+        
+        // Action
+        var userLogin = new UserLoginDto
+        {
+            Email = _user.UserEmail,
+            Password = "bad password"
+        };
+        var response = await _client.PostAsJsonAsync("/user/login", userLogin);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
     public static IEnumerable<object[]> InvalidUsersAdd =>
     new List<object[]>
     {
@@ -94,7 +113,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "", // nom ne peut pas être vide
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -104,7 +123,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "A", // nom trop court (min 2)
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -114,7 +133,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", // nom trop long (min 20)
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -124,7 +143,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lala ?!:", // caractères non permis
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -134,7 +153,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "", // prenom ne peut pas être vide
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -144,7 +163,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "A", // prenom trop court (min 2)
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -154,7 +173,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", // prenom trop long (min 20)
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -164,7 +183,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Lala ?!:", // caractères non permis
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -174,7 +193,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = "", // email requis
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -184,7 +203,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = null!, // email déjà utilisé (dois être unique)
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -194,7 +213,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = "email Non Valide",
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -204,17 +223,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = "a@a.d", // email trop court (min 6)
-                UserPassword = "password"
-            }
-        },
-        new object[]
-        {
-            new UserCreateDto
-            {
-                UserLastname = "Lastname Add",
-                UserFirstname = "Firstname Add",
-                UserEmail = "u@a.f", // email trop court (min 6)
-                UserPassword = "password"
+                UserPassword = "password123!"
             }
         },
         new object[]
@@ -234,7 +243,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "ab" // mdp trop court (min 3)
+                UserPassword = "ab" // mdp trop court (min 12)
             }
         },
         new object[]
@@ -244,7 +253,27 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" // mdp trop long (max 20)
+                UserPassword = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!" // mdp sans chiffre
+            }
+        },
+        new object[]
+        {
+            new UserCreateDto
+            {
+                UserLastname = "Lastname Add",
+                UserFirstname = "Firstname Add",
+                UserEmail = "user.add@mail.fr",
+                UserPassword = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1" // mdp sans caractère spéciaux
+            }
+        },
+        new object[]
+        {
+            new UserCreateDto
+            {
+                UserLastname = "Lastname Add",
+                UserFirstname = "Firstname Add",
+                UserEmail = "user.add@mail.fr",
+                UserPassword = "1234567890!?" // mdp sans lettre
             }
         },
     };
@@ -406,7 +435,7 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "ab" // mdp trop court (min 3)
+                UserPassword = "ab" // mdp trop court (min 12)
             }
         },
         new object[]
@@ -416,7 +445,27 @@ public class UserTestsError : IAsyncLifetime
                 UserLastname = "Lastname Add",
                 UserFirstname = "Firstname Add",
                 UserEmail = "user.add@mail.fr",
-                UserPassword = "ABCDEFGHIJKLMNOPQRSTUVWXYZ" // mdp trop long (max 20)
+                UserPassword = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!" // mdp sans chiffre
+            }
+        },
+        new object[]
+        {
+            new UserUpdateDto
+            {
+                UserLastname = "Lastname Add",
+                UserFirstname = "Firstname Add",
+                UserEmail = "user.add@mail.fr",
+                UserPassword = "ABCDEFGHIJKLMNOPQRSTUVWXYZ1" // mdp sans caractère spéciaux
+            }
+        },
+        new object[]
+        {
+            new UserUpdateDto
+            {
+                UserLastname = "Lastname Add",
+                UserFirstname = "Firstname Add",
+                UserEmail = "user.add@mail.fr",
+                UserPassword = "1234567890!?" // mdp sans lettre
             }
         },
     };
@@ -429,7 +478,7 @@ public class UserTestsError : IAsyncLifetime
         if(userInvalid.UserEmail == null)
         {
             var userOther = DefaultHelper.CreateUser(_context_api);
-            userInvalid.UserEmail = "default@user.fr";
+            userInvalid.UserEmail = userOther.UserEmail;
         }
         
         // Action

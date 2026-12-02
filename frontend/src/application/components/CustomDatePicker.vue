@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { 
   addMonths, 
   subMonths, 
@@ -30,6 +30,8 @@ const emit = defineEmits<{
 const currentMonth = ref(new Date());
 const today = startOfDay(new Date());
 
+// Dropdown
+const dropdownRef = ref<HTMLElement | null>(null);
 // Dropdown visibility
 const isOpen = ref(false);
 
@@ -164,8 +166,8 @@ const validateSelection = () => {
 };
 
 const cancelSelection = () => {
-    isOpen.value = false;
-    // No emit, so parent stays as is.
+  isOpen.value = false;
+  localValue.value = [...props.modelValue];
 };
 
 const togglePicker = () => {
@@ -177,6 +179,33 @@ const clearPicker = () => {
   localValue.value = [null, null];
 };
 
+
+const handleEscape = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && isOpen.value) {
+    cancelSelection();
+  }
+};
+
+const handleClickOutside = (e: MouseEvent) => {
+  if (!isOpen.value) return;
+
+  const el = dropdownRef.value;
+  if (!el) return;
+
+  if (!el.contains(e.target as Node)) {
+    cancelSelection();
+  }
+};
+
+onMounted(() => {
+  globalThis.addEventListener('keydown', handleEscape);
+  globalThis.addEventListener('mousedown', handleClickOutside);
+});
+
+onBeforeUnmount(() => {
+  globalThis.removeEventListener('keydown', handleEscape);
+  globalThis.removeEventListener('mousedown', handleClickOutside);
+});
 </script>
 
 <template>
@@ -185,12 +214,14 @@ const clearPicker = () => {
     <div @click="togglePicker" class="relative cursor-pointer">
       <input
         type="text"
+        id="date-picker" 
+        name="date-picker" 
         readonly
         :value="inputValue"
         placeholder="Sélectionnez les dates"
         class="w-full p-3 pl-10 border border-gray-300 rounded-md outline-none transition cursor-pointer bg-white"
       />
-      <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+      <span aria-hidden="true" focusable="false" class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
@@ -198,23 +229,25 @@ const clearPicker = () => {
     </div>
 
     <!-- Dropdown Calendar -->
-    <div v-if="isOpen" class="absolute z-50 top-full left-0 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 p-4 w-full max-w-[90vw]">
+    <div v-if="isOpen" ref="dropdownRef"
+      role="dialog" aria-modal="true" aria-label="Sélecteur de dates"
+      class="absolute z-50 top-full left-0 mt-2 bg-white rounded-lg shadow-xl border border-gray-100 p-4 w-full max-w-[90vw]">
 
       <!-- Header / Controls -->
-      <div class="flex justify-between items-center mb-4 px-2">
-        <button type="button" @click.stop="prevMonth" class="p-2 hover:bg-gray-100 rounded-full transition text-gray-600">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <header class="flex justify-between items-center mb-4 px-2">
+        <button type="button" aria-label="Mois précédent" @click.stop="prevMonth" class="p-2 hover:bg-gray-100 rounded-full transition text-gray-600">
+          <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <button type="button" @click.stop="nextMonth" class="p-2 hover:bg-gray-100 rounded-full transition text-gray-600">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <button type="button" aria-label="Mois suivant" @click.stop="nextMonth" class="p-2 hover:bg-gray-100 rounded-full transition text-gray-600">
+          <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
           </svg>
         </button>
-      </div>
+      </header>
 
-      <div class="flex flex-col md:flex-row gap-8">
+      <main class="flex flex-col md:flex-row gap-8">
         <!-- Calendars -->
         <div v-for="(calendar, index) in calendars" :key="index" class="flex-1">
           <h3 class="text-center font-semibold text-gray-800 mb-4 capitalize">
@@ -224,7 +257,7 @@ const clearPicker = () => {
           <!-- Weekdays -->
           <div class="grid grid-cols-7 mb-2">
             <span v-for="day in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="day"
-              class="text-xs font-medium text-gray-400 text-center">
+              class="text-sm font-medium text-gray-400 text-center">
               {{ day }}
             </span>
           </div>
@@ -236,6 +269,7 @@ const clearPicker = () => {
               v-for="day in calendar.days"
               :key="day.date.toString()"
               @click.stop="handleDateClick(day.date)"
+              :aria-label="format(day.date, 'EEEE d MMMM yyyy', { locale: fr })"
               :disabled="day.isDisabled"
               :class="[
                 'h-9 w-9 rounded-full flex items-center justify-center text-sm transition relative',
@@ -246,14 +280,14 @@ const clearPicker = () => {
                 day.isToday && !isSelected(day.date) ? 'border border-green-600 font-semibold text-green-600' : ''
               ]"
             >
-              {{ day.date.getDate() }}
+              {{ day.date.getDate() }} 
             </button>
           </div>
         </div>
-      </div>
+      </main>
 
       <!-- Footer Actions -->
-      <div class="flex justify-between items-center mt-6 pt-4 border-t border-gray-100">
+      <footer class="flex justify-between items-center mt-6 pt-4 border-t border-gray-100">
         <button type="button" @click="clearPicker" class="px-4 py-2 text-sm font-medium text-red-500 hover:text-red-700 transition">
           Effacer
         </button>
@@ -265,10 +299,8 @@ const clearPicker = () => {
             Valider
             </button>
         </div>
-      </div>
+      </footer>
     </div>
 
-    <!-- Backdrop for click outside -->
-    <div v-if="isOpen" @click="cancelSelection" class="fixed inset-0 z-40 bg-transparent"></div>
   </div>
 </template>

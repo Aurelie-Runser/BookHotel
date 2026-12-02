@@ -23,7 +23,7 @@ namespace RoomBookingApi
                 var appConfig = AppConfiguration.LoadFromEnvironment();
 
                 // --- Ajout des services ---
-                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.corsUrlAuthorize, appConfig.jwtIssuer, appConfig.jwtAudience, appConfig.jwtSecret, appConfig.serviceAnalysesUrl);
+                builder.Services.AddAppServices(appConfig.ConnectionString, appConfig.frontendUrl, appConfig.jwtIssuer, appConfig.jwtAudience, appConfig.jwtSecret, appConfig.backendAnalysesUrl);
 
                 // --- Build app ---
                 var app = builder.Build();

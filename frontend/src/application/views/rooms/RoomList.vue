@@ -101,20 +101,20 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-[calc(100vh-4rem)] bg-slate-50/60">
-    <div class="max-w-7xl mx-auto px-4 py-6 space-y-4">
+  <main id="main" class="min-h-[calc(100vh-4rem)] bg-slate-50/60">
+    <div class="space-y-4">
       <div class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <p class="text-[11px] font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1">Administration</p>
+          <p class="text-xs font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1">Administration</p>
           <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">Gestion des chambres</h1>
-          <p class="text-xs sm:text-sm text-gray-500 mt-1">
+          <p class="text-sm sm:text-sm text-gray-500 mt-1">
             Créez, modifiez et fermez les chambres disponibles à la réservation.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 sm:justify-end">
           <div class="inline-flex items-center gap-2 rounded-full bg-blue-50 border border-blue-100 px-3 py-1">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span class="text-xs font-medium text-blue-800">
+            <span class="text-sm font-medium text-blue-800">
               {{ rooms.length }} chambre{{ rooms.length > 1 ? 's' : '' }}
             </span>
           </div>
@@ -126,7 +126,7 @@ onMounted(() => {
           <div class="flex gap-2">
             <button
               @click="goToNew"
-              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition"
+              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition"
             >
               <span class="text-base leading-none">＋</span>
               Nouvelle chambre
@@ -135,7 +135,7 @@ onMounted(() => {
             <button
               v-if="selectedIds.size > 0"
               @click="deleteSelected"
-              class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-red-700 hover:shadow-md transition"
+              class="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-red-700 hover:shadow-md transition"
             >
               Supprimer ({{ selectedIds.size }})
             </button>
@@ -154,7 +154,7 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="searchQuery && filteredRooms.length" class="text-xs text-gray-500">
+        <div v-if="searchQuery && filteredRooms.length" class="text-sm text-gray-500">
           {{ filteredRooms.length }} résultat{{ filteredRooms.length > 1 ? 's' : '' }}
         </div>
       </div>
@@ -172,13 +172,13 @@ onMounted(() => {
                     :disabled="filteredRooms.length === 0"
                   >
                 </th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">ID</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Nom</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Prix</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Capacité</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Étoiles</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Statut</th>
-                <th class="px-4 py-3 text-left text-xs font-semibold text-slate-600">Actions</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">ID</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Nom</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Prix</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Capacité</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Étoiles</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Statut</th>
+                <th class="px-4 py-3 text-left text-sm font-semibold text-slate-600">Actions</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 bg-white/80">
@@ -210,7 +210,7 @@ onMounted(() => {
                     class="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
                   >
                 </td>
-                <td class="px-4 py-3 text-xs text-gray-500">{{ room.roomId }}</td>
+                <td class="px-4 py-3 text-sm text-gray-500">{{ room.roomId }}</td>
                 <td class="px-4 py-3 text-sm font-medium text-gray-900">{{ room.roomName }}</td>
                 <td class="px-4 py-3 text-sm text-gray-900">{{ room.roomPrice.toFixed(2) }} €</td>
                 <td class="px-4 py-3 text-sm text-gray-900">{{ room.roomCapacity }} pers.</td>
@@ -218,7 +218,7 @@ onMounted(() => {
                 <td class="px-4 py-3">
                   <span
                     :class="[
-                      'px-2 py-1 text-[11px] font-medium rounded-full',
+                      'px-2 py-1 text-xs font-medium rounded-full',
                       room.roomIsOpen === undefined
                         ? 'bg-gray-100 text-gray-600'
                         : room.roomIsOpen
@@ -232,7 +232,7 @@ onMounted(() => {
                 <td class="px-4 py-3" @click.stop>
                   <button
                     @click="goToEdit(room.roomId)"
-                    class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 transition"
+                    class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-sm font-medium text-blue-700 hover:bg-blue-100 transition"
                   >
                     Modifier
                   </button>
@@ -261,5 +261,5 @@ onMounted(() => {
         </div>
       </Transition>
     </div>
-  </div>
+  </main>
 </template>

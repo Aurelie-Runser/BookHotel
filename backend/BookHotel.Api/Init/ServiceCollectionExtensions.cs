@@ -3,8 +3,10 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
 using BookHotelApi.Data;
+using BookHotelApi.Repository.Interface;
 using BookHotelApi.Repository;
 using BookHotelApi.Services;
+using BookHotelApi.Services.Interface;
 using BookHotelApi.Utils;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
@@ -20,11 +22,11 @@ namespace BookHotelApi.Init
         public static IServiceCollection AddAppServices(
             this IServiceCollection services,
             string connectionString,
-            string corsUrlAuthorize,
+            string frontendUrl,
             string jwtIssuer,
             string jwtAudience,
             string jwtSecret,
-            string serviceAnalysesUrl
+            string backendAnalysesUrl
         )
         {
             // DbContext
@@ -34,26 +36,26 @@ namespace BookHotelApi.Init
             // Connection Service Analyses
             services.AddHttpClient("AnalysesClient", client =>
             {
-                client.BaseAddress = new Uri(serviceAnalysesUrl);
+                client.BaseAddress = new Uri(backendAnalysesUrl);
                 client.Timeout = TimeSpan.FromSeconds(30);
             });
 
             services.AddScoped<JwtService>();
 
             // Dépendances métier (Repo & Services)
-            services.AddScoped<RoleRepo>();
-            services.AddScoped<UserRepo>();
-            services.AddScoped<ExtraRepo>();
-            services.AddScoped<RoomRepo>();
-            services.AddScoped<BookingRepo>();
-            services.AddScoped<AssociateRepo>();
+            services.AddScoped<IRoleRepo, RoleRepo>();
+            services.AddScoped<IUserRepo, UserRepo>();
+            services.AddScoped<IExtraRepo, ExtraRepo>();
+            services.AddScoped<IRoomRepo, RoomRepo>();
+            services.AddScoped<IBookingRepo, BookingRepo>();
+            services.AddScoped<IAssociateRepo, AssociateRepo>();
 
             services.AddScoped<RoleService>();
             services.AddScoped<UserService>();
             services.AddScoped<ExtraService>();
             services.AddScoped<RoomService>();
             services.AddScoped<BookingService>();
-            services.AddScoped<AssociateService>();
+            services.AddScoped<IAssociateService, AssociateService>();
             services.AddScoped<AnalysesService>();
             services.AddScoped<IStripeService, StripeService>();
 
@@ -62,7 +64,7 @@ namespace BookHotelApi.Init
             {
                 options.AddPolicy("AllowGateway", policy =>
                 {
-                    policy.WithOrigins(corsUrlAuthorize)
+                    policy.WithOrigins(frontendUrl)
                           .AllowAnyMethod()
                           .AllowAnyHeader();
                 });
@@ -155,7 +157,11 @@ namespace BookHotelApi.Init
             services.AddAuthorization();
 
             // Contrôleurs
-            services.AddControllers();
+            services.AddControllers()
+                .AddJsonOptions(options =>
+                {
+                    options.JsonSerializerOptions.Converters.Add(new CleanStringJsonConverter());
+                });
 
             // Swagger
             services.AddEndpointsApiExplorer();

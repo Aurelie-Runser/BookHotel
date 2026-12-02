@@ -93,10 +93,6 @@ const applyFilters = () => {
       ? `data:image/png;base64,${room.roomPictureUrl}`
       : '/room.jpg';
 
-    const availabilityBadge = room.roomIsOpen
-      ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold text-green-700 bg-green-100 border border-green-200">Ouvert</span>'
-      : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold text-red-700 bg-red-100 border border-red-200">Complet</span>';
-
     const hotelPopupContent = `
      <div class="w-full max-w-[350px] sm:max-w-[350px] rounded-lg overflow-hidden font-sans text-gray-900">
        <div class="relative">
@@ -105,7 +101,7 @@ const applyFilters = () => {
           <div class="w-full h-full flex flex-col justify-end gap-2 pointer-events-auto">
             <div class="text-white p-3 pointer-events-auto">
               <h3 class="text-lg font-bold m-0">${room.roomName}</h3>
-              <div class="flex items-center gap-4 text-xs mt-1">
+              <div class="flex items-center gap-4 text-sm mt-1">
                 <div class="flex items-center gap-1">
                   <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="w-4 h-4" viewBox="0 0 24 24"><!-- Icon from Material Symbols by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="M2 19v-6q0-.675.275-1.225T3 10.8V8q0-1.25.875-2.125T6 5h4q.575 0 1.075.213T12 5.8q.425-.375.925-.587T14 5h4q1.25 0 2.125.875T21 8v2.8q.45.425.725.975T22 13v6h-2v-2H4v2zm11-9h6V8q0-.425-.288-.712T18 7h-4q-.425 0-.712.288T13 8zm-8 0h6V8q0-.425-.288-.712T10 7H6q-.425 0-.712.288T5 8zm-1 5h16v-2q0-.425-.288-.712T19 12H5q-.425 0-.712.288T4 13zm16 0H4z"/></svg>
                   <span>${room.roomCapacity}</span>
@@ -123,9 +119,8 @@ const applyFilters = () => {
          <div class="flex items-baseline justify-between">
            <div class="flex items-baseline">
              <span class="text-3xl font-extrabold text-gray-900">${room.roomPrice}</span>
-             <span class="text-xs text-gray-500">€ / nuit</span>
+             <span class="text-sm text-gray-500">€ / nuit</span>
            </div>
-           ${availabilityBadge}
          </div>
          <div class="flex items-center gap-1 text-sm text-gray-700 font-medium">
           <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><!-- Icon from Material Symbols by Google - https://github.com/google/material-design-icons/blob/master/LICENSE --><path fill="currentColor" d="M12 12q.825 0 1.413-.587T14 10t-.587-1.412T12 8t-1.412.588T10 10t.588 1.413T12 12m0 7.35q3.05-2.8 4.525-5.087T18 10.2q0-2.725-1.737-4.462T12 4T7.738 5.738T6 10.2q0 1.775 1.475 4.063T12 19.35M12 22q-4.025-3.425-6.012-6.362T4 10.2q0-3.75 2.413-5.975T12 2t5.588 2.225T20 10.2q0 2.5-1.987 5.438T12 22m0-12"/></svg>
@@ -167,7 +162,9 @@ const resetFilters = () => {
 };
 
 const randomLatLng = (center: [number, number]) => {
+  // eslint-disable-next-line sonarjs/pseudo-random
   const latOffset = (Math.random() - 0.5) * 0.04; // ~ +/- 0.02°
+  // eslint-disable-next-line sonarjs/pseudo-random
   const lngOffset = (Math.random() - 0.5) * 0.06; // ~ +/- 0.03°
   return [center[0] + latOffset, center[1] + lngOffset] as [number, number];
 };
@@ -189,8 +186,11 @@ const randomAddress = () => {
     "Rue des Bouchers",
     "Rue du Fossé-des-Tanneurs"
   ];
+  // eslint-disable-next-line sonarjs/pseudo-random
   const num = Math.floor(Math.random() * 98) + 1; // 1..99
+  // eslint-disable-next-line sonarjs/pseudo-random
   const postal = ["67000", "67100", "67200"][Math.floor(Math.random() * 3)];
+  // eslint-disable-next-line sonarjs/pseudo-random
   const street = streets[Math.floor(Math.random() * streets.length)];
   return `${num} ${street}, ${postal} Strasbourg`;
 };
@@ -213,7 +213,7 @@ watch(filters, () => {
 </script>
 
 <template>
-  <main class="home-main relative">
+  <main id="main" class="home-main relative">
     <div class="mt-4 mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
         <h1 class="text-3xl font-bold">Trouvez la chambre idéale</h1>
@@ -226,7 +226,7 @@ watch(filters, () => {
       <div class="flex flex-wrap items-center gap-2">
         <select
           v-model="filters.priceRange"
-          class="px-3 py-2 text-xs border text-gray-500 border-gray-200 rounded-lg bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          class="px-3 py-2 text-sm border text-gray-500 border-gray-200 rounded-lg bg-white/90 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           <option value="">Tous les prix</option>
           <option value="lte80"><= 80€</option>
@@ -238,30 +238,15 @@ watch(filters, () => {
         <button
           type="button"
           @click="resetFilters"
-          class="px-3 py-2 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100"
+          class="px-3 py-2 text-sm font-medium text-blue-700 bg-blue-50 border border-blue-100 rounded-lg hover:bg-blue-100"
         >
           Réinitialiser
         </button>
       </div>
     </div>
 
-    <div id="map" style="height: 550px;" class="relative rounded-lg"></div>
+    <div id="map" style="height: 550px;" class="relative rounded-lg z-40"></div>
 
-    <div class="hidden sm:flex flex-col items-end gap-1 absolute bottom-6 -right-12">
-      <span class="px-2.5 py-1 rounded-full bg-white/95 border border-white/80 text-[11px] font-medium text-slate-700 shadow-sm">
-        La Doc
-      </span>
-      <a
-        href="https://documentation-bookhotel.vercel.app/"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="flex items-center justify-center w-11 h-11 rounded-full bg-blue-600 border border-white/70 shadow-lg shadow-blue-950/10 text-white hover:bg-blue-500 transition-colors"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24">
-          <path fill="currentColor" d="M12 20q-1.2-.95-2.6-1.475T6.5 18q-1.05 0-2.062.275T2.5 19.05q-.525.275-1.012-.025T1 18.15V6.1q0-.275.138-.525T1.55 5.2q1.15-.6 2.4-.9T6.5 4q1.85 0 3.15.425t2.8 1.3q.275.15.413.35T13 6.6v10.45q1.1-.525 2.213-.788T17.5 16q.9 0 1.763.15T21 16.6V4.575q.375.125.738.275t.712.35q.275.125.413.375T23 6.1v12.05q0 .575-.488.875t-1.012.025q-.925-.5-1.937-.775T17.5 18q-1.5 0-2.9.525T12 20m3.5-6V3l3-1v11z"/>
-        </svg>
-      </a>
-    </div>
   </main>
 </template>
 

@@ -67,7 +67,7 @@ const handleExportCsv = async () => {
 </script>
 
 <template>
-  <main class="content flex gap-5">
+  <main id="main" class="content flex gap-5">
     <aside class="menu-dashbord"
       :class="isMenuDashboardOpen ? 'menu-dashboard--open' : 'menu-dashboard--close'">
 

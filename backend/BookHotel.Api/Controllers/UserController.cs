@@ -13,11 +13,13 @@ namespace BookHotelApi.Controllers
     [Route("/user")]
     public class UserController : ControllerBase
     {
+        private readonly ILogger<UserController> _logger;
         private readonly JwtService _jwtService;
         private readonly UserService _userService;
 
-        public UserController(JwtService jwtService, UserService userService)
+        public UserController(ILogger<UserController > logger, JwtService jwtService, UserService userService)
         {
+            _logger = logger;
             _jwtService = jwtService;
             _userService = userService;
         }
@@ -40,12 +42,19 @@ namespace BookHotelApi.Controllers
         [EnableRateLimiting("authLimiter")]
         public IActionResult GetUserLogin([FromBody] UserLoginDto loginDto)
         {
+            _logger.LogInformation("BH: Tentative de connexion à l'utilisateur {Email}", loginDto.Email);
+
             var user = _userService.GetUserByEmail(loginDto.Email);
 
             if (user == null || !BCrypt.Net.BCrypt.Verify(loginDto.Password, user.UserPassword))
+            { 
+                _logger.LogWarning("BH: Échec de connexion pour l'utilisateur {Email}", loginDto.Email);        
                 return Unauthorized(new { message = "Email ou mot de passe incorrect" });
+            }
 
             var token = _jwtService.GenerateToken(user);
+
+            _logger.LogInformation("BH: Connexion réussie pour l'utilisateur {Email}", loginDto.Email);
             return Ok(new { token, role = user.Role!.RoleName });
         }
 

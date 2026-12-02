@@ -102,7 +102,7 @@ Dupliquer les fichier `.env.example` et renommez les `.env`. Ces variables sont 
 | POSTGRES_PORT | Port de la Base de Données |
 | POSTGRES_USER | Nom de l'utilisateur de la Base de Données |
 | POSTGRES_PASSWORD | Mot de passe de la Base de Données |
-| PROMETHEUS_KEY | Clé de prometheus (pas obligatoire) |
+| PROMETHEUS_KEY | Clé pour permettre à prometheus d'accéder aux metrics |
 | JWT_ISSUER | Nom du service qui émet le token |
 | JWT_AUDIENCE | Url du service qui émet le token (le service Api) |
 | JWT_KEY | Clé secrète du token, une clé HS256 |
@@ -119,14 +119,14 @@ Des variables sont aussi présentes dans les `docker-compoes` et uniques à chaq
 #### Pour le service Api
 | Variable | Description |
 |----------|-------------|
-| CORS_URL_AUTHORIZE | URL du frontend BookHotel |
-| SERVICE_ANALYSES_URL | URL du service Analyses |
+| FRONTEND_URL | URL du frontend BookHotel |
+| BACKEND_ANALYSES_URL | URL du service Analyses |
 | WSDL_URL | URL du service Analyses + "/AnalysesService.svc?wsdl" |
 
 #### Pour le service Analyses
 | Variable | Description |
 |----------|-------------|
-| CORS_URL_AUTHORIZE | URL du service Api |
+| BACKEND_API_URL | URL du service Api |
 
 
 ## Lancement Local

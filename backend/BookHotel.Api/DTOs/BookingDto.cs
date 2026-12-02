@@ -73,7 +73,7 @@ namespace BookHotelApi.DTOs
                     BookingEndDate = booking.BookingEndDate,
                     BookingUserName = booking.BookingUser != null 
                         ? (booking.BookingUser.UserFirstname ?? "") + " " + (booking.BookingUser.UserLastname ?? "")
-                        : "Utilisateur inconnu",
+                        : "Utilisateur Supprimé",
                     BookingRoomName = booking.BookingRoom?.RoomName,
                     BookingExtrasNbr = booking.Associates.Count()
                 })
@@ -99,7 +99,7 @@ namespace BookHotelApi.DTOs
                 BookingEndDate = booking.BookingEndDate,
                 BookingUserName = booking.BookingUser != null 
                     ? $"{booking.BookingUser.UserFirstname} {booking.BookingUser.UserLastname}"
-                    : "Utilisateur inconnu",
+                    : "Utilisateur Supprimé",
                 BookingRoomName = booking.BookingRoom?.RoomName,
                 BookingTotalPrice = booking.BookingTotalPrice,
                 BookingPaymentStatus = booking.BookingPaymentStatus,
