@@ -1,6 +1,8 @@
 using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
@@ -29,7 +31,7 @@ public class ExtraService_UpdateExtraTests
         repoMock.Setup(r => r.GetExtraById(1)).Returns(extra);
         repoMock.Setup(r => r.IsSameNameExists(It.IsAny<string>(), 1)).Returns(false);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         var dto = new ExtraReceiveDto
         {
@@ -55,7 +57,7 @@ public class ExtraService_UpdateExtraTests
         repoMock.Setup(r => r.GetExtraById(It.IsAny<int>()))
                 .Returns((Extra?)null);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         var dto = new ExtraReceiveDto
         {
@@ -85,7 +87,7 @@ public class ExtraService_UpdateExtraTests
         repoMock.Setup(r => r.GetExtraById(1)).Returns(extra);
         repoMock.Setup(r => r.IsSameNameExists(It.IsAny<string>(), 1)).Returns(true);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         var dto = new ExtraReceiveDto
         {

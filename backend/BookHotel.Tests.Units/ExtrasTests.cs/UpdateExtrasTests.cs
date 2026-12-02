@@ -1,6 +1,8 @@
 using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
@@ -24,7 +26,7 @@ public class ExtraService_UpdateExtrasTests
 
         repoMock.Setup(r => r.GetExtras()).Returns(extras);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         var dtos = new List<ExtraBatchUpdateDto>
         {
@@ -53,7 +55,7 @@ public class ExtraService_UpdateExtrasTests
 
         repoMock.Setup(r => r.GetExtras()).Returns((List<Extra>?)null);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         var dtos = new List<ExtraBatchUpdateDto>();
 

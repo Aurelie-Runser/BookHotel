@@ -164,11 +164,11 @@ public class UserMapperTests
 
         // ASSERT
         Assert.Contains(results, r =>
-            r.ErrorMessage == "Le mot de passe doit contenir entre 3 et 20 caractères.");
+            r.ErrorMessage == "Le mot de passe doit contenir entre 12 et 254 caractères.");
     }
 
     [Fact]
-    public void UserUpdateDto_Should_Be_Invalid_When_Password_Is_Too_Long()
+    public void UserUpdateDto_Should_Be_Invalid_When_Password_Not_Contain_Number()
     {
         // ARRANGE
         var dto = new UserUpdateDto
@@ -176,7 +176,7 @@ public class UserMapperTests
             UserLastname = "Dupont",
             UserFirstname = "Jean",
             UserEmail = "jean@test.com",
-            UserPassword = "abcdefghijklmnopqrstuvwxyz"
+            UserPassword = "abcdefghijklmnopqrstuvwxyz!"
         };
 
         // ACT
@@ -184,7 +184,47 @@ public class UserMapperTests
 
         // ASSERT
         Assert.Contains(results, r =>
-            r.ErrorMessage == "Le mot de passe doit contenir entre 3 et 20 caractères.");
+            r.ErrorMessage == "Le mot de passe doit contenir au moins une lettre, un chiffre et un caractère spécial.");
+    }
+
+    [Fact]
+    public void UserUpdateDto_Should_Be_Invalid_When_Password_Not_Contain_Special_Character()
+    {
+        // ARRANGE
+        var dto = new UserUpdateDto
+        {
+            UserLastname = "Dupont",
+            UserFirstname = "Jean",
+            UserEmail = "jean@test.com",
+            UserPassword = "abcdefghijklmnopqrstuvwxyz1"
+        };
+
+        // ACT
+        var results = Validate(dto);
+
+        // ASSERT
+        Assert.Contains(results, r =>
+            r.ErrorMessage == "Le mot de passe doit contenir au moins une lettre, un chiffre et un caractère spécial.");
+    }
+
+    [Fact]
+    public void UserUpdateDto_Should_Be_Invalid_When_Password_Not_Contain_Letter()
+    {
+        // ARRANGE
+        var dto = new UserUpdateDto
+        {
+            UserLastname = "Dupont",
+            UserFirstname = "Jean",
+            UserEmail = "jean@test.com",
+            UserPassword = "1234567890!?"
+        };
+
+        // ACT
+        var results = Validate(dto);
+
+        // ASSERT
+        Assert.Contains(results, r =>
+            r.ErrorMessage == "Le mot de passe doit contenir au moins une lettre, un chiffre et un caractère spécial.");
     }
 
     [Fact]
@@ -214,7 +254,7 @@ public class UserMapperTests
             UserLastname = "Dupont",
             UserFirstname = "Jean",
             UserEmail = "jean@test.com",
-            UserPassword = "password123"
+            UserPassword = "password123!"
         };
 
         // ACT

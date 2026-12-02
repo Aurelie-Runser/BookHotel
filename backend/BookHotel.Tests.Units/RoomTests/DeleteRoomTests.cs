@@ -1,9 +1,11 @@
 using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BookHotel.UnitTests;
 
@@ -20,7 +22,7 @@ public class RoomService_DeleteRoomTests
 
         repoMock.Setup(r => r.GetRoomById(1)).Returns(room);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         // ACT
         service.DeleteRoom(1);
@@ -39,7 +41,7 @@ public class RoomService_DeleteRoomTests
         repoMock.Setup(r => r.GetRoomById(It.IsAny<int>()))
                 .Returns((Room?)null);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         // ACT & ASSERT
         var ex = Assert.Throws<InvalidOperationException>(() =>

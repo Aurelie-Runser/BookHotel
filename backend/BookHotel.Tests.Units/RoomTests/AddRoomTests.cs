@@ -3,10 +3,12 @@ using System.ComponentModel.DataAnnotations;
 using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
 using BookHotelApi.Models;
 using BookHotelApi.DTOs;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Services;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BookHotel.UnitTests;
 
@@ -32,7 +34,7 @@ public class RoomService_AddRoomTests
             .Setup(r => r.AddRoom(It.IsAny<Room>()))
             .Returns(10);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         var dto = new RoomCreateDto
         {
@@ -66,7 +68,7 @@ public class RoomService_AddRoomTests
             .Setup(r => r.IsSameNameExists(It.IsAny<string>(), It.IsAny<int?>()))
             .Returns(true);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         var dto = new RoomCreateDto
         {
@@ -107,7 +109,7 @@ public class RoomService_AddRoomTests
             .Setup(r => r.AddRoom(It.IsAny<Room>()))
             .Returns(1);
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         var dto = new RoomCreateDto
         {
@@ -144,7 +146,7 @@ public class RoomService_AddRoomTests
             .Setup(r => r.AddRoom(It.IsAny<Room>()))
             .Throws(new Exception("DB error"));
 
-        var service = new RoomService(repoMock.Object, cacheMock.Object);
+        var service = new RoomService(repoMock.Object, cacheMock.Object, NullLogger<RoomService>.Instance);
 
         var dto = new RoomCreateDto
         {

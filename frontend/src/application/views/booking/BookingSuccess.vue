@@ -46,7 +46,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
+  <main id="main" class="min-h-screen bg-gray-50 flex items-center justify-center px-4 py-12">
     <h1 class="sr-only">Confirmation de réservation</h1>
 
     <!-- Loading -->

@@ -54,7 +54,7 @@ et le renommer :
 
 ---
 
-## Variables backend
+## Variables du Projet
 
 | Variable | Description |
 |---|---|
@@ -285,3 +285,6 @@ https://book-hotel-frontend-dev.onrender.com
 ## Production
 
 https://book-hotel-frontend-7xum.onrender.com
+
+> [!NOTE]
+> Les liens ne sont plus actifs.

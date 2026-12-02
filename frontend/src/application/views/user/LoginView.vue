@@ -42,18 +42,18 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
 </script>
 
 <template>
-  <main class="min-h-[calc(100vh-6rem)] flex items-center justify-center px-4 py-8">
+  <main id="main" class="min-h-[calc(100vh-6rem)] flex items-center justify-center px-4 py-8">
     <div class="w-full max-w-md">
       <div class="bg-white/90 backdrop-blur rounded-2xl shadow-xl border border-white/60 overflow-hidden">
         <div class="px-6 pt-6 pb-4 border-b border-gray-100">
-          <p class="text-xs font-semibold uppercase tracking-[0.2em] text-blue-600 mb-2">Connexion</p>
+          <p class="text-sm font-semibold uppercase tracking-[0.2em] text-blue-600 mb-2">Connexion</p>
           <h1 class="text-2xl font-bold text-gray-900">Ravi de vous revoir</h1>
-          <p class="text-xs text-gray-500 mt-1">Connectez-vous pour gérer vos réservations et votre profil.</p>
+          <p class="text-sm text-gray-500 mt-1">Connectez-vous pour gérer vos réservations et votre profil.</p>
         </div>
 
         <form @submit.prevent="submitForm" class="px-6 pt-6 pb-4 space-y-4">
           <div class="space-y-1.5">
-            <label for="Email" class="text-xs font-medium text-gray-700">Email</label>
+            <label for="Email" class="text-sm font-medium text-gray-700">Email</label>
             <div class="relative">
               <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 text-sm">@</span>
               <input
@@ -69,7 +69,7 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
           </div>
 
           <div class="space-y-1.5">
-            <label for="Password" class="text-xs font-medium text-gray-700">Mot de passe</label>
+            <label for="Password" class="text-sm font-medium text-gray-700">Mot de passe</label>
             <div class="relative">
               <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 text-sm">•••</span>
               <input
@@ -77,8 +77,6 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
                 name="Password"
                 v-model="loginRequest.password"
                 type="password"
-                minlength="3"
-                maxlength="20"
                 required
                 class="w-full pl-10 pr-3 py-2 rounded-lg border border-gray-200 bg-gray-50/60 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
                 placeholder="Votre mot de passe"
@@ -114,7 +112,7 @@ const showToastMessage = (message: string, type: 'success' | 'error') => {
         </form>
 
         <div class="px-6 pb-5 border-t border-gray-100 bg-gray-50/80">
-          <p class="text-xs text-gray-600">
+          <p class="text-sm text-gray-600">
             Pas encore de compte ?
             <RouterLink to="/register" class="font-medium text-blue-600 hover:text-blue-700 hover:underline">
               Créer un compte

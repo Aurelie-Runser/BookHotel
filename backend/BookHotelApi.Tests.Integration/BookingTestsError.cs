@@ -49,6 +49,21 @@ public class BookingTestsError : IAsyncLifetime
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
+    [Fact]
+    public async Task TestGetBookingNotUser()
+    {
+        // Initialisation
+        var userOther = DefaultHelper.CreateUser(_context_api);
+        var room = DefaultHelper.CreateRoom(_context_api);
+        var booking = DefaultHelper.CreateBooking(_context_api, userOther.UserId, room.RoomId, 2);
+
+        // Action
+        var response = await _client.GetAsync($"/booking/{booking.BookingId}");
+
+        // Tests
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
     public static IEnumerable<object[]> InvalidBookingsAdd =>
     new List<object[]>
     {
@@ -101,14 +116,14 @@ public class BookingTestsError : IAsyncLifetime
         // Initialisation
         var room = DefaultHelper.CreateRoom(_context_api);
 
-        if(invalidBooking.BookingRoomId != 999)
+        if (invalidBooking.BookingRoomId != 999)
             invalidBooking.BookingRoomId = room.RoomId;
 
         // Action
         var response = await _client.PostAsJsonAsync("/booking", invalidBooking);
 
         // Tests
-        if(invalidBooking.BookingRoomId == 999 || !invalidBooking.ExtrasId.IsNullOrEmpty())
+        if (invalidBooking.BookingRoomId == 999 || !invalidBooking.ExtrasId.IsNullOrEmpty())
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         else
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -189,11 +204,11 @@ public class BookingTestsError : IAsyncLifetime
             .Include(b => b.Associates)
                 .ThenInclude(a => a.Extra)
             .FirstOrDefaultAsync(b => b.BookingId == booking.BookingId);
-            
+
         var extraNames = bookingsUpdated!.Associates
             .Select(a => a.Extra!.ExtraName)
             .ToList();
-        
+
         Assert.Single(extraNames);
         Assert.Contains(extra1.ExtraName, extraNames);
         Assert.DoesNotContain(extra2.ExtraName, extraNames);

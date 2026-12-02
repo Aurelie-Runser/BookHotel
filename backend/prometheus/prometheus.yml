@@ -8,7 +8,7 @@ scrape_configs:
       - targets: ['book-hotel--back--api:8080']
     authorization:
       type: Bearer
-      credentials: bookhotel-metrics-secret-key
+      credentials: QJSohTGCQVOyOibQiLWigNEVbMGN3ZkSk6mBgirECnN
 
   - job_name: 'prometheus'
     static_configs:

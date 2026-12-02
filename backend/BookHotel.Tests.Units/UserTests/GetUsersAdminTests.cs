@@ -1,8 +1,10 @@
 using Moq;
 using Xunit;
+using Microsoft.Extensions.Logging;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BookHotel.UnitTests;
 
@@ -32,7 +34,7 @@ public class UserService_GetUsersAdminTests
         repoMock.Setup(r => r.GetUsers())
             .Returns(users);
 
-        var service = new UserService(repoMock.Object, roleRepoMock.Object);
+        var service = new UserService(NullLogger<UserService>.Instance, repoMock.Object, roleRepoMock.Object);
 
         // ACT
         var result = service.GetUsersAdmin(1);
@@ -52,7 +54,7 @@ public class UserService_GetUsersAdminTests
         repoMock.Setup(r => r.GetUsers())
             .Returns(new List<User>());
 
-        var service = new UserService(repoMock.Object, roleRepoMock.Object);
+        var service = new UserService(NullLogger<UserService>.Instance, repoMock.Object, roleRepoMock.Object);
 
         // ACT
         var result = service.GetUsersAdmin(1);
@@ -76,7 +78,7 @@ public class UserService_GetUsersAdminTests
             new User { UserId = 1 }
             });
 
-        var service = new UserService(repoMock.Object, roleRepoMock.Object);
+        var service = new UserService(NullLogger<UserService>.Instance, repoMock.Object, roleRepoMock.Object);
 
         // ACT
         var result = service.GetUsersAdmin(connectedUserId);

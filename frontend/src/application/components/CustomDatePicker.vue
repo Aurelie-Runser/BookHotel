@@ -257,7 +257,7 @@ onBeforeUnmount(() => {
           <!-- Weekdays -->
           <div class="grid grid-cols-7 mb-2">
             <span v-for="day in ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']" :key="day"
-              class="text-xs font-medium text-gray-400 text-center">
+              class="text-sm font-medium text-gray-400 text-center">
               {{ day }}
             </span>
           </div>

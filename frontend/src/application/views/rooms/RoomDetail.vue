@@ -215,69 +215,77 @@ onMounted(() => {
 
           <div class="space-y-4">
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="roomName" class="block text-sm font-medium text-gray-700 mb-1">
                 Nom de la chambre
-                <span class="text-gray-500 text-xs ml-2">({{ nameCharCount }}/20)</span>
+                <span class="text-gray-500 text-sm ml-2">({{ nameCharCount }}/20)</span>
               </label>
               <input
                 v-model="form.roomName"
                 type="text"
+                id="roomName"
+                name="roomName"
                 maxlength="20"
                 class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                 :class="errors.roomName ? 'border-red-500' : 'border-gray-300'"
               >
-              <p v-if="errors.roomName" class="text-xs text-red-600 mt-1">{{ errors.roomName }}</p>
+              <p v-if="errors.roomName" class="text-sm text-red-600 mt-1">{{ errors.roomName }}</p>
             </div>
 
             <div>
-              <label class="block text-sm font-medium text-gray-700 mb-1">
+              <label for="roomDescription" class="block text-sm font-medium text-gray-700 mb-1">
                 Description
-                <span class="text-gray-500 text-xs ml-2">({{ descCharCount }}/100)</span>
+                <span class="text-gray-500 text-sm ml-2">({{ descCharCount }}/100)</span>
               </label>
               <textarea
                 v-model="form.roomDescription"
+                id="roomDescription"
+                name="roomDescription"
                 rows="3"
                 maxlength="100"
                 class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 resize-none"
                 :class="errors.roomDescription ? 'border-red-500' : 'border-gray-300'"
               ></textarea>
-              <p v-if="errors.roomDescription" class="text-xs text-red-600 mt-1">{{ errors.roomDescription }}</p>
+              <p v-if="errors.roomDescription" class="text-sm text-red-600 mt-1">{{ errors.roomDescription }}</p>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Prix (€)</label>
+                <label for="roomPrice" class="block text-sm font-medium text-gray-700 mb-1">Prix (€)</label>
                 <input
                   v-model.number="form.roomPrice"
+                  id="roomPrice"
+                  name="roomPrice"
                   type="number"
                   step="0.01"
                   min="0"
                   class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                   :class="errors.roomPrice ? 'border-red-500' : 'border-gray-300'"
                 >
-                <p v-if="errors.roomPrice" class="text-xs text-red-600 mt-1">{{ errors.roomPrice }}</p>
+                <p v-if="errors.roomPrice" class="text-sm text-red-600 mt-1">{{ errors.roomPrice }}</p>
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Capacité</label>
+                <label for="roomCapacity" class="block text-sm font-medium text-gray-700 mb-1">Capacité</label>
                 <input
                   v-model.number="form.roomCapacity"
+                  id="roomCapacity"
+                  name="roomCapacity"
                   type="number"
                   min="1"
                   max="20"
                   class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
                   :class="errors.roomCapacity ? 'border-red-500' : 'border-gray-300'"
                 >
-                <p v-if="errors.roomCapacity" class="text-xs text-red-600 mt-1">{{ errors.roomCapacity }}</p>
+                <p v-if="errors.roomCapacity" class="text-sm text-red-600 mt-1">{{ errors.roomCapacity }}</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div class="space-y-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Étoiles</label>
+                  <label for="roomStar" class="block text-sm font-medium text-gray-700 mb-1">Étoiles</label>
                   <select
-                    v-model.number="form.roomStar"
+                    v-model.number="form.roomStar" id="roomStar" name="roomStar"
                     class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
                   >
                     <option :value="1">1 ⭐</option>
@@ -308,18 +316,19 @@ onMounted(() => {
               </div>
 
               <div>
-                <label class="flex-none w-full block text-sm font-medium text-gray-700 mb-1">
+                <label for="picture" class="flex-none w-full block text-sm font-medium text-gray-700 mb-1">
                   Photo
-                  <span class="text-gray-500 text-xs ml-2">(2 Mo maximum)</span>
+                  <span class="text-gray-500 text-sm ml-2">(2 Mo maximum)</span>
                 </label>
                 <input
                   type="file"
                   id="picture"
+                  name="picture"
                   accept="image/png, image/jpg, image/jpeg, image/webp"
                   @change="handlePictureChange"
                   class="w-full px-3 py-2 bg-blue-700 text-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 cursor-pointer"
                 />
-                <p v-if="errorPicture" class="text-xs text-red-600 mt-1">{{ errorPicture }}</p>
+                <p v-if="errorPicture" class="text-sm text-red-600 mt-1">{{ errorPicture }}</p>
 
                 <button v-if="pictureFile || pictureSrc || errorPicture" class="btn btn-red mt-4" @click="removePicture()">Supprimer l'image</button>
               </div>
@@ -362,7 +371,7 @@ onMounted(() => {
           <div class="border rounded-lg p-4 space-y-3">
 
             <div class="h-48 bg-linear-to-br from-blue-100 to-purple-100 flex items-center justify-center overflow-hidden">
-              <img v-if="pictureSrc" :src="pictureSrc" alt="Photo de la chambre" class="w-full h-full object-cover">
+              <img v-if="pictureSrc" :src="pictureSrc" alt="" class="w-full h-full object-cover" loading="lazy">
               <span v-else class="text-6xl">🏨</span>
             </div>
 
@@ -372,7 +381,7 @@ onMounted(() => {
             <div class="flex items-center justify-between pt-3 border-t">
               <div>
                 <div class="text-2xl font-bold text-blue-600">{{ form.roomPrice.toFixed(2) }} €</div>
-                <div class="text-xs text-gray-500">par nuit</div>
+                <div class="text-sm text-gray-500">par nuit</div>
               </div>
               <div class="text-right">
                 <div class="text-sm text-gray-600">{{ form.roomCapacity }} personne{{ form.roomCapacity > 1 ? 's' : '' }}</div>

@@ -10,8 +10,7 @@ const loading = ref(false);
 const filters = ref({
   minPrice: undefined as number | undefined,
   maxPrice: undefined as number | undefined,
-  minCapacity: undefined as number | undefined,
-  maxCapacity: undefined as number | undefined,
+  capacity: undefined as number | undefined,
   minStar: undefined as number | undefined,
   roomName: "",
 });
@@ -19,7 +18,7 @@ const filters = ref({
 const showFilters = ref(false);
 
 const filteredRooms = computed(() => {
-  let result = rooms.value.filter((room) => room.roomIsOpen !== false);
+  let result = rooms.value.filter((room:Room) => room.roomIsOpen !== false);
 
   if (filters.value.minPrice) {
     result = result.filter((r) => r.roomPrice >= filters.value.minPrice!);
@@ -27,11 +26,8 @@ const filteredRooms = computed(() => {
   if (filters.value.maxPrice) {
     result = result.filter((r) => r.roomPrice <= filters.value.maxPrice!);
   }
-  if (filters.value.minCapacity) {
-    result = result.filter((r) => r.roomCapacity == filters.value.minCapacity!);
-  }
-  if (filters.value.maxCapacity) {
-    result = result.filter((r) => r.roomCapacity <= filters.value.maxCapacity!);
+  if (filters.value.capacity) {
+    result = result.filter((r) => r.roomCapacity == filters.value.capacity!);
   }
   if (filters.value.minStar) {
     result = result.filter((r) => r.roomStar == filters.value.minStar!);
@@ -62,8 +58,7 @@ const resetFilters = () => {
   filters.value = {
     minPrice: undefined,
     maxPrice: undefined,
-    minCapacity: undefined,
-    maxCapacity: undefined,
+    capacity: undefined,
     minStar: undefined,
     roomName: "",
   };
@@ -128,14 +123,14 @@ const showToastMessage = (message: string, type: "success" | "error") => {
     >
       <div>
         <p
-          class="text-[11px] font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1"
+          class="text-xs font-semibold tracking-[0.3em] uppercase text-blue-600 mb-1"
         >
           Chambres
         </p>
         <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">
           Trouvez votre séjour à Strasbourg
         </h1>
-        <p class="text-xs sm:text-sm text-gray-500 mt-1">
+        <p class="text-sm sm:text-sm text-gray-500 mt-1">
           Filtrez par prix, capacité et nombre d’étoiles pour affiner votre
           recherche.
         </p>
@@ -145,7 +140,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
           class="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-100 px-3 py-1"
         >
           <span class="w-2 h-2 rounded-full bg-green-500"></span>
-          <span class="text-xs font-medium text-blue-700">
+          <span class="text-sm font-medium text-blue-700">
             {{ filteredRooms.length }} chambre{{
               filteredRooms.length > 1 ? "s" : ""
             }}
@@ -181,7 +176,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               <h2 class="text-base font-semibold text-gray-900">Filtres</h2>
               <button
                 @click="resetFilters"
-                class="text-xs font-medium text-blue-600 hover:text-blue-700"
+                class="text-sm font-medium text-blue-600 hover:text-blue-700"
               >
                 Réinitialiser
               </button>
@@ -191,7 +186,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
               <div>
                 <label
                   for="roomName"
-                  class="block text-xs font-medium text-gray-700 mb-1.5"
+                  class="block text-sm font-medium text-gray-700 mb-1.5"
                 >
                   Nom
                 </label>
@@ -204,14 +199,14 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     placeholder="Nom de la chambre..."
                     class="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg bg-gray-50/70 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   />
-                  <span class="absolute left-3 top-2.5 text-gray-400 text-sm"
-                    >🔍</span
-                  >
+                  <span class="absolute left-3 top-2.5 text-gray-400 text-sm">
+                    🔍
+                  </span>
                 </div>
               </div>
 
               <div>
-                <p class="block text-xs font-medium text-gray-700 mb-1.5">
+                <p class="block text-sm font-medium text-gray-700 mb-1.5">
                   <span class="sr-only">Fourchette de</span> Prix
                 </p>
                 <div class="flex gap-2">
@@ -243,24 +238,24 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
               <!-- Capacité -->
               <fieldset class="space-y-2">
-                <legend class="block text-xs font-medium text-gray-700">
+                <legend class="block text-sm font-medium text-gray-700">
                   Capacité
                 </legend>
 
                 <div class="grid grid-cols-2 gap-2">
-                  <label class="col-span-full cursor-pointer">
+                  <label class="cursor-pointer">
                     <input
                       type="radio"
                       name="capacity"
                       class="sr-only input-next-label"
                       :value="undefined"
-                      v-model="filters.minCapacity"
+                      v-model="filters.capacity"
                     />
 
                     <span
                       :class="[
-                        'block px-3 py-1.5 border rounded-full text-xs font-medium text-center transition',
-                        filters.minCapacity == null
+                        'block px-3 py-1.5 border rounded-full text-sm font-medium text-center transition',
+                        filters.capacity == null
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-white text-gray-700 border-gray-300 hover:border-blue-600',
                       ]"
@@ -270,7 +265,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                   </label>
 
                   <label
-                    v-for="cap in [1, 2, 3, 4]"
+                    v-for="cap in [1, 2, 3, 4, 5]"
                     :key="cap"
                     class="cursor-pointer"
                   >
@@ -279,25 +274,25 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       name="capacity"
                       class="sr-only input-next-label"
                       :value="cap"
-                      v-model="filters.minCapacity"
+                      v-model="filters.capacity"
                     />
 
                     <span
                       :class="[
-                        'block px-3 py-1.5 border rounded-full text-xs font-medium text-center transition',
-                        filters.minCapacity === cap
+                        'block px-3 py-1.5 border rounded-full text-sm font-medium text-center transition',
+                        filters.capacity === cap
                           ? 'bg-blue-600 text-white border-blue-600'
                           : 'bg-white text-gray-700 border-gray-300 hover:border-blue-600',
                       ]"
                     >
-                      {{ cap }}{{ cap === 4 ? "+" : "" }} pers.
+                      {{ cap }} pers.
                     </span>
                   </label>
                 </div>
               </fieldset>
 
               <fieldset class="space-y-2">
-                <legend class="block text-xs font-medium text-gray-700">
+                <legend class="block text-sm font-medium text-gray-700">
                   Étoiles
                 </legend>
 
@@ -313,7 +308,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
 
                     <span
                       :class="[
-                        'block px-3 py-1.5 border rounded-full text-xs font-medium text-center transition',
+                        'block px-3 py-1.5 border rounded-full text-sm font-medium text-center transition',
                         filters.minStar == null
                           ? 'bg-yellow-500 text-white border-yellow-500'
                           : 'bg-white text-gray-700 border-gray-300',
@@ -358,7 +353,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
         </aside>
 
         <!-- Grille de chambres -->
-        <main class="lg:col-span-3 p-0">
+        <main id="main" class="lg:col-span-3 p-0">
           <!-- Loading -->
           <div
             v-if="loading"
@@ -400,6 +395,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     :src="`data:image/png;base64,${room.roomPictureUrl}`"
                     :alt="`Chambre ${room.roomName}`"
                     class="w-full h-full object-cover"
+                    loading="lazy"
                   />
                   <span v-else class="text-7xl">🏨</span>
                   <div
@@ -409,9 +405,10 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                     <span class="sr-only">Qualité : {{ room.roomStar }}/5</span>
                     <span
                       aria-hidden="true"
-                      class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold text-yellow-400 bg-black/40 backdrop-blur"
+                      class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold text-yellow-400 bg-black/40 backdrop-blur"
                     >
                       {{ "⭐".repeat(room.roomStar) }}
+                      <span class="opacity-50">{{ "⭐".repeat(5 - room.roomStar) }}</span>
                     </span>
                   </div>
                 </div>
@@ -422,7 +419,7 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       <h3 class="text-base font-semibold text-gray-900">
                         {{ room.roomName }}
                       </h3>
-                      <p class="text-[11px] text-gray-500 mt-0.5">
+                      <p class="text-xs text-gray-500 mt-0.5">
                         Capacité {{ room.roomCapacity }} personne{{
                           room.roomCapacity > 1 ? "s" : ""
                         }}
@@ -433,17 +430,17 @@ const showToastMessage = (message: string, type: "success" | "error") => {
                       <span class="text-lg font-bold text-blue-600">
                         {{ room.roomPrice.toFixed(0) }}€
                       </span>
-                      <span class="text-[11px] text-gray-500">par nuit</span>
+                      <span class="text-xs text-gray-500">par nuit</span>
                     </p>
                   </div>
 
-                  <p class="text-gray-600 text-xs line-clamp-2">
+                  <p class="text-gray-600 text-sm line-clamp-2">
                     {{ room.roomDescription }}
                   </p>
 
                   <RouterLink
                     :to="`/rooms/${room.roomId}`"
-                    class="mt-1 w-full px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-medium hover:bg-blue-700 transition flex items-center justify-center gap-1"
+                    class="mt-1 w-full px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition flex items-center justify-center gap-1"
                   >
                     <svg
                       aria-hidden="true"

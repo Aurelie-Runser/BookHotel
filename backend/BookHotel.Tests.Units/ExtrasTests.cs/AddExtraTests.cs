@@ -1,6 +1,8 @@
 using Moq;
 using Xunit;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
@@ -20,7 +22,7 @@ public class ExtraService_AddExtraTests
         repoMock.Setup(r => r.IsSameNameExists(It.IsAny<string>(), null))
                 .Returns(false);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         var extra = new Extra
         {
@@ -46,7 +48,7 @@ public class ExtraService_AddExtraTests
         repoMock.Setup(r => r.IsSameNameExists(It.IsAny<string>(), null))
                 .Returns(true);
 
-        var service = new ExtraService(repoMock.Object, cacheMock.Object);
+        var service = new ExtraService(repoMock.Object, cacheMock.Object, NullLogger<ExtraService>.Instance);
 
         var extra = new Extra
         {

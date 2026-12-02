@@ -127,7 +127,7 @@ book-hotel/
 ## Clonage du dépôt
 
 ```bash
-git clone https://gitlab.com/ynov9082806/book-hotel.git
+git clone https://github.com/Aurelie-Runser/BookHotel.git
 cd blocks--book-hotel
 ```
 
@@ -164,6 +164,7 @@ Dupliquer le fichier `.env.example` présent à la racine du projet et renommer 
 ```bash
 docker compose -f docker-compose-dev.yml up --build
 ```
+Swagger n'est disponible qu'avec ce mode.
 
 ---
 
@@ -172,6 +173,13 @@ docker compose -f docker-compose-dev.yml up --build
 ```bash
 docker compose up --build
 ```
+Les outils de metrics ne sont disponibles qu'avec ce mode.
+
+
+### Le Contrat SOAP
+
+Le service **Analyses** et le service **Api** communique via un contrat SOAP, ce qui est fortement typé.\
+Le contrat disponible dans le dépot est fonctionnel lorsque le projet est lancé en mode *développement*, ce qui fait qu'en mode *production*, les données des endpoints "analyses" ne sont pas disponibles.
 
 ---
 
@@ -183,6 +191,9 @@ docker compose up --build
 | API local | http://localhost:5005 |
 | Swagger | http://localhost:5005/swagger |
 | Service Analyses | http://localhost:5006 |
+| Jeager | http://localhost:16686 |
+| Prometheus | http://localhost:9090/targets |
+| Grafana | http://localhost:3000 (login : admin/admin) |
 
 ---
 
@@ -190,7 +201,7 @@ docker compose up --build
 
 ## Frontend
 
-Coverage actuel : **80.5%**
+Coverage actuel : **71.8%**
 
 ### Tous les tests
 
@@ -215,7 +226,7 @@ npm run test __tests__/components
 
 ## Backend
 
-Coverage actuel : **87.5%**
+Coverage actuel : **68.9%**
 
 ### Tous les tests
 
@@ -240,13 +251,16 @@ dotnet test BookHotelApi.Tests.Integration
 
 # Environnements
 
-## Développement
+## Développement / Recette
 
 https://book-hotel-frontend-dev.onrender.com
 
 ## Production
 
 https://book-hotel-frontend-7xum.onrender.com
+
+> [!NOTE]
+> Les liens ne sont plus actifs.
 
 ---
 
@@ -266,11 +280,8 @@ Stripe est utilisé comme moyen de payement, en mode `teste` pour ne pas vraimen
 
 # Documentation
 
-Les différentes documentations du projet sont disponibles dans le dossier `manuels/`.
-
-| Fichier | Description |
-|---|---|
-| `manuels/ManuelDeDeploiement.md` | Manuel de déploiement |
-| `manuels/ManuelDeMiseAJour.md` | Manuel de mise à jour |
-| `manuels/ManuelDUtilisation.md` | Manuel d'utilisation |
-| `manuels/GuideSonarQube.md` | Quide d'analyse SonarQube |
+Les différentes documentations du projet sont disponibles dans le dossier `manuels/` :
+- [Manuel de déploiement](/manuels/ManuelDeDeploiement.md)
+- [Manuel de mise à jour](/manuels/ManuelDeMiseAJour.md)
+- [Manuel d'utilisation](/manuels/ManuelDUtilisation.md)
+- [Guide d'analyse SonarQube](/manuels/GuideSonarQube.md)

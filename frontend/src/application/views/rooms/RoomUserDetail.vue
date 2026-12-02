@@ -41,6 +41,59 @@ onMounted(() => {
 <template>
   <main class="bg-slate-50/60">
 
+    <!-- Breadcrumb -->
+    <nav
+      aria-label="Fil d'Ariane"
+      class="mb-4 px-4 py-2 bg-gray-100 rounded-lg"
+    >
+      <ol class="flex items-center gap-2 text-sm">
+        <li>
+          <RouterLink to="/" class="text-gray-600">
+            <span class="sr-only">Accueil</span>
+            <span aria-hidden="true">🏠</span>
+          </RouterLink>
+        </li>
+
+        <li aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            class="w-4 h-4 text-gray-500"
+          >
+            <path
+              fill="currentColor"
+              d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z"
+            />
+          </svg>
+        </li>
+
+        <li>
+          <RouterLink to="/rooms" class="text-gray-600 hover:text-blue-700"> Les chambres </RouterLink>
+        </li>
+
+        <li aria-hidden="true">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="32"
+            height="32"
+            viewBox="0 0 24 24"
+            class="w-4 h-4 text-gray-500"
+          >
+            <path
+              fill="currentColor"
+              d="M8.59 16.59L13.17 12L8.59 7.41L10 6l6 6l-6 6z"
+            />
+          </svg>
+        </li>
+
+        <li>
+          <span aria-current="page" class="text-gray-600"> Détail de la Chambre {{ room?.roomName ? room?.roomName : notFound ? '(non trouvée)' : '(en chargement)'  }} </span>
+        </li>
+      </ol>
+    </nav>
+
     <div v-if="loading" role="status" aria-live="polite" class="max-w-7xl mx-auto px-4 py-8">
       <span class="sr-only">
         Chargement de la chambre...
@@ -55,7 +108,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <div v-else-if="notFound" aria-live="assertive" class="flex items-center justify-center">
+    <div v-else-if="notFound" id="main" aria-live="assertive" class="flex items-center justify-center">
       <section class="bg-white/90 backdrop-blur rounded-2xl border border-white/60 shadow-sm px-8 py-10 text-center max-w-md w-full">
         <div class="text-6xl mb-4">😕</div>
         <h1 class="text-2xl font-bold text-gray-900 mb-2">
@@ -64,19 +117,10 @@ onMounted(() => {
         <p class="text-gray-600 mb-6 text-sm">
           Cette chambre n'existe pas ou n'est plus disponible.
         </p>
-        <RouterLink to="/rooms"
-          class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 hover:shadow-md transition"
-        >
-          ← Retour à la liste des chambres
-        </RouterLink>
       </section>
     </div>
 
-    <div v-else-if="room" class="space-y-5">
-        <RouterLink to="/rooms" class="block mb-4 text-xs font-medium text-blue-700 hover:text-blue-800">
-          ← Retour à la liste des chambres
-        </RouterLink>
-
+    <div v-else-if="room" id="main" class="space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section class="lg:col-span-2 space-y-4">
           <div class="bg-white/95 backdrop-blur rounded-2xl border border-white/70 shadow-sm overflow-hidden">
@@ -84,8 +128,9 @@ onMounted(() => {
               <img
                 v-if="room.roomPictureUrl"
                 :src="`data:image/png;base64,${room.roomPictureUrl}`"
-                :alt="`Photo de la chambre ${room.roomName}`"
+                :alt="`Chambre ${room.roomName}`"
                 class="w-full h-full object-cover"
+                loading="lazy"
               >
               <span v-else aria-hidden="true" class="text-7xl sm:text-8xl">🏨</span>
             </div>
@@ -116,7 +161,7 @@ onMounted(() => {
                   <span class="text-4xl font-bold text-blue-600">
                     {{ room.roomPrice.toFixed(0) }}€
                   </span>
-                  <span class="text-xs text-gray-500">
+                  <span class="text-sm text-gray-500">
                     par nuit
                   </span>
                 </p>
@@ -140,7 +185,7 @@ onMounted(() => {
               Réserver cette chambre
             </RouterLink>
 
-            <p class="text-[11px] text-gray-500 text-center">
+            <p class="text-xs text-gray-500 text-center">
               Annulation selon conditions de l'établissement. Aucun paiement immédiat.
             </p>
           </div>

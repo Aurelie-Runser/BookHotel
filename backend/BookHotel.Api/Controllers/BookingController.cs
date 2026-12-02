@@ -12,16 +12,14 @@ namespace BookHotelApi.Controllers
     [Route("/booking")]
     public class BookingController : ControllerBase
     {
-        private readonly UserService _userService;
         private readonly BookingService _bookingService;
 
-        public BookingController(UserService userService, BookingService bookingService)
+        public BookingController(BookingService bookingService)
         {
-            _userService = userService;
             _bookingService = bookingService;
         }
 
-        [Authorize(Roles = $"{Roles.Responsable},{Roles.Administrateur}")]
+        [Authorize(Roles = $"{Roles.Administrateur}")]
         [HttpGet]
         public IActionResult GetBookings()
         {
@@ -49,7 +47,9 @@ namespace BookHotelApi.Controllers
         [HttpGet("{bookingId}")]
         public IActionResult GetBookingById(int bookingId)
         {
-            var booking = _bookingService.GetBookingById(bookingId);
+            var userId = User.GetUserIdFromToken();
+
+            var booking = _bookingService.GetBookingById(bookingId, userId);
             if (booking == null)
                 return NotFound();
 

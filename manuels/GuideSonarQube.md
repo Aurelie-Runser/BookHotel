@@ -35,7 +35,7 @@ SonarQube permet d’analyser la qualité du code :
 ### Démarrer SonarQube
 
 ```bash
-docker run -d --name sonarqube -p 9000:9000 sonarqube:lts-community
+docker run -d --name sonarqube -p 9000:9000 -v sonarqube_data:/opt/sonarqube/data -v sonarqube_extensions:/opt/sonarqube/extensions -v sonarqube_logs:/opt/sonarqube/logs sonarqube:10.6-community
 ```
 
 ### Accéder à SonarQube
@@ -84,7 +84,7 @@ cd frontend
 npm install
 ```
 
-#### Si vous voulez le coverage dans l'analyse
+#### Analysez la couverture des tests (optionnel)
 
 ```bash
 npm run test -- --coverage

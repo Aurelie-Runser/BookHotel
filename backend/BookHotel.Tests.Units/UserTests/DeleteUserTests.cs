@@ -1,8 +1,10 @@
 using Moq;
 using Xunit;
+using Microsoft.Extensions.Logging;
 using BookHotelApi.Services;
 using BookHotelApi.Repository.Interface;
 using BookHotelApi.Models;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace BookHotel.UnitTests;
 
@@ -23,7 +25,7 @@ public class UserService_DeleteUserTests
         repoMock.Setup(r => r.GetUserById(1))
             .Returns(user);
 
-        var service = new UserService(repoMock.Object, roleRepoMock.Object);
+        var service = new UserService(NullLogger<UserService>.Instance, repoMock.Object, roleRepoMock.Object);
 
         // ACT
         service.DeleteUser(1);
@@ -42,7 +44,7 @@ public class UserService_DeleteUserTests
         repoMock.Setup(r => r.GetUserById(It.IsAny<int>()))
             .Returns((User?)null);
 
-        var service = new UserService(repoMock.Object, roleRepoMock.Object);
+        var service = new UserService(NullLogger<UserService>.Instance, repoMock.Object, roleRepoMock.Object);
 
         // ACT
         var ex = Assert.Throws<KeyNotFoundException>(() =>
@@ -51,4 +53,5 @@ public class UserService_DeleteUserTests
         // ASSERT
         Assert.Equal("Votre compte est introuvable.", ex.Message);
     }
+    
 }
