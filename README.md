@@ -127,7 +127,7 @@ book-hotel/
 ## Clonage du dépôt
 
 ```bash
-git clone https://gitlab.com/ynov9082806/book-hotel.git
+git clone https://github.com/Aurelie-Runser/BookHotel.git
 cd blocks--book-hotel
 ```
 
@@ -258,6 +258,9 @@ https://book-hotel-frontend-dev.onrender.com
 ## Production
 
 https://book-hotel-frontend-7xum.onrender.com
+
+> [!NOTE]
+> Les liens ne sont plus actifs.
 
 ---
 

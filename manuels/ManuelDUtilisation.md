@@ -25,6 +25,9 @@ Les administrateur disposent de fonctionnalités supplémentaires :
 
 L’application est accessible en ligne à l’adresse suivante : https://book-hotel-frontend-7xum.onrender.com/
 
+> [!NOTE]
+> Les liens ne sont plus actifs.
+
 L’application fonctionne sur :
 - ordinateur (desktop)
 - tablette
